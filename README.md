@@ -67,6 +67,8 @@ node tools/build.js
 웹으로 공개하려면 GitHub Pages 가 가장 간단하다: 저장소 Settings → Pages → Branch `main`, folder `/ (root)` 를 고르면
 `https://<계정>.github.io/forest-action-rpg/` 에서 바로 열린다 (비공개 저장소는 유료 플랜이 필요하므로, 공개로 바꾸거나 `dist` 파일을 직접 나눠주는 쪽이 쉽다).
 저장은 브라우저 localStorage 에 되므로, 주소(또는 파일 위치)가 바뀌면 저장도 따로 생긴다.
+빌드(`node tools/build.js`)할 때마다 index.html 의 css·js 주소 끝에 꼬리표(`?v=…`)가 새로 붙는다. GitHub Pages 는 파일을 브라우저에 10분 동안
+저장해 두게 해서, 꼬리표가 없으면 새 판을 올려도 새로고침(F5)으로는 예전 js·css 가 그대로 보였다. 로컬에서 index.html 을 바로 열 때는 꼬리표가 무시된다.
 
 ## 게임 안 글자 — 한국어
 게임 안의 모든 글자는 한국어다 (아이템·스킬·몬스터 이름, 창, 안내, 패치노트까지. 키 이름인 F·WASD 같은 것만 그대로).
