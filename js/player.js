@@ -847,19 +847,25 @@ class Player {
 
   gainXp(amount) {
     this.xp += amount;
+    const from = this.level, opened = [];
     while (this.xp >= this.xpNeed) {
       this.xp -= this.xpNeed;
       this.level++;
       this.recalcStats();
       this.hp = this.maxHp;
       this.xpNeed = CONFIG.levelUp.xpNeed(this.level);
-      FX.number(this.x, this.y - 22, '레벨 업!', '#ffe066', true);
-      const opened = this.currentSkills().find(s => s.unlockLevel === this.level);
-      if (opened) FX.number(this.x, this.y - 34, '새 스킬 ' + opened.key + ' ' + opened.name, opened.color, true);
-      FX.ring(this.x, this.y + 4, 10, '#ffe066');
-      Sound.play('levelup');
-      FX.burst(this.x, this.y, 26, ['#ffe066', '#ffffff', '#9be564'], { speed: 60, life: 0.8, gravity: 40 });
+      const s = this.currentSkills().find(s => s.unlockLevel === this.level);
+      if (s) opened.push(s);
     }
+    const gained = this.level - from;
+    if (gained <= 0) return;
+    /* 보스는 한 번에 레벨 두세 개치 경험치를 준다. 오를 때마다 글자를 띄우면 같은 자리에 겹겹이 찍혀
+       읽을 수가 없었다 — 한 번에 모아 한 줄로 알리고, 새로 열린 스킬은 그 위에 한 줄씩 쌓는다 */
+    FX.number(this.x, this.y - 22, gained > 1 ? '레벨 업! +' + gained : '레벨 업!', '#ffe066', true);
+    opened.forEach((s, i) => FX.number(this.x, this.y - 34 - i * 12, '새 스킬 ' + s.key + ' ' + s.name, s.color, true));
+    FX.ring(this.x, this.y + 4, 10 + (gained - 1) * 4, '#ffe066');
+    Sound.play('levelup');
+    FX.burst(this.x, this.y, 26 + (gained - 1) * 10, ['#ffe066', '#ffffff', '#9be564'], { speed: 60, life: 0.8, gravity: 40 });
   }
 
   // 골드는 바닥에 떨어지지 않고 잡는 즉시 들어온다. 액수는 잡은 자리에 띄운다

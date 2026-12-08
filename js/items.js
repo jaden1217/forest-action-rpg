@@ -79,7 +79,8 @@ const Items = {
   // 밤에 태어난 놈은 값어치도 더 나간다 (Events 가 배수를 안다)
   giveGold(enemy, amount) {
     const mult = (typeof Events !== 'undefined') ? Events.goldMult(enemy) : 1;
-    Game.player.addGold(Math.max(1, Math.round(amount * mult)), enemy.x, enemy.y);
+    /* 액수는 '+경험치'(y-18) 한 줄 아래에 띄운다 — 예전엔 4px 차이라 잡을 때마다 두 글자가 겹쳐 읽히지 않았다 */
+    Game.player.addGold(Math.max(1, Math.round(amount * mult)), enemy.x, enemy.y + 8);
   },
 
   /* 무기 드랍 규칙

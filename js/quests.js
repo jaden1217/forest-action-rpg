@@ -88,7 +88,8 @@ const Quests = {
         // 동굴은 번호만으로는 어느 맵 것인지 모른다 (숲 0번과 사막 0번이 다르다) — 맵도 같이 적는다.
         // 보스 id 도 적는다 — 동굴 차례가 바뀌어도(사막에 동굴이 늘었을 때처럼) 같은 굴을 가리키게
         World.caves.forEach((c, i) => { if (c) spots.push({ kind: 'cave', map: World.mapId, index: i, boss: World.spec.caves[i].boss }); });
-        if (spec.portalTo) spots.push({ kind: 'map', id: spec.portalTo });
+        // 비석 건너편은 **열려 있을 때만** — 새로 시작하자마자 못 가는 사막을 찾아가라고 하면 안 된다
+        if (spec.portalTo && Portal.unlocked(spec.portalTo)) spots.push({ kind: 'map', id: spec.portalTo });
         if (!spots.length) continue;
         q = { type: 'explore', target: Util.choice(spots), need: 1, progress: 0 };
       }
@@ -333,7 +334,7 @@ const Quests = {
         const target = q.type === 'explore' ? this.migrateTarget(q.target) : q.target;
         const ok = (q.type === 'kill' && CONFIG.quests.monsterNames[target])
           || (q.type === 'collect' && CONFIG.loot.items[target])
-          || (q.type === 'explore' && target);
+          || (q.type === 'explore' && target && (target.kind !== 'map' || Portal.unlocked(target.id)));   // 잠긴 맵 의뢰는 버린다 (빈자리는 새로 채운다)
         if (!ok) continue;
         this.list.push({
           id: q.id || this.nextId++, type: q.type, target: target,

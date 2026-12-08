@@ -698,18 +698,34 @@ const UI = {
 
   // 시작 화면 — 게임 위에 어둡게 덮고 제목과 안내만 띄운다
   drawTitle(ctx, hasSave) {
-    ctx.fillStyle = 'rgba(8,12,8,0.72)';
-    ctx.fillRect(0, 0, CONFIG.VIEW_W, CONFIG.VIEW_H);
-    const cx = CONFIG.VIEW_W / 2, cy = CONFIG.VIEW_H / 2;
-    // 제목 — 두 배 크기
-    this.drawText(ctx, '숲의 모험', cx, cy - 30, '#9be564', true, true, UI.TEXT_SCALE * 2);
-    this.drawText(ctx, '작은 도트 액션 롤플레잉', cx, cy - 12, '#7fa86a', true);
+    const W = CONFIG.VIEW_W, H = CONFIG.VIEW_H, cx = W / 2, cy = H / 2;
+    /* 세상은 옅게만 덮어 뒤의 숲(흔들리는 풀·날리는 꽃가루)이 비쳐 보이게 하고,
+       글자가 놓이는 가운데 띠만 한 겹 더 어둡게 깐다 — 예전엔 화면 전체를 짙게 덮어 숲이 거의 안 보였다 */
+    ctx.fillStyle = 'rgba(8,12,8,0.42)';
+    ctx.fillRect(0, 0, W, H);
+    const bandY = cy - 54, bandH = 102;
+    ctx.fillStyle = 'rgba(6,9,6,0.7)';
+    ctx.fillRect(0, bandY, W, bandH);
+    ctx.fillStyle = 'rgba(155,229,100,0.4)';
+    ctx.fillRect(0, bandY, W, 1);
+    ctx.fillRect(0, bandY + bandH - 1, W, 1);
+    // 제목 — 세 배 크기
+    this.drawText(ctx, '숲의 모험', cx, cy - 44, '#9be564', true, true, UI.TEXT_SCALE * 3);
+    this.drawText(ctx, '작은 도트 액션 롤플레잉', cx, cy - 16, '#7fa86a', true);
     // 세상이 멈춰 있으므로 깜빡임은 실제 시계로 돌린다
     if ((Date.now() % 1000) < 650) {
-      this.drawText(ctx, hasSave ? '아무 키나 누르면 이어서 합니다' : '아무 키나 누르면 시작합니다', cx, cy + 10, '#ffe066', true);
+      this.drawText(ctx, hasSave ? '아무 키나 누르면 이어서 합니다' : '아무 키나 누르면 시작합니다', cx, cy + 3, '#ffe066', true);
     }
-    this.drawText(ctx, 'WASD 이동   스페이스 공격   시프트 대시', cx, cy + 32, '#8fa383', true);
-    this.drawText(ctx, 'F 상호작용   E 포션   I 가방   M 지도', cx, cy + 41, '#8fa383', true);
+    this.drawText(ctx, 'WASD 이동   스페이스 공격   시프트 대시', cx, cy + 24, '#8fa383', true);
+    this.drawText(ctx, 'F 상호작용   E 포션   I 가방   M 지도', cx, cy + 33, '#8fa383', true);
+    // 맨 아래 — 이 게임이 무엇으로 만들어졌는가 (그림·소리 파일이 하나도 없다)
+    this.drawText(ctx, '그림 · 효과음 · 음악 모두 코드로 만들었습니다', cx, H - 14, '#c8d6b8', true, true);
+    /* 터치만 되는 기기(휴대폰·태블릿)로 열었으면 알려 준다 — 이 판은 키보드와 마우스로 한다.
+       아무 안내가 없으면 화면은 뜨는데 움직이지 않아 고장 난 것처럼 보인다 */
+    if (this.touchOnly === undefined) {
+      this.touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    }
+    if (this.touchOnly) this.drawText(ctx, '키보드와 마우스로 하는 게임이에요 — PC에서 열어 주세요', cx, cy + 62, '#ff9a6b', true, true);
   },
 
   // 새 게임 확인 — 저장을 지우는 되돌릴 수 없는 동작이라 한 번 묻는다

@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>숲의 모험</title>
+<meta name="description" content="브라우저에서 바로 하는 도트 액션 RPG — 그림·효과음·음악을 전부 코드로 만들었다. 맵 셋, 보스 아홉, 무기 셋 × 스킬 넷.">
+<meta name="theme-color" content="#0f140d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="숲의 모험 — 도트 액션 RPG">
+<meta property="og:description" content="브라우저에서 바로 하는 도트 액션 RPG — 그림·효과음·음악을 전부 코드로 만들었다. 맵 셋, 보스 아홉, 무기 셋 × 스킬 넷.">
+<meta property="og:image" content="https://jaden1217.github.io/forest-action-rpg/docs/screenshots/01-title.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%231b2a17'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='8' y='8' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='10' y='6' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='11' y='5' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='12' y='4' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='13' y='3' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='14' y='2' width='1' height='1' fill='%238f9aa8'/%3E%3Crect x='6' y='9' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='8' y='7' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='9' y='6' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='10' y='5' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='11' y='4' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='12' y='3' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='13' y='2' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='14' y='1' width='1' height='1' fill='%23e9f1f7'/%3E%3Crect x='3' y='8' width='1' height='1' fill='%23ffd93d'/%3E%3Crect x='4' y='9' width='1' height='1' fill='%23ffd93d'/%3E%3Crect x='5' y='10' width='1' height='1' fill='%23ffd93d'/%3E%3Crect x='6' y='11' width='1' height='1' fill='%23ffd93d'/%3E%3Crect x='7' y='12' width='1' height='1' fill='%23ffd93d'/%3E%3Crect x='4' y='11' width='1' height='1' fill='%238d5726'/%3E%3Crect x='3' y='12' width='1' height='1' fill='%238d5726'/%3E%3Crect x='2' y='13' width='1' height='1' fill='%23ffd93d'/%3E%3C/svg%3E">
 <style>
 * { box-sizing: border-box; }
 
@@ -154,7 +161,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-11-25 08:37 by tools/build.js -->
+<!-- built 2026-12-08 15:06 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -8863,19 +8870,25 @@ class Player {
 
   gainXp(amount) {
     this.xp += amount;
+    const from = this.level, opened = [];
     while (this.xp >= this.xpNeed) {
       this.xp -= this.xpNeed;
       this.level++;
       this.recalcStats();
       this.hp = this.maxHp;
       this.xpNeed = CONFIG.levelUp.xpNeed(this.level);
-      FX.number(this.x, this.y - 22, '레벨 업!', '#ffe066', true);
-      const opened = this.currentSkills().find(s => s.unlockLevel === this.level);
-      if (opened) FX.number(this.x, this.y - 34, '새 스킬 ' + opened.key + ' ' + opened.name, opened.color, true);
-      FX.ring(this.x, this.y + 4, 10, '#ffe066');
-      Sound.play('levelup');
-      FX.burst(this.x, this.y, 26, ['#ffe066', '#ffffff', '#9be564'], { speed: 60, life: 0.8, gravity: 40 });
+      const s = this.currentSkills().find(s => s.unlockLevel === this.level);
+      if (s) opened.push(s);
     }
+    const gained = this.level - from;
+    if (gained <= 0) return;
+    /* 보스는 한 번에 레벨 두세 개치 경험치를 준다. 오를 때마다 글자를 띄우면 같은 자리에 겹겹이 찍혀
+       읽을 수가 없었다 — 한 번에 모아 한 줄로 알리고, 새로 열린 스킬은 그 위에 한 줄씩 쌓는다 */
+    FX.number(this.x, this.y - 22, gained > 1 ? '레벨 업! +' + gained : '레벨 업!', '#ffe066', true);
+    opened.forEach((s, i) => FX.number(this.x, this.y - 34 - i * 12, '새 스킬 ' + s.key + ' ' + s.name, s.color, true));
+    FX.ring(this.x, this.y + 4, 10 + (gained - 1) * 4, '#ffe066');
+    Sound.play('levelup');
+    FX.burst(this.x, this.y, 26 + (gained - 1) * 10, ['#ffe066', '#ffffff', '#9be564'], { speed: 60, life: 0.8, gravity: 40 });
   }
 
   // 골드는 바닥에 떨어지지 않고 잡는 즉시 들어온다. 액수는 잡은 자리에 띄운다
@@ -15227,7 +15240,8 @@ const Items = {
   // 밤에 태어난 놈은 값어치도 더 나간다 (Events 가 배수를 안다)
   giveGold(enemy, amount) {
     const mult = (typeof Events !== 'undefined') ? Events.goldMult(enemy) : 1;
-    Game.player.addGold(Math.max(1, Math.round(amount * mult)), enemy.x, enemy.y);
+    /* 액수는 '+경험치'(y-18) 한 줄 아래에 띄운다 — 예전엔 4px 차이라 잡을 때마다 두 글자가 겹쳐 읽히지 않았다 */
+    Game.player.addGold(Math.max(1, Math.round(amount * mult)), enemy.x, enemy.y + 8);
   },
 
   /* 무기 드랍 규칙
@@ -16062,7 +16076,8 @@ const Quests = {
         // 동굴은 번호만으로는 어느 맵 것인지 모른다 (숲 0번과 사막 0번이 다르다) — 맵도 같이 적는다.
         // 보스 id 도 적는다 — 동굴 차례가 바뀌어도(사막에 동굴이 늘었을 때처럼) 같은 굴을 가리키게
         World.caves.forEach((c, i) => { if (c) spots.push({ kind: 'cave', map: World.mapId, index: i, boss: World.spec.caves[i].boss }); });
-        if (spec.portalTo) spots.push({ kind: 'map', id: spec.portalTo });
+        // 비석 건너편은 **열려 있을 때만** — 새로 시작하자마자 못 가는 사막을 찾아가라고 하면 안 된다
+        if (spec.portalTo && Portal.unlocked(spec.portalTo)) spots.push({ kind: 'map', id: spec.portalTo });
         if (!spots.length) continue;
         q = { type: 'explore', target: Util.choice(spots), need: 1, progress: 0 };
       }
@@ -16307,7 +16322,7 @@ const Quests = {
         const target = q.type === 'explore' ? this.migrateTarget(q.target) : q.target;
         const ok = (q.type === 'kill' && CONFIG.quests.monsterNames[target])
           || (q.type === 'collect' && CONFIG.loot.items[target])
-          || (q.type === 'explore' && target);
+          || (q.type === 'explore' && target && (target.kind !== 'map' || Portal.unlocked(target.id)));   // 잠긴 맵 의뢰는 버린다 (빈자리는 새로 채운다)
         if (!ok) continue;
         this.list.push({
           id: q.id || this.nextId++, type: q.type, target: target,
@@ -19661,18 +19676,34 @@ const UI = {
 
   // 시작 화면 — 게임 위에 어둡게 덮고 제목과 안내만 띄운다
   drawTitle(ctx, hasSave) {
-    ctx.fillStyle = 'rgba(8,12,8,0.72)';
-    ctx.fillRect(0, 0, CONFIG.VIEW_W, CONFIG.VIEW_H);
-    const cx = CONFIG.VIEW_W / 2, cy = CONFIG.VIEW_H / 2;
-    // 제목 — 두 배 크기
-    this.drawText(ctx, '숲의 모험', cx, cy - 30, '#9be564', true, true, UI.TEXT_SCALE * 2);
-    this.drawText(ctx, '작은 도트 액션 롤플레잉', cx, cy - 12, '#7fa86a', true);
+    const W = CONFIG.VIEW_W, H = CONFIG.VIEW_H, cx = W / 2, cy = H / 2;
+    /* 세상은 옅게만 덮어 뒤의 숲(흔들리는 풀·날리는 꽃가루)이 비쳐 보이게 하고,
+       글자가 놓이는 가운데 띠만 한 겹 더 어둡게 깐다 — 예전엔 화면 전체를 짙게 덮어 숲이 거의 안 보였다 */
+    ctx.fillStyle = 'rgba(8,12,8,0.42)';
+    ctx.fillRect(0, 0, W, H);
+    const bandY = cy - 54, bandH = 102;
+    ctx.fillStyle = 'rgba(6,9,6,0.7)';
+    ctx.fillRect(0, bandY, W, bandH);
+    ctx.fillStyle = 'rgba(155,229,100,0.4)';
+    ctx.fillRect(0, bandY, W, 1);
+    ctx.fillRect(0, bandY + bandH - 1, W, 1);
+    // 제목 — 세 배 크기
+    this.drawText(ctx, '숲의 모험', cx, cy - 44, '#9be564', true, true, UI.TEXT_SCALE * 3);
+    this.drawText(ctx, '작은 도트 액션 롤플레잉', cx, cy - 16, '#7fa86a', true);
     // 세상이 멈춰 있으므로 깜빡임은 실제 시계로 돌린다
     if ((Date.now() % 1000) < 650) {
-      this.drawText(ctx, hasSave ? '아무 키나 누르면 이어서 합니다' : '아무 키나 누르면 시작합니다', cx, cy + 10, '#ffe066', true);
+      this.drawText(ctx, hasSave ? '아무 키나 누르면 이어서 합니다' : '아무 키나 누르면 시작합니다', cx, cy + 3, '#ffe066', true);
     }
-    this.drawText(ctx, 'WASD 이동   스페이스 공격   시프트 대시', cx, cy + 32, '#8fa383', true);
-    this.drawText(ctx, 'F 상호작용   E 포션   I 가방   M 지도', cx, cy + 41, '#8fa383', true);
+    this.drawText(ctx, 'WASD 이동   스페이스 공격   시프트 대시', cx, cy + 24, '#8fa383', true);
+    this.drawText(ctx, 'F 상호작용   E 포션   I 가방   M 지도', cx, cy + 33, '#8fa383', true);
+    // 맨 아래 — 이 게임이 무엇으로 만들어졌는가 (그림·소리 파일이 하나도 없다)
+    this.drawText(ctx, '그림 · 효과음 · 음악 모두 코드로 만들었습니다', cx, H - 14, '#c8d6b8', true, true);
+    /* 터치만 되는 기기(휴대폰·태블릿)로 열었으면 알려 준다 — 이 판은 키보드와 마우스로 한다.
+       아무 안내가 없으면 화면은 뜨는데 움직이지 않아 고장 난 것처럼 보인다 */
+    if (this.touchOnly === undefined) {
+      this.touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    }
+    if (this.touchOnly) this.drawText(ctx, '키보드와 마우스로 하는 게임이에요 — PC에서 열어 주세요', cx, cy + 62, '#ff9a6b', true, true);
   },
 
   // 새 게임 확인 — 저장을 지우는 되돌릴 수 없는 동작이라 한 번 묻는다
@@ -19717,6 +19748,19 @@ const UI = {
    새 작업을 올릴 때 PATCH_NOTES 맨 앞에 한 항목을 추가하면 된다. */
 
 const PATCH_NOTES = [
+  {
+    date: '2026-12-09',
+    notes: [
+      '시작 화면을 다듬었다 — 제목을 크게, 뒤로 숲이 비쳐 보이게 하고 체력바·미니맵은 감췄다. 제목 뒤에서도 풀과 꽃가루가 움직인다',
+      '새로 시작하자마자 "작열하는 사막 찾아가기"처럼 아직 갈 수 없는 곳을 찾아가라는 의뢰가 나오던 것을 고쳤다',
+      '사막·설원의 보스를 처음 잡을 때마다 아무것도 열리지 않았는데 "비석이 깨어났다"가 뜨던 것을 고쳤다 — 이제 새로 열린 곳의 이름과 함께 뜬다',
+      '아홉 보스를 모두 쓰러뜨리면 축하 인사가 뜬다',
+      '보스를 잡아 레벨이 한꺼번에 여럿 오를 때 "레벨 업!" 글자가 겹겹이 찍혀 읽을 수 없던 것을 한 줄("레벨 업! +3")로 모았다',
+      '몬스터를 잡을 때 "+경험치"와 "+골드" 글자가 겹쳐 보이던 것을 고쳤다',
+      '패치노트 버튼을 누른 뒤 스페이스(공격)가 버튼을 다시 눌러 게임이 멈추던 것을 고쳤다. 휴대폰으로 열면 PC에서 열어 달라는 안내가 뜬다',
+      '브라우저 탭에 도트 검 아이콘이 생겼다',
+    ],
+  },
   {
     date: '2026-11-25',
     notes: [
@@ -20128,8 +20172,10 @@ const PatchNotes = {
     this.panel = this.box.querySelector('.pn-panel');
     this.box.hidden = false;
 
-    this.button.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
-    this.box.querySelector('.pn-close').addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
+    /* 누른 뒤에는 포커스를 놓는다 — 버튼에 포커스가 남아 있으면 게임 중에 누르는 스페이스(공격)·엔터가
+       게임 대신 이 버튼을 눌러 패치 노트가 열리고 게임이 멈췄다 */
+    this.button.addEventListener('click', (e) => { e.stopPropagation(); this.button.blur(); this.toggle(); });
+    this.box.querySelector('.pn-close').addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); this.close(); });
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.open) this.close(); });
     this.updateBadge();
   },
@@ -20208,7 +20254,9 @@ const Game = {
   showMap: false,
   confirmNewGame: false,
   forestBanner: 0,   // 맵 이름표(태초의 숲 / 작열하는 사막)가 남는 시간 — 시작·텔레포트·동굴에서 나올 때 뜬다
-  gateBanner: 0,     // 첫 보스를 잡아 비석이 깨어났음을 알리는 표시
+  gateBanner: 0,     // 보스를 잡아 새 맵으로 가는 비석이 깨어났음을 알리는 표시
+  gateText: '',      // 그 표시에 적을 글 — 어디가 열렸는가
+  finaleBanner: 0,   // 아홉 보스를 모두 쓰러뜨린 순간의 축하 표시
   bossSlain: {},     // 한 번이라도 잡은 보스 (관문을 여는 열쇠)
   mapStates: {},     // 다른 맵에 있는 동안 접어둔 맵들 (맵·몬스터·드랍) — 텔레포트로 돌아오면 그대로 펼친다
   portalPrompt: false,   // 텔레포트 비석 앞에 서 있는가
@@ -20794,8 +20842,24 @@ const Game = {
            앞선 보스 셋은 id 와 종류가 같아서 옛 저장도 그대로 열린다. */
         const type = this.bossKey(this.arenaCave);
         if (type && !this.bossSlain[type]) {
+          /* 비석 표시는 **이 처치로 새로 열린 맵이 있을 때만** 띄운다.
+             예전엔 "갈 수 있는 곳이 하나라도 있으면"이었는데, 사막·설원에서는 숲이 늘 열려 있어서
+             아무것도 안 열린 보스를 잡아도 "비석이 깨어났다"가 떴다 */
+          const locked = Object.keys(CONFIG.maps).filter(id => !Portal.unlocked(id));
           this.bossSlain[type] = true;
-          if (this.portalUnlocked()) this.gateBanner = 3.2;
+          const opened = locked.filter(id => Portal.unlocked(id));
+          if (opened.length) {
+            this.gateText = '비석이 깨어났다 · ' + opened.map(id => CONFIG.maps[id].name).join(', ');
+            this.gateBanner = 3.6;
+          }
+          // 아홉 보스를 모두 쓰러뜨렸다 — 이 게임의 끝이다. 무지개 꽃가루와 함께 한 번 축하한다
+          if (Object.keys(CONFIG.bosses).every(k => this.bossSlain[k])) {
+            this.finaleBanner = 6;
+            const p = this.player;
+            FX.burst(p.x, p.y - 12, 70, CONFIG.weapons.rainbow, { speed: 130, life: 1.4, gravity: 50 });
+            FX.flash('#ffd93d', 0.3, 0.5);
+            Sound.play('levelup');
+          }
           // 대장장이 이사 조건 — 보스 하나면 마을로 온다
           if (typeof Village !== 'undefined') Village.checkMoveIns(false);
         }
@@ -20824,6 +20888,7 @@ const Game = {
     this.lairBanner = Math.max(0, this.lairBanner - dt);
     this.forestBanner = Math.max(0, this.forestBanner - dt);
     this.gateBanner = Math.max(0, this.gateBanner - dt);
+    this.finaleBanner = Math.max(0, this.finaleBanner - dt);
     if (this.inArena) { Sound.setTrack('boss'); return; }
     const t = World.dangerAt(this.player.x, this.player.y), bgm = World.spec.bgm;
     Sound.setTrack(t < bgm.edges[0] ? bgm.tracks[0] : (t < bgm.edges[1] ? bgm.tracks[1] : bgm.tracks[2]));
@@ -20896,6 +20961,9 @@ const Game = {
       if (this.title) {
         if (Object.keys(Input.pressed).length) { this.title = false; }
         Input.endFrame();
+        // 시작 화면 뒤의 세상은 멈춰 있지만 풀은 흔들리고 꽃가루·잎은 날린다 — 살아 있는 숲 위에 제목을 띄운다
+        World.update(dt);
+        Ambient.update(dt, this.cam);
         this.render();
         requestAnimationFrame(this.frame.bind(this));
         return;
@@ -21063,12 +21131,12 @@ const Game = {
        세상에 떠 있는 글자(이름표·데미지 숫자)도 이미 그 레이어에 있기 때문이다 */
     const ui = UI.fx;
     // 보스 방은 겉맵 지도에 없는 곳이라 미니맵을 띄우지 않는다
-    if (!this.showMap && !this.inArena) Minimap.drawCorner(ui, this.player, this.enemies);
+    if (!this.showMap && !this.inArena && !this.title) Minimap.drawCorner(ui, this.player, this.enemies);
     // 화면 밖 엘리트는 가장자리에 별로 — 평범한 사냥 중에 '어, 저거'가 생기는 자리
     if (!this.showMap && !this.title && !this.player.dead) Elite.drawMarkers(ui, cam, this.enemies, this.player);
     // 마을 간판 — 안에 들어와 있을 때만 시설 이름이 뜬다
     if (!this.showMap && !this.title && typeof Village !== 'undefined') Village.drawSigns(ui, cam, this.player);
-    UI.draw(ui, this.player, this.showInventory);
+    if (!this.title) UI.draw(ui, this.player, this.showInventory);   // 시작 화면에서는 체력바·스킬칸을 감춘다 — 제목만 보이게
     if (this.showMap) Minimap.drawFull(ui, this.player, this.enemies);
     if (this.boss && !this.boss.dead && !this.showMap) UI.drawBossBar(ui, this.boss);
     if (this.cavePeek && !this.showMap) {
@@ -21078,7 +21146,7 @@ const Game = {
         readyIn: this.readyIn(i),
         atDoor: this.cavePrompt === this.cavePeek,
         playerLevel: this.player.level,
-        bannerUp: this.lairBanner > 0 || this.forestBanner > 0 || this.gateBanner > 0 || (typeof Events !== 'undefined' && Events.notice > 0),
+        bannerUp: this.lairBanner > 0 || this.forestBanner > 0 || this.gateBanner > 0 || this.finaleBanner > 0 || (typeof Events !== 'undefined' && Events.notice > 0),
       });
     }
     if (this.exitPrompt) UI.drawCavePrompt(ui, World.arenaExit, cam, 0, '나가기');
@@ -21109,7 +21177,8 @@ const Game = {
       if (lair) UI.drawBanner(ui, lair.lairName, '#ff6b6b', this.lairBanner);
     }
     if (this.forestBanner > 0 && !windowUp && !this.title) UI.drawBanner(ui, World.spec.name, World.spec.color, this.forestBanner);
-    if (this.gateBanner > 0 && !windowUp) UI.drawBanner(ui, '비석이 깨어났다', '#5ff0ff', this.gateBanner);
+    if (this.gateBanner > 0 && !windowUp) UI.drawBanner(ui, this.gateText || '비석이 깨어났다', '#5ff0ff', this.gateBanner);
+    if (this.finaleBanner > 0 && !windowUp && this.gateBanner <= 0) UI.drawBanner(ui, '아홉 보스를 모두 쓰러뜨렸다 — 고마워요, 모험가!', '#ffd93d', this.finaleBanner);
     if (typeof Events !== 'undefined') {
       // 보스 방에서는 화면 위를 보스 체력바가 쓴다 — 날짜 시계는 비켜준다
       if (!windowUp && !this.title && !this.inArena) Events.drawHud(ui);

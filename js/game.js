@@ -15,7 +15,9 @@ const Game = {
   showMap: false,
   confirmNewGame: false,
   forestBanner: 0,   // 맵 이름표(태초의 숲 / 작열하는 사막)가 남는 시간 — 시작·텔레포트·동굴에서 나올 때 뜬다
-  gateBanner: 0,     // 첫 보스를 잡아 비석이 깨어났음을 알리는 표시
+  gateBanner: 0,     // 보스를 잡아 새 맵으로 가는 비석이 깨어났음을 알리는 표시
+  gateText: '',      // 그 표시에 적을 글 — 어디가 열렸는가
+  finaleBanner: 0,   // 아홉 보스를 모두 쓰러뜨린 순간의 축하 표시
   bossSlain: {},     // 한 번이라도 잡은 보스 (관문을 여는 열쇠)
   mapStates: {},     // 다른 맵에 있는 동안 접어둔 맵들 (맵·몬스터·드랍) — 텔레포트로 돌아오면 그대로 펼친다
   portalPrompt: false,   // 텔레포트 비석 앞에 서 있는가
@@ -601,8 +603,24 @@ const Game = {
            앞선 보스 셋은 id 와 종류가 같아서 옛 저장도 그대로 열린다. */
         const type = this.bossKey(this.arenaCave);
         if (type && !this.bossSlain[type]) {
+          /* 비석 표시는 **이 처치로 새로 열린 맵이 있을 때만** 띄운다.
+             예전엔 "갈 수 있는 곳이 하나라도 있으면"이었는데, 사막·설원에서는 숲이 늘 열려 있어서
+             아무것도 안 열린 보스를 잡아도 "비석이 깨어났다"가 떴다 */
+          const locked = Object.keys(CONFIG.maps).filter(id => !Portal.unlocked(id));
           this.bossSlain[type] = true;
-          if (this.portalUnlocked()) this.gateBanner = 3.2;
+          const opened = locked.filter(id => Portal.unlocked(id));
+          if (opened.length) {
+            this.gateText = '비석이 깨어났다 · ' + opened.map(id => CONFIG.maps[id].name).join(', ');
+            this.gateBanner = 3.6;
+          }
+          // 아홉 보스를 모두 쓰러뜨렸다 — 이 게임의 끝이다. 무지개 꽃가루와 함께 한 번 축하한다
+          if (Object.keys(CONFIG.bosses).every(k => this.bossSlain[k])) {
+            this.finaleBanner = 6;
+            const p = this.player;
+            FX.burst(p.x, p.y - 12, 70, CONFIG.weapons.rainbow, { speed: 130, life: 1.4, gravity: 50 });
+            FX.flash('#ffd93d', 0.3, 0.5);
+            Sound.play('levelup');
+          }
           // 대장장이 이사 조건 — 보스 하나면 마을로 온다
           if (typeof Village !== 'undefined') Village.checkMoveIns(false);
         }
@@ -631,6 +649,7 @@ const Game = {
     this.lairBanner = Math.max(0, this.lairBanner - dt);
     this.forestBanner = Math.max(0, this.forestBanner - dt);
     this.gateBanner = Math.max(0, this.gateBanner - dt);
+    this.finaleBanner = Math.max(0, this.finaleBanner - dt);
     if (this.inArena) { Sound.setTrack('boss'); return; }
     const t = World.dangerAt(this.player.x, this.player.y), bgm = World.spec.bgm;
     Sound.setTrack(t < bgm.edges[0] ? bgm.tracks[0] : (t < bgm.edges[1] ? bgm.tracks[1] : bgm.tracks[2]));
@@ -703,6 +722,9 @@ const Game = {
       if (this.title) {
         if (Object.keys(Input.pressed).length) { this.title = false; }
         Input.endFrame();
+        // 시작 화면 뒤의 세상은 멈춰 있지만 풀은 흔들리고 꽃가루·잎은 날린다 — 살아 있는 숲 위에 제목을 띄운다
+        World.update(dt);
+        Ambient.update(dt, this.cam);
         this.render();
         requestAnimationFrame(this.frame.bind(this));
         return;
@@ -870,12 +892,12 @@ const Game = {
        세상에 떠 있는 글자(이름표·데미지 숫자)도 이미 그 레이어에 있기 때문이다 */
     const ui = UI.fx;
     // 보스 방은 겉맵 지도에 없는 곳이라 미니맵을 띄우지 않는다
-    if (!this.showMap && !this.inArena) Minimap.drawCorner(ui, this.player, this.enemies);
+    if (!this.showMap && !this.inArena && !this.title) Minimap.drawCorner(ui, this.player, this.enemies);
     // 화면 밖 엘리트는 가장자리에 별로 — 평범한 사냥 중에 '어, 저거'가 생기는 자리
     if (!this.showMap && !this.title && !this.player.dead) Elite.drawMarkers(ui, cam, this.enemies, this.player);
     // 마을 간판 — 안에 들어와 있을 때만 시설 이름이 뜬다
     if (!this.showMap && !this.title && typeof Village !== 'undefined') Village.drawSigns(ui, cam, this.player);
-    UI.draw(ui, this.player, this.showInventory);
+    if (!this.title) UI.draw(ui, this.player, this.showInventory);   // 시작 화면에서는 체력바·스킬칸을 감춘다 — 제목만 보이게
     if (this.showMap) Minimap.drawFull(ui, this.player, this.enemies);
     if (this.boss && !this.boss.dead && !this.showMap) UI.drawBossBar(ui, this.boss);
     if (this.cavePeek && !this.showMap) {
@@ -885,7 +907,7 @@ const Game = {
         readyIn: this.readyIn(i),
         atDoor: this.cavePrompt === this.cavePeek,
         playerLevel: this.player.level,
-        bannerUp: this.lairBanner > 0 || this.forestBanner > 0 || this.gateBanner > 0 || (typeof Events !== 'undefined' && Events.notice > 0),
+        bannerUp: this.lairBanner > 0 || this.forestBanner > 0 || this.gateBanner > 0 || this.finaleBanner > 0 || (typeof Events !== 'undefined' && Events.notice > 0),
       });
     }
     if (this.exitPrompt) UI.drawCavePrompt(ui, World.arenaExit, cam, 0, '나가기');
@@ -916,7 +938,8 @@ const Game = {
       if (lair) UI.drawBanner(ui, lair.lairName, '#ff6b6b', this.lairBanner);
     }
     if (this.forestBanner > 0 && !windowUp && !this.title) UI.drawBanner(ui, World.spec.name, World.spec.color, this.forestBanner);
-    if (this.gateBanner > 0 && !windowUp) UI.drawBanner(ui, '비석이 깨어났다', '#5ff0ff', this.gateBanner);
+    if (this.gateBanner > 0 && !windowUp) UI.drawBanner(ui, this.gateText || '비석이 깨어났다', '#5ff0ff', this.gateBanner);
+    if (this.finaleBanner > 0 && !windowUp && this.gateBanner <= 0) UI.drawBanner(ui, '아홉 보스를 모두 쓰러뜨렸다 — 고마워요, 모험가!', '#ffd93d', this.finaleBanner);
     if (typeof Events !== 'undefined') {
       // 보스 방에서는 화면 위를 보스 체력바가 쓴다 — 날짜 시계는 비켜준다
       if (!windowUp && !this.title && !this.inArena) Events.drawHud(ui);

@@ -12,6 +12,19 @@
 
 const PATCH_NOTES = [
   {
+    date: '2026-12-09',
+    notes: [
+      '시작 화면을 다듬었다 — 제목을 크게, 뒤로 숲이 비쳐 보이게 하고 체력바·미니맵은 감췄다. 제목 뒤에서도 풀과 꽃가루가 움직인다',
+      '새로 시작하자마자 "작열하는 사막 찾아가기"처럼 아직 갈 수 없는 곳을 찾아가라는 의뢰가 나오던 것을 고쳤다',
+      '사막·설원의 보스를 처음 잡을 때마다 아무것도 열리지 않았는데 "비석이 깨어났다"가 뜨던 것을 고쳤다 — 이제 새로 열린 곳의 이름과 함께 뜬다',
+      '아홉 보스를 모두 쓰러뜨리면 축하 인사가 뜬다',
+      '보스를 잡아 레벨이 한꺼번에 여럿 오를 때 "레벨 업!" 글자가 겹겹이 찍혀 읽을 수 없던 것을 한 줄("레벨 업! +3")로 모았다',
+      '몬스터를 잡을 때 "+경험치"와 "+골드" 글자가 겹쳐 보이던 것을 고쳤다',
+      '패치노트 버튼을 누른 뒤 스페이스(공격)가 버튼을 다시 눌러 게임이 멈추던 것을 고쳤다. 휴대폰으로 열면 PC에서 열어 달라는 안내가 뜬다',
+      '브라우저 탭에 도트 검 아이콘이 생겼다',
+    ],
+  },
+  {
     date: '2026-11-25',
     notes: [
       '지도를 연 채 I 를 누르면 가방이 지도 위에 겹쳐 열리고, 가방을 닫아도 지도가 남던 것을 고쳤다 — 가방을 열면 지도는 닫힌다',
@@ -422,8 +435,10 @@ const PatchNotes = {
     this.panel = this.box.querySelector('.pn-panel');
     this.box.hidden = false;
 
-    this.button.addEventListener('click', (e) => { e.stopPropagation(); this.toggle(); });
-    this.box.querySelector('.pn-close').addEventListener('click', (e) => { e.stopPropagation(); this.close(); });
+    /* 누른 뒤에는 포커스를 놓는다 — 버튼에 포커스가 남아 있으면 게임 중에 누르는 스페이스(공격)·엔터가
+       게임 대신 이 버튼을 눌러 패치 노트가 열리고 게임이 멈췄다 */
+    this.button.addEventListener('click', (e) => { e.stopPropagation(); this.button.blur(); this.toggle(); });
+    this.box.querySelector('.pn-close').addEventListener('click', (e) => { e.stopPropagation(); e.currentTarget.blur(); this.close(); });
     window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && this.open) this.close(); });
     this.updateBadge();
   },
