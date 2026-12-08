@@ -161,7 +161,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-08 15:06 by tools/build.js -->
+<!-- built 2026-12-08 15:26 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -18567,9 +18567,12 @@ const Events = {
     }
   },
 
+  /* 밤과 낮이 바뀔 때 한 줄 — 평소에 쓰는 말로, 그리고 나한테 무엇이 달라지는지까지 짧게.
+     (예전의 "밤이 찾아왔다"는 번역투라 어색했다. 날이 밝을 때는 아무 말도 없었다) */
   onPhaseChange(from, to) {
     if (World.isArena) return;
-    if (to === 'night') this.banner('밤이 찾아왔다', '#8fa8e0');
+    if (to === 'night') this.banner('해가 졌다 — 밤엔 몬스터가 더 세다', '#8fa8e0');
+    else if (to === 'day') this.banner('날이 밝았다', '#ffd27a');
   },
 
   banner(text, color) {
@@ -18792,7 +18795,7 @@ const Events = {
     ctx.fillStyle = col;
     ctx.fillRect(x + Util.clamp(Math.round(w * this.time), 0, w - 2), y - 1, 2, 5);
 
-    const phase = { dawn: '새벽', day: '낮', dusk: '황혼', night: '밤' }[this.phase];
+    const phase = { dawn: '새벽', day: '낮', dusk: '저녁', night: '밤' }[this.phase];
     UI.drawText(ctx, phase, x + w + 4, y - 1, col, false);
 
     if (this.storm > 0) {
@@ -19382,12 +19385,15 @@ const UI = {
     // ── 스킬 바 (화면 아래 가운데) — 가방 창이 그 자리까지 내려오므로 열려 있는 동안은 비켜준다
     if (player.skillCooldowns && !showInventory) this.drawSkillBar(ctx, player);
 
-    // ── 사망 안내
+    /* ── 쓰러졌을 때 — 어디서 다시 시작하는지까지 알려 준다.
+       들판에서는 마을(시작점·비석 앞)에서, 보스 방에서는 동굴 입구 앞에서 다시 시작한다. 잃는 것은 없다.
+       (예전의 "곧 다시 일어선다"는 번역투인 데다 어디서 일어나는지도 말해 주지 않았다) */
     if (player.dead) {
       ctx.fillStyle = 'rgba(20,8,8,0.55)';
       ctx.fillRect(0, 0, CONFIG.VIEW_W, CONFIG.VIEW_H);
-      this.drawText(ctx, '쓰러졌다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 - 8, '#ff6b6b', true);
-      this.drawText(ctx, '곧 다시 일어선다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 4, '#c9a0a0', true);
+      this.drawText(ctx, '쓰러졌습니다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 - 16, '#ff6b6b', true, true, UI.TEXT_SCALE * 2);
+      const where = Game.inArena ? '잠시 후 동굴 밖에서 다시 시작합니다' : '잠시 후 마을에서 다시 시작합니다';
+      this.drawText(ctx, where, CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 4, '#e0b8b8', true, true);
     }
   },
 
@@ -19751,6 +19757,7 @@ const PATCH_NOTES = [
   {
     date: '2026-12-09',
     notes: [
+      '밤·낮·쓰러졌을 때 뜨는 말을 자연스럽게 — "해가 졌다 — 밤엔 몬스터가 더 세다", "날이 밝았다"(새로 생겼다), "쓰러졌습니다 · 잠시 후 마을에서 다시 시작합니다". 시계의 "황혼"은 "저녁"으로',
       '시작 화면을 다듬었다 — 제목을 크게, 뒤로 숲이 비쳐 보이게 하고 체력바·미니맵은 감췄다. 제목 뒤에서도 풀과 꽃가루가 움직인다',
       '새로 시작하자마자 "작열하는 사막 찾아가기"처럼 아직 갈 수 없는 곳을 찾아가라는 의뢰가 나오던 것을 고쳤다',
       '사막·설원의 보스를 처음 잡을 때마다 아무것도 열리지 않았는데 "비석이 깨어났다"가 뜨던 것을 고쳤다 — 이제 새로 열린 곳의 이름과 함께 뜬다',

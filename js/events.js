@@ -88,9 +88,12 @@ const Events = {
     }
   },
 
+  /* 밤과 낮이 바뀔 때 한 줄 — 평소에 쓰는 말로, 그리고 나한테 무엇이 달라지는지까지 짧게.
+     (예전의 "밤이 찾아왔다"는 번역투라 어색했다. 날이 밝을 때는 아무 말도 없었다) */
   onPhaseChange(from, to) {
     if (World.isArena) return;
-    if (to === 'night') this.banner('밤이 찾아왔다', '#8fa8e0');
+    if (to === 'night') this.banner('해가 졌다 — 밤엔 몬스터가 더 세다', '#8fa8e0');
+    else if (to === 'day') this.banner('날이 밝았다', '#ffd27a');
   },
 
   banner(text, color) {
@@ -313,7 +316,7 @@ const Events = {
     ctx.fillStyle = col;
     ctx.fillRect(x + Util.clamp(Math.round(w * this.time), 0, w - 2), y - 1, 2, 5);
 
-    const phase = { dawn: '새벽', day: '낮', dusk: '황혼', night: '밤' }[this.phase];
+    const phase = { dawn: '새벽', day: '낮', dusk: '저녁', night: '밤' }[this.phase];
     UI.drawText(ctx, phase, x + w + 4, y - 1, col, false);
 
     if (this.storm > 0) {

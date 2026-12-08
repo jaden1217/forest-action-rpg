@@ -404,12 +404,15 @@ const UI = {
     // ── 스킬 바 (화면 아래 가운데) — 가방 창이 그 자리까지 내려오므로 열려 있는 동안은 비켜준다
     if (player.skillCooldowns && !showInventory) this.drawSkillBar(ctx, player);
 
-    // ── 사망 안내
+    /* ── 쓰러졌을 때 — 어디서 다시 시작하는지까지 알려 준다.
+       들판에서는 마을(시작점·비석 앞)에서, 보스 방에서는 동굴 입구 앞에서 다시 시작한다. 잃는 것은 없다.
+       (예전의 "곧 다시 일어선다"는 번역투인 데다 어디서 일어나는지도 말해 주지 않았다) */
     if (player.dead) {
       ctx.fillStyle = 'rgba(20,8,8,0.55)';
       ctx.fillRect(0, 0, CONFIG.VIEW_W, CONFIG.VIEW_H);
-      this.drawText(ctx, '쓰러졌다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 - 8, '#ff6b6b', true);
-      this.drawText(ctx, '곧 다시 일어선다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 4, '#c9a0a0', true);
+      this.drawText(ctx, '쓰러졌습니다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 - 16, '#ff6b6b', true, true, UI.TEXT_SCALE * 2);
+      const where = Game.inArena ? '잠시 후 동굴 밖에서 다시 시작합니다' : '잠시 후 마을에서 다시 시작합니다';
+      this.drawText(ctx, where, CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 4, '#e0b8b8', true, true);
     }
   },
 
