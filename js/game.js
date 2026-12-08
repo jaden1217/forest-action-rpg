@@ -65,7 +65,10 @@ const Game = {
     requestAnimationFrame(this.frame.bind(this));
   },
 
-  /* 화면 크기 — 예전과 같은 크기(한 도트 = 3 CSS px, 1152x648)를 채우고, 창이 작으면 줄인다.
+  /* 화면 크기 — **창이 허락하는 만큼 크게** 채운다 (아래 조작 안내 한 줄만 남기고).
+     예전엔 한 도트 = 3 CSS px(1152x648)에서 멈춰서, 큰 모니터에서는 창의 절반 남짓밖에 안 됐다
+     (1080p 에서 가로 60%, 1440p 에서 45%). 지금은 1080p 100% 화면에서 4배(1536x864)가 된다.
+     F11 로 전체 화면을 켜면 모니터를 거의 꽉 채운다. 아주 큰 화면에서 캔버스가 터무니없이 커지지 않게 8배에서만 멈춘다.
 
      잠깐 '기기 픽셀 기준 정수 배율만' 썼더니, 윈도 125%·150% 화면에서는 3.75배 대신 3배로 떨어져
      화면이 20% 작아졌다. 그래서 크기는 예전대로 두고 **그리는 방법**을 바꾼다 (sharp bilinear):
@@ -75,9 +78,9 @@ const Game = {
      도트 경계에만 한 픽셀 정도가 섞인다. 배율이 정수에 가까우면(5% 이내) 정수로 맞춰 완전히 또렷하게 그린다. */
   fitScreen() {
     const dpr = window.devicePixelRatio || 1;
-    // 아래 조작 안내·저장 문구가 실제로 차지하는 높이만큼 비운다
-    const below = ['controls', 'savenote'].reduce((s, id) => { const e = document.getElementById(id); return s + (e ? e.offsetHeight + 14 : 0); }, 0);
-    const css = Math.min(3, (window.innerWidth - 24) / CONFIG.VIEW_W, (window.innerHeight - below - 16) / CONFIG.VIEW_H);
+    // 아래 조작 안내가 실제로 차지하는 높이만큼만 비운다 (안내와 화면 사이 간격 10px 포함)
+    const below = ['controls', 'savenote'].reduce((s, id) => { const e = document.getElementById(id); return s + (e ? e.offsetHeight + 10 : 0); }, 0);
+    const css = Math.min(8, (window.innerWidth - 16) / CONFIG.VIEW_W, (window.innerHeight - below - 12) / CONFIG.VIEW_H);
     let k = Math.max(1, css * dpr);                    // 한 도트가 기기 픽셀 몇 개인가
     if (Math.floor(k) / k >= 0.95) k = Math.floor(k);
     // 384x216 = 24 x (16x9) — 24분의 1 단위로 끊으면 가로·세로가 둘 다 정수 픽셀이 된다
