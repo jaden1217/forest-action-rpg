@@ -44,6 +44,9 @@ class Boss extends Enemy {
     this.warn = 0;           // 예고 표시가 남은 시간
     this.squash = 0;         // 몸이 눌리는 정도 (-1 눌림 ~ +1 늘어남) — 예고 동작에 쓴다
     this.blasts = [];        // 표시가 뜨고 잠시 뒤 터지는 자리 (addBlast)
+    this.speedMult = 1;      // 패턴이 흘러가는 빠르기 — 보스마다 제 사정(외톨이·탈피·심장 …)으로 바꾼다
+    this.phaseName = '';     // 체력바 옆에 붙는 지금 상태 (외톨이·탈피·가시밭 …) — 없으면 이름만
+    this.phaseColor = null;  // 그 글자 색 (없으면 붉게)
     Sound.play('roar');
   }
 
@@ -288,19 +291,45 @@ class Boss extends Enemy {
   }
 
   speedUp() {
-    return this.phase2 ? this.spec.phase2Speed : 1;
+    return this.speedMult * ((this.phase2 && this.spec.phase2Speed) ? this.spec.phase2Speed : 1);
   }
 
-  // 체력 절반에서 2페이즈로 넘어간다. 매 프레임 think() 첫머리에서 부른다
+  /* 체력이 spec.phase2At 아래로 내려가면 둘째 단계로 넘어간다. 매 프레임 think() 첫머리에서 부른다.
+     **단계가 없는 보스도 있다** (phase2At 을 안 적으면 아무 일도 없다). 단계 이름(phase2Name)은
+     보스마다 다르고 — 탈피, 가시밭, 개미지옥 … — 넘어가는 순간 할 일은 onPhase2() 가 정한다 */
   checkPhase2() {
-    if (this.phase2 || this.hp > this.maxHp * this.spec.phase2At) return;
+    const at = this.spec.phase2At;
+    if (this.phase2 || typeof at !== 'number' || this.hp > this.maxHp * at) return;
     this.phase2 = true;
+    const name = this.spec.phase2Name || '격노';
+    this.phaseName = name;
     FX.addShake(7);
     FX.flash('#ff3b3b', 0.3, 0.4);
     Sound.play('roar');
-    FX.number(this.x, this.y - 30, '격노!', '#ff6b6b', true);
+    FX.number(this.x, this.y - 30, name + '!', '#ff6b6b', true);
     const pal = this.palette;
     FX.burst(this.x, this.y, 30, [pal.M, pal.n, '#ffffff'], { speed: 90, life: 0.7 });
+    this.onPhase2();
+  }
+
+  onPhase2() { }
+
+  // 체력바의 단계 눈금 (0~1). 단계가 셋인 보스는 둘을 돌려준다
+  phaseMarks() { return typeof this.spec.phase2At === 'number' ? [this.spec.phase2At] : []; }
+
+  // 체력바 아래 가는 막대 하나 — { ratio, color } (만년빙 거상의 갑옷). 없으면 null
+  subBar() { return null; }
+
+  // 체력바 끝에 옅게 덧붙는 몫 (0~1) — 거대 슬라임의 흩어진 몸 조각처럼 '돌아올 수 있는 체력'
+  ghostHp() { return 0; }
+
+  // 받는 피해 배수 — 무리가 지키는 늑대는 적게, 탈피한 여왕은 많이 받는다
+  damageTakenMult() { return 1; }
+
+  takeHit(damage, angle, crit, player, knockScale) {
+    if (this.untargetable) return;   // 땅속·안개 속에 숨어 있다 (가시 반사·튕긴 공격도 닿지 않는다)
+    const m = this.damageTakenMult();
+    super.takeHit(m === 1 ? damage : Math.max(1, Math.round(damage * m)), angle, crit, player, knockScale);
   }
 
   // 공통 타이머 — 2페이즈에서는 시간이 빨리 간다
@@ -377,4 +406,57 @@ class Boss extends Enemy {
 
   // 보스는 머리 위 이름표 대신 화면 위쪽 전용 체력바를 쓴다
   drawLabel() { }
+}
+
+/* ── 보스의 부속물 — 슬라임 조각, 균사 덩이, 전갈 알, 분신 …
+   때려서 부술 수 있지만 몬스터가 아니라 **보스의 일부**라 보상이 없다 (경험치·전리품·골드·의뢰 모두 없음).
+   주인이 쓰러지면 함께 사라진다. 레벨 표시 대신 맞았을 때만 체력바가 뜬다 */
+class BossMinion extends Enemy {
+  constructor(owner, x, y, hp, opts) {
+    opts = opts || {};
+    super(x, y, owner.level, {
+      hp: Math.max(1, Math.round(hp)), atk: opts.atk || 1, speed: opts.speed || 0, detect: 400,
+      scale: opts.scale || 1, xp: 0, knockback: opts.knockback || 0,
+    });
+    this.owner = owner;
+    this.TYPE = owner.TYPE;   // 피 튀김 색은 주인을 따른다
+    this.noDrop = true;       // 보상 없음 — Items.dropFor 와 의뢰가 건너뛴다
+    this.minion = true;
+  }
+
+  get palette() { return this.owner.palette; }
+
+  update(dt, player) {
+    if (this.owner.dead) { this.vanish(); return; }
+    super.update(dt, player);
+  }
+
+  // 조용히 사라진다 (주인이 쓰러졌거나, 제 할 일을 마쳤다)
+  vanish() {
+    if (this.dead) return;
+    this.dead = true;
+    const pal = this.palette;
+    FX.burst(this.x, this.y - 4, 10, [pal.M, pal.n], { speed: 40, life: 0.4 });
+  }
+
+  // 부서진다 — 경험치 없이 터지기만 한다
+  die(player) {
+    this.dead = true;
+    const pal = this.palette;
+    FX.burst(this.x, this.y, 14, [pal.M, pal.n, pal.m], { speed: 60, life: 0.45 });
+    FX.ring(this.x, this.y + 2, this.radius + 2, pal.n);
+    Sound.play('kill');
+    this.onBreak(player);
+  }
+
+  onBreak(player) { }
+
+  // 맞았을 때만 체력바 (몇 대 남았는지)
+  drawLabel(ctx, sx, topY) {
+    if (this.showHp <= 0) return;
+    const w = 14, x = sx - 7, y = topY - 3;
+    ctx.fillStyle = '#17110d'; ctx.fillRect(x - 1, y - 1, w + 2, 4);
+    ctx.fillStyle = '#4a1f1f'; ctx.fillRect(x, y, w, 2);
+    ctx.fillStyle = this.palette.M; ctx.fillRect(x, y, Math.round(w * Math.max(0, this.hp) / this.maxHp), 2);
+  }
 }

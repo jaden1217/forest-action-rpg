@@ -842,6 +842,12 @@ const CONFIG = {
         time: 3, amp: 1.3, rise: true, puff: 0.35,
         puffColors: ['#ffe066', '#ffffff'],
       },
+      // 혼란 — 늙은 버섯의 환각 포자. 걷는 방향이 위아래·좌우로 뒤집힌다 (겨냥은 그대로)
+      confuse: {
+        name: '혼란', short: '혼란', color: '#d68cff',
+        time: 2.5, rise: true, puff: 0.45,
+        puffColors: ['#d68cff', '#ffffff'],
+      },
     },
     /* 상태이상은 **막을 수 없다.** 저항 수치를 두면 "저항 올리면 그만"이 되어
        불·얼음·독을 설계한 보람이 사라진다 — 걸리면 걸리는 것이고, 대신 길이를 짧게 잡았다. */
@@ -1090,9 +1096,10 @@ const CONFIG = {
   },
 
   /* ── 보스 아홉 — 맵마다 셋, 동굴마다 하나 (maps[*].caves 의 boss 로 찾는다) ─────
-     일반 몬스터처럼 돌아다니지 않고 정해진 패턴을 번갈아 쓰며,
-     모든 공격에 예고 동작이 있어서 보고 피할 수 있다.
-     체력이 절반 아래로 내려가면 2페이즈 — 빨라지고 패턴이 독해진다.
+     일반 몬스터처럼 돌아다니지 않고 정해진 패턴을 번갈아 쓰며, 모든 공격에 예고 동작이 있어서 보고 피할 수 있다.
+     **보스마다 저만의 규칙이 하나씩 있다** — 몸이 곧 체력(슬라임), 무리가 지킨다(늑대), 균사망(버섯),
+     알과 탈피(여왕 전갈), 가시 갑옷(가시 폭군), 개미지옥(모래의 군주), 분신(망령왕), 잡아 던지기(족장),
+     얼음 갑옷과 세 단계(거상). 단계도 보스마다 다르다 — 없기도 하고, 체력이 아니라 무리가 정하기도 한다.
 
      레벨은 그 동굴 주변 몬스터보다 위로 잡았다.
        숲    거대 슬라임 12 · 우두머리 늑대 20 · 늙은 버섯 30
@@ -1102,7 +1109,9 @@ const CONFIG = {
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
      처치 보상은 포션 확정 + 전리품(trophy) 하나 + 10~12% 확률로 그 보스의 전설 무기 (weapons.legends 참고). */
   bosses: {
-    // 가까운 동굴 — 거대 슬라임: 느리지만 덩치와 분열로 밀어붙인다
+    /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
+       맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
+       분열하면 몸 조각이 흩어졌다가 다시 기어 와서 합쳐진다 — 조각을 부수는 것이 곧 보스를 깎는 것이다 */
     slime: {
       type: 'slime', name: '거대 슬라임', lairName: '슬라임 굴',
       level: 12,
@@ -1110,43 +1119,32 @@ const CONFIG = {
       atkMult: 2.2,
       xpMult: 30,
       scale: 2.6,
-      speed: 26,              // 평소엔 느릿느릿 다가온다
+      speed: 26,              // 평소엔 느릿느릿 다가온다 (작아질수록 빨라진다)
       detect: 260,
       contactCooldown: 1.0,
       reward: { chance: 0.10, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
 
-      phase2At: 0.5,
-      phase2Speed: 1.35,
       idleTime: [0.9, 1.7],   // 패턴과 패턴 사이 쉬는 시간
+      shrink: { min: 0.62, quick: 1.6 },   // 체력이 바닥나면 몸집 62%, 걸음·패턴 1.6배 빠르게
 
-      // 패턴별 수치. 뽑히는 확률(weight)은 [1페이즈, 2페이즈]
-      slam: {
-        windup: 0.62, air: 0.52, recover: 0.55,
-        radius: 62,           // 착지 충격파 반경
-        damageMult: 1.6,
-        weight: [34, 30],
-      },
-      roll: {
-        windup: 0.5, time: 1.25, speed: 165,
-        damageMult: 1.4,
-        weight: [30, 32],
-      },
-      split: {
-        windup: 0.55, count: [3, 5], levelBelow: 6,
-        weight: [20, 18],
-      },
-      spit: {
-        windup: 0.45, shots: [7, 11], speed: 74, life: 2.4,
-        damageMult: 0.9,
-        weight: [16, 20],
-      },
+      // 패턴별 수치. weight 는 뽑히는 비율 (이 보스는 단계가 없어 한 칸만 쓴다)
+      slam: { windup: 0.62, air: 0.52, recover: 0.55, radius: 62, damageMult: 1.6, weight: [32] },   // 충격파는 몸집만큼 좁아진다
+      roll: { windup: 0.5, time: 1.25, speed: 165, damageMult: 1.4, weight: [28] },
+      /* 분열 — 몸 조각 count 개를 흩뿌린다. 조각 하나 = 최대 체력의 piece 만큼이 보스에게서 빠져나간다.
+         조각의 제 체력은 품은 것의 own 배뿐이라 부수기 쉽다. rest 초 꿈틀대다가 crawl 속도로 돌아가
+         남은 비율만큼 다시 합쳐진다. 체력이 minHp 아래면 쓰지 않는다 */
+      split: { windup: 0.6, count: 4, piece: 0.05, own: 0.5, rest: 1.4, crawl: 40, minHp: 0.3, weight: [24] },
+      spit: { windup: 0.45, shots: 9, speed: 74, life: 2.4, damageMult: 0.9, weight: [16] },
     },
 
-    // 중간 동굴 — 우두머리 늑대: 빠르다. 돌진을 피하고 벽에 부딪힌 빈틈을 노려야 한다
+    /* ── 숲 둘째 — 우두머리 늑대: 무리가 우두머리를 지킨다 ─────────
+       늑대 둘을 거느리고 나온다. 무리가 하나라도 살아 있으면 받는 피해가 60% 줄고, 돌진하면 무리도 함께 덮친다.
+       무리를 다 잡으면 '외톨이' — 빨라지고 세 번 연달아 돌진한다. 외톨이가 되면 가끔 길게 울부짖어
+       무리를 다시 부르는데, 우는 동안 세게 때리면 끊긴다. 단계를 정하는 것은 체력이 아니라 무리다 */
     wolf: {
       type: 'wolf', name: '우두머리 늑대', lairName: '늑대 굴',
       level: 20,
-      hpMult: 13,
+      hpMult: 12,
       atkMult: 1.2,             // 늑대는 원래 공격이 세고 빨라서 배수는 낮게
       xpMult: 30,
       scale: 2,               // 늑대 도트(28x20)를 정수 배로 키운다 (도트가 깨지지 않게) — 약 56x40
@@ -1155,15 +1153,17 @@ const CONFIG = {
       contactCooldown: 0.8,
       reward: { chance: 0.10, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
 
-      phase2At: 0.5,
-      phase2Speed: 1.3,
       idleTime: [0.5, 1.1],
-      keepDistance: 60,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다
+      keepDistance: 70,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다 (무리가 먼저 붙는다)
+      pack: { start: 2, levelBelow: 6, guard: 0.6, rally: 150 },   // 무리 수·레벨, 받는 피해 감소, 함께 덮칠 거리
+      lone: { speed: 1.3 },   // 외톨이 — 패턴이 이만큼 빨라진다
 
+      // weight 는 [무리가 있을 때, 외톨이일 때]
       lunge: {
         windup: 0.5, gapWindup: 0.22,   // 첫 돌진 예고 / 연속 돌진 사이 짧은 예고
-        speed: 320, time: 0.55,
-        count: [1, 3],        // 2페이즈에서는 세 번 연달아 돌진한다
+        speed: 320,
+        time: [0.55, 0.34],   // 외톨이의 돌진은 짧고 날카롭다 — 좁은 굴에서도 세 번이 벽에 막히지 않고 이어진다
+        count: [1, 3],        // 외톨이는 세 번 연달아 돌진한다
         damageMult: 1.3,
         recover: 0.6,         // 벽에 부딪히거나 다 달린 뒤 빈틈
         weight: [40, 34],
@@ -1174,54 +1174,51 @@ const CONFIG = {
         damageMult: 1.5,
         weight: [28, 28],
       },
-      howl: {
-        windup: 0.8, count: [2, 3], levelBelow: 8,
-        weight: [18, 22],
-      },
       circle: {
         time: 1.4, radius: 64, speed: 130,   // 주위를 돌다가 곧바로 돌진으로 이어진다
-        weight: [14, 16],
+        weight: [18, 16],
       },
+      // 울부짖음 — 외톨이일 때만, cooldown 초에 한 번. 우는 동안 최대 체력의 interrupt 만큼 맞으면 끊긴다
+      howl: { windup: 1.6, count: 2, cooldown: 15, interrupt: 0.04, stagger: 0.9, weight: [0, 30] },
     },
 
-    // 가장자리 동굴 — 늙은 버섯: 거의 움직이지 않는 대신 방 전체를 포자로 덮는다
+    /* ── 숲 셋째 — 늙은 버섯: 균사망 ─────────────────────────────
+       뿌리내린 채 걷지 않는다. 대신 방 곳곳에 균사 덩이를 심고, 땅속으로 가라앉아 그중 하나로 솟아오른다.
+       균사 덩이를 다 부숴 두면 숨을 곳이 없다 — 가라앉으려다 뿌리가 드러나 한동안 무방비가 된다.
+       환각 포자에 닿으면 잠깐 혼란 — 걷는 방향이 뒤집힌다 */
     mushroom: {
       type: 'mushroom', name: '늙은 버섯', lairName: '포자 둥지',
       level: 30,                // 몬스터 표(23)보다 위 — enemyStatsAt 이 같은 곡선으로 늘려 잡는다
-      hpMult: 9,              // 버섯은 같은 레벨 체력이 가장 높아서 배수는 낮게 (약 4,000)
+      hpMult: 9,              // 버섯은 같은 레벨 체력이 가장 높아서 배수는 낮게
       atkMult: 1.15,
       xpMult: 35,
       scale: 3,
-      speed: 12,              // 뿌리를 끌며 아주 천천히 다가온다 (2페이즈에서 빨라진다)
+      speed: 0,               // 뿌리내렸다 — 걷지 않고 땅속으로 옮겨 다닌다
       detect: 300,
       contactCooldown: 1.0,
       reward: { chance: 0.10, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
 
-      phase2At: 0.5,
-      phase2Speed: 1.3,
       idleTime: [0.8, 1.4],
-
-      ring: {
-        windup: 0.55, shots: [10, 14], waves: [1, 2], waveGap: 0.4,
-        speed: 68, life: 2.6,
-        damageMult: 0.8,
-        weight: [34, 30],
-      },
+      // 균사 덩이 — 처음에 start 개, 많아야 max 개. 하나 = 최대 체력의 hp 만큼 (부숴도 보상은 없다)
+      nodes: { start: 2, max: 3, hp: 0.05, minDist: 80 },
+      plant: { windup: 0.6, count: 2, weight: [18] },
+      // 땅속 이동 — 가라앉아(windup) 숨었다가(under) 표시(mark)가 뜬 균사 덩이에서 솟는다. 그 덩이는 쓰고 없어진다
+      burrow: { windup: 0.7, under: 0.5, mark: 0.75, radius: 46, damageMult: 1.4, recover: 0.5, weight: [24] },
+      // 숨을 곳이 없으면 — 뿌리가 드러나 time 초 동안 무방비, 받는 피해 mult 배
+      exposed: { time: 5, mult: 1.5 },
+      // 환각 포자 — 천천히 나를 따라오는 보랏빛 구름. 닿으면 혼란 (대시로 뚫으면 흩어진다)
+      confuse: { windup: 0.55, clouds: 3, speed: 24, turn: 1.6, life: 6.5, radius: 12, weight: [22] },
       rain: {
-        windup: 0.45, count: [5, 8], radius: 24,
+        windup: 0.45, count: 6, radius: 24,
         delay: 1.0,           // 표시가 뜨고 터지기까지 — 이 안에 벗어나면 된다
         scatter: 70,          // 플레이어 주변 이 반경 안에 떨어진다
         damageMult: 1.2,
-        weight: [30, 32],
-      },
-      spawn: {
-        windup: 0.6, count: [2, 3], levelBelow: 8,
-        weight: [14, 12],
+        weight: [20],
       },
       pulse: {
         windup: 0.8, radius: 88, speed: 120,   // 몸에서 퍼지는 고리 — 대시로 통과하거나 밖에 있어야 한다
         damageMult: 1.5,
-        weight: [22, 26],
+        weight: [16],
       },
     },
 

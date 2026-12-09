@@ -166,7 +166,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-09 12:30 by tools/build.js -->
+<!-- built 2026-12-09 13:17 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -1040,6 +1040,12 @@ const CONFIG = {
         time: 3, amp: 1.3, rise: true, puff: 0.35,
         puffColors: ['#ffe066', '#ffffff'],
       },
+      // 혼란 — 늙은 버섯의 환각 포자. 걷는 방향이 위아래·좌우로 뒤집힌다 (겨냥은 그대로)
+      confuse: {
+        name: '혼란', short: '혼란', color: '#d68cff',
+        time: 2.5, rise: true, puff: 0.45,
+        puffColors: ['#d68cff', '#ffffff'],
+      },
     },
     /* 상태이상은 **막을 수 없다.** 저항 수치를 두면 "저항 올리면 그만"이 되어
        불·얼음·독을 설계한 보람이 사라진다 — 걸리면 걸리는 것이고, 대신 길이를 짧게 잡았다. */
@@ -1288,9 +1294,10 @@ const CONFIG = {
   },
 
   /* ── 보스 아홉 — 맵마다 셋, 동굴마다 하나 (maps[*].caves 의 boss 로 찾는다) ─────
-     일반 몬스터처럼 돌아다니지 않고 정해진 패턴을 번갈아 쓰며,
-     모든 공격에 예고 동작이 있어서 보고 피할 수 있다.
-     체력이 절반 아래로 내려가면 2페이즈 — 빨라지고 패턴이 독해진다.
+     일반 몬스터처럼 돌아다니지 않고 정해진 패턴을 번갈아 쓰며, 모든 공격에 예고 동작이 있어서 보고 피할 수 있다.
+     **보스마다 저만의 규칙이 하나씩 있다** — 몸이 곧 체력(슬라임), 무리가 지킨다(늑대), 균사망(버섯),
+     알과 탈피(여왕 전갈), 가시 갑옷(가시 폭군), 개미지옥(모래의 군주), 분신(망령왕), 잡아 던지기(족장),
+     얼음 갑옷과 세 단계(거상). 단계도 보스마다 다르다 — 없기도 하고, 체력이 아니라 무리가 정하기도 한다.
 
      레벨은 그 동굴 주변 몬스터보다 위로 잡았다.
        숲    거대 슬라임 12 · 우두머리 늑대 20 · 늙은 버섯 30
@@ -1300,7 +1307,9 @@ const CONFIG = {
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
      처치 보상은 포션 확정 + 전리품(trophy) 하나 + 10~12% 확률로 그 보스의 전설 무기 (weapons.legends 참고). */
   bosses: {
-    // 가까운 동굴 — 거대 슬라임: 느리지만 덩치와 분열로 밀어붙인다
+    /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
+       맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
+       분열하면 몸 조각이 흩어졌다가 다시 기어 와서 합쳐진다 — 조각을 부수는 것이 곧 보스를 깎는 것이다 */
     slime: {
       type: 'slime', name: '거대 슬라임', lairName: '슬라임 굴',
       level: 12,
@@ -1308,43 +1317,32 @@ const CONFIG = {
       atkMult: 2.2,
       xpMult: 30,
       scale: 2.6,
-      speed: 26,              // 평소엔 느릿느릿 다가온다
+      speed: 26,              // 평소엔 느릿느릿 다가온다 (작아질수록 빨라진다)
       detect: 260,
       contactCooldown: 1.0,
       reward: { chance: 0.10, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
 
-      phase2At: 0.5,
-      phase2Speed: 1.35,
       idleTime: [0.9, 1.7],   // 패턴과 패턴 사이 쉬는 시간
+      shrink: { min: 0.62, quick: 1.6 },   // 체력이 바닥나면 몸집 62%, 걸음·패턴 1.6배 빠르게
 
-      // 패턴별 수치. 뽑히는 확률(weight)은 [1페이즈, 2페이즈]
-      slam: {
-        windup: 0.62, air: 0.52, recover: 0.55,
-        radius: 62,           // 착지 충격파 반경
-        damageMult: 1.6,
-        weight: [34, 30],
-      },
-      roll: {
-        windup: 0.5, time: 1.25, speed: 165,
-        damageMult: 1.4,
-        weight: [30, 32],
-      },
-      split: {
-        windup: 0.55, count: [3, 5], levelBelow: 6,
-        weight: [20, 18],
-      },
-      spit: {
-        windup: 0.45, shots: [7, 11], speed: 74, life: 2.4,
-        damageMult: 0.9,
-        weight: [16, 20],
-      },
+      // 패턴별 수치. weight 는 뽑히는 비율 (이 보스는 단계가 없어 한 칸만 쓴다)
+      slam: { windup: 0.62, air: 0.52, recover: 0.55, radius: 62, damageMult: 1.6, weight: [32] },   // 충격파는 몸집만큼 좁아진다
+      roll: { windup: 0.5, time: 1.25, speed: 165, damageMult: 1.4, weight: [28] },
+      /* 분열 — 몸 조각 count 개를 흩뿌린다. 조각 하나 = 최대 체력의 piece 만큼이 보스에게서 빠져나간다.
+         조각의 제 체력은 품은 것의 own 배뿐이라 부수기 쉽다. rest 초 꿈틀대다가 crawl 속도로 돌아가
+         남은 비율만큼 다시 합쳐진다. 체력이 minHp 아래면 쓰지 않는다 */
+      split: { windup: 0.6, count: 4, piece: 0.05, own: 0.5, rest: 1.4, crawl: 40, minHp: 0.3, weight: [24] },
+      spit: { windup: 0.45, shots: 9, speed: 74, life: 2.4, damageMult: 0.9, weight: [16] },
     },
 
-    // 중간 동굴 — 우두머리 늑대: 빠르다. 돌진을 피하고 벽에 부딪힌 빈틈을 노려야 한다
+    /* ── 숲 둘째 — 우두머리 늑대: 무리가 우두머리를 지킨다 ─────────
+       늑대 둘을 거느리고 나온다. 무리가 하나라도 살아 있으면 받는 피해가 60% 줄고, 돌진하면 무리도 함께 덮친다.
+       무리를 다 잡으면 '외톨이' — 빨라지고 세 번 연달아 돌진한다. 외톨이가 되면 가끔 길게 울부짖어
+       무리를 다시 부르는데, 우는 동안 세게 때리면 끊긴다. 단계를 정하는 것은 체력이 아니라 무리다 */
     wolf: {
       type: 'wolf', name: '우두머리 늑대', lairName: '늑대 굴',
       level: 20,
-      hpMult: 13,
+      hpMult: 12,
       atkMult: 1.2,             // 늑대는 원래 공격이 세고 빨라서 배수는 낮게
       xpMult: 30,
       scale: 2,               // 늑대 도트(28x20)를 정수 배로 키운다 (도트가 깨지지 않게) — 약 56x40
@@ -1353,15 +1351,17 @@ const CONFIG = {
       contactCooldown: 0.8,
       reward: { chance: 0.10, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
 
-      phase2At: 0.5,
-      phase2Speed: 1.3,
       idleTime: [0.5, 1.1],
-      keepDistance: 60,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다
+      keepDistance: 70,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다 (무리가 먼저 붙는다)
+      pack: { start: 2, levelBelow: 6, guard: 0.6, rally: 150 },   // 무리 수·레벨, 받는 피해 감소, 함께 덮칠 거리
+      lone: { speed: 1.3 },   // 외톨이 — 패턴이 이만큼 빨라진다
 
+      // weight 는 [무리가 있을 때, 외톨이일 때]
       lunge: {
         windup: 0.5, gapWindup: 0.22,   // 첫 돌진 예고 / 연속 돌진 사이 짧은 예고
-        speed: 320, time: 0.55,
-        count: [1, 3],        // 2페이즈에서는 세 번 연달아 돌진한다
+        speed: 320,
+        time: [0.55, 0.34],   // 외톨이의 돌진은 짧고 날카롭다 — 좁은 굴에서도 세 번이 벽에 막히지 않고 이어진다
+        count: [1, 3],        // 외톨이는 세 번 연달아 돌진한다
         damageMult: 1.3,
         recover: 0.6,         // 벽에 부딪히거나 다 달린 뒤 빈틈
         weight: [40, 34],
@@ -1372,54 +1372,51 @@ const CONFIG = {
         damageMult: 1.5,
         weight: [28, 28],
       },
-      howl: {
-        windup: 0.8, count: [2, 3], levelBelow: 8,
-        weight: [18, 22],
-      },
       circle: {
         time: 1.4, radius: 64, speed: 130,   // 주위를 돌다가 곧바로 돌진으로 이어진다
-        weight: [14, 16],
+        weight: [18, 16],
       },
+      // 울부짖음 — 외톨이일 때만, cooldown 초에 한 번. 우는 동안 최대 체력의 interrupt 만큼 맞으면 끊긴다
+      howl: { windup: 1.6, count: 2, cooldown: 15, interrupt: 0.04, stagger: 0.9, weight: [0, 30] },
     },
 
-    // 가장자리 동굴 — 늙은 버섯: 거의 움직이지 않는 대신 방 전체를 포자로 덮는다
+    /* ── 숲 셋째 — 늙은 버섯: 균사망 ─────────────────────────────
+       뿌리내린 채 걷지 않는다. 대신 방 곳곳에 균사 덩이를 심고, 땅속으로 가라앉아 그중 하나로 솟아오른다.
+       균사 덩이를 다 부숴 두면 숨을 곳이 없다 — 가라앉으려다 뿌리가 드러나 한동안 무방비가 된다.
+       환각 포자에 닿으면 잠깐 혼란 — 걷는 방향이 뒤집힌다 */
     mushroom: {
       type: 'mushroom', name: '늙은 버섯', lairName: '포자 둥지',
       level: 30,                // 몬스터 표(23)보다 위 — enemyStatsAt 이 같은 곡선으로 늘려 잡는다
-      hpMult: 9,              // 버섯은 같은 레벨 체력이 가장 높아서 배수는 낮게 (약 4,000)
+      hpMult: 9,              // 버섯은 같은 레벨 체력이 가장 높아서 배수는 낮게
       atkMult: 1.15,
       xpMult: 35,
       scale: 3,
-      speed: 12,              // 뿌리를 끌며 아주 천천히 다가온다 (2페이즈에서 빨라진다)
+      speed: 0,               // 뿌리내렸다 — 걷지 않고 땅속으로 옮겨 다닌다
       detect: 300,
       contactCooldown: 1.0,
       reward: { chance: 0.10, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
 
-      phase2At: 0.5,
-      phase2Speed: 1.3,
       idleTime: [0.8, 1.4],
-
-      ring: {
-        windup: 0.55, shots: [10, 14], waves: [1, 2], waveGap: 0.4,
-        speed: 68, life: 2.6,
-        damageMult: 0.8,
-        weight: [34, 30],
-      },
+      // 균사 덩이 — 처음에 start 개, 많아야 max 개. 하나 = 최대 체력의 hp 만큼 (부숴도 보상은 없다)
+      nodes: { start: 2, max: 3, hp: 0.05, minDist: 80 },
+      plant: { windup: 0.6, count: 2, weight: [18] },
+      // 땅속 이동 — 가라앉아(windup) 숨었다가(under) 표시(mark)가 뜬 균사 덩이에서 솟는다. 그 덩이는 쓰고 없어진다
+      burrow: { windup: 0.7, under: 0.5, mark: 0.75, radius: 46, damageMult: 1.4, recover: 0.5, weight: [24] },
+      // 숨을 곳이 없으면 — 뿌리가 드러나 time 초 동안 무방비, 받는 피해 mult 배
+      exposed: { time: 5, mult: 1.5 },
+      // 환각 포자 — 천천히 나를 따라오는 보랏빛 구름. 닿으면 혼란 (대시로 뚫으면 흩어진다)
+      confuse: { windup: 0.55, clouds: 3, speed: 24, turn: 1.6, life: 6.5, radius: 12, weight: [22] },
       rain: {
-        windup: 0.45, count: [5, 8], radius: 24,
+        windup: 0.45, count: 6, radius: 24,
         delay: 1.0,           // 표시가 뜨고 터지기까지 — 이 안에 벗어나면 된다
         scatter: 70,          // 플레이어 주변 이 반경 안에 떨어진다
         damageMult: 1.2,
-        weight: [30, 32],
-      },
-      spawn: {
-        windup: 0.6, count: [2, 3], levelBelow: 8,
-        weight: [14, 12],
+        weight: [20],
       },
       pulse: {
         windup: 0.8, radius: 88, speed: 120,   // 몸에서 퍼지는 고리 — 대시로 통과하거나 밖에 있어야 한다
         damageMult: 1.5,
-        weight: [22, 26],
+        weight: [16],
       },
     },
 
@@ -6308,15 +6305,18 @@ const FX = {
   },
 
   drawNumbers(ctx, cam) {
+    // 보스 체력바(화면 위 가운데) 밑으로만 띄운다 — 방 위쪽에 선 보스의 '외톨이!' 같은 글자가 이름표를 덮지 않게
+    const top = (typeof Game !== 'undefined' && Game.boss && !Game.boss.dead) ? 32 : -999;
     for (const n of this.numbers) {
       if (n.life < 0.2 && Math.floor(n.life * 30) % 2 === 0) continue;   // 끝에서 깜빡임
+      const sy = Math.max(top, n.y - cam.y);
       if (n.big) {
         // 치명타 — 두 배 크기. 처음 0.1초는 살짝 더 커서 "튀어나온다"
         const s = n.life > n.maxLife - 0.1 ? 3 : 2;
-        UI.drawText(ctx, n.text, n.x - cam.x, n.y - cam.y, n.color, true, true, UI.TEXT_SCALE * s);
+        UI.drawText(ctx, n.text, n.x - cam.x, sy, n.color, true, true, UI.TEXT_SCALE * s);
         continue;
       }
-      UI.drawText(ctx, n.text, Math.round(n.x - cam.x), Math.round(n.y - cam.y), n.color, true);
+      UI.drawText(ctx, n.text, Math.round(n.x - cam.x), Math.round(sy), n.color, true);
     }
   },
 };
@@ -8701,6 +8701,7 @@ class Player {
 
     // ── 이동 입력
     let ix = Input.axisX(), iy = Input.axisY();
+    if (Status.has(this, 'confuse')) { ix = -ix; iy = -iy; }   // 늙은 버섯의 환각 포자 — 걷는 방향이 뒤집힌다
     if (ix && iy) { const inv = Math.SQRT1_2; ix *= inv; iy *= inv; }
     this.moving = (ix !== 0 || iy !== 0);
 
@@ -8869,7 +8870,7 @@ class Player {
     const ox = (opts && opts.origin) ? opts.origin.x : this.x, oy = (opts && opts.origin) ? opts.origin.y : this.y;
 
     for (const s of enemies) {
-      if (s.dead || ids.has(s.id)) continue;
+      if (s.dead || s.untargetable || ids.has(s.id)) continue;   // 땅속에 숨은 보스는 칠 수 없다
       // 보스는 몸통 상자(그림자 제외)까지의 거리로, 일반 몬스터는 중심 원으로 잰다
       const hc = s.hitCenter ? s.hitCenter() : s;
       const dx = hc.x - ox, dy = hc.y - oy;
@@ -9690,7 +9691,7 @@ SkillKit.knives = {
 /* ── 단검 C · 사신 — 둘레의 적에게 차례로 순간 이동하며 벤다. 전부 급소, 그동안 무적 ── */
 SkillKit.reaper = {
   targets(p, spec, enemies) {
-    return enemies.filter(e => !e.dead && Util.dist(e.x, e.y, p.x, p.y) <= spec.range)
+    return enemies.filter(e => !e.dead && !e.untargetable && Util.dist(e.x, e.y, p.x, p.y) <= spec.range)
       .sort((a, b) => Util.dist(a.x, a.y, p.x, p.y) - Util.dist(b.x, b.y, p.x, p.y));
   },
   canStart(p, spec, enemies) {
@@ -9917,7 +9918,7 @@ const PlayerShots = {
       if (!gone && sh.kind === 'knife' && World.blocked({ x: sh.x - 1, y: sh.y + 2, w: 2, h: 2 })) gone = true;
       if (!gone) {
         for (const e of enemies) {
-          if (e.dead || sh.ids.has(e.id)) continue;
+          if (e.dead || e.untargetable || sh.ids.has(e.id)) continue;
           const hc = e.hitCenter ? e.hitCenter() : e;
           const dx = hc.x - sh.x, dy = hc.y - sh.y, r = e.radius || 6;
           if (sh.kind === 'wave') {
@@ -11402,6 +11403,9 @@ class Boss extends Enemy {
     this.warn = 0;           // 예고 표시가 남은 시간
     this.squash = 0;         // 몸이 눌리는 정도 (-1 눌림 ~ +1 늘어남) — 예고 동작에 쓴다
     this.blasts = [];        // 표시가 뜨고 잠시 뒤 터지는 자리 (addBlast)
+    this.speedMult = 1;      // 패턴이 흘러가는 빠르기 — 보스마다 제 사정(외톨이·탈피·심장 …)으로 바꾼다
+    this.phaseName = '';     // 체력바 옆에 붙는 지금 상태 (외톨이·탈피·가시밭 …) — 없으면 이름만
+    this.phaseColor = null;  // 그 글자 색 (없으면 붉게)
     Sound.play('roar');
   }
 
@@ -11646,19 +11650,45 @@ class Boss extends Enemy {
   }
 
   speedUp() {
-    return this.phase2 ? this.spec.phase2Speed : 1;
+    return this.speedMult * ((this.phase2 && this.spec.phase2Speed) ? this.spec.phase2Speed : 1);
   }
 
-  // 체력 절반에서 2페이즈로 넘어간다. 매 프레임 think() 첫머리에서 부른다
+  /* 체력이 spec.phase2At 아래로 내려가면 둘째 단계로 넘어간다. 매 프레임 think() 첫머리에서 부른다.
+     **단계가 없는 보스도 있다** (phase2At 을 안 적으면 아무 일도 없다). 단계 이름(phase2Name)은
+     보스마다 다르고 — 탈피, 가시밭, 개미지옥 … — 넘어가는 순간 할 일은 onPhase2() 가 정한다 */
   checkPhase2() {
-    if (this.phase2 || this.hp > this.maxHp * this.spec.phase2At) return;
+    const at = this.spec.phase2At;
+    if (this.phase2 || typeof at !== 'number' || this.hp > this.maxHp * at) return;
     this.phase2 = true;
+    const name = this.spec.phase2Name || '격노';
+    this.phaseName = name;
     FX.addShake(7);
     FX.flash('#ff3b3b', 0.3, 0.4);
     Sound.play('roar');
-    FX.number(this.x, this.y - 30, '격노!', '#ff6b6b', true);
+    FX.number(this.x, this.y - 30, name + '!', '#ff6b6b', true);
     const pal = this.palette;
     FX.burst(this.x, this.y, 30, [pal.M, pal.n, '#ffffff'], { speed: 90, life: 0.7 });
+    this.onPhase2();
+  }
+
+  onPhase2() { }
+
+  // 체력바의 단계 눈금 (0~1). 단계가 셋인 보스는 둘을 돌려준다
+  phaseMarks() { return typeof this.spec.phase2At === 'number' ? [this.spec.phase2At] : []; }
+
+  // 체력바 아래 가는 막대 하나 — { ratio, color } (만년빙 거상의 갑옷). 없으면 null
+  subBar() { return null; }
+
+  // 체력바 끝에 옅게 덧붙는 몫 (0~1) — 거대 슬라임의 흩어진 몸 조각처럼 '돌아올 수 있는 체력'
+  ghostHp() { return 0; }
+
+  // 받는 피해 배수 — 무리가 지키는 늑대는 적게, 탈피한 여왕은 많이 받는다
+  damageTakenMult() { return 1; }
+
+  takeHit(damage, angle, crit, player, knockScale) {
+    if (this.untargetable) return;   // 땅속·안개 속에 숨어 있다 (가시 반사·튕긴 공격도 닿지 않는다)
+    const m = this.damageTakenMult();
+    super.takeHit(m === 1 ? damage : Math.max(1, Math.round(damage * m)), angle, crit, player, knockScale);
   }
 
   // 공통 타이머 — 2페이즈에서는 시간이 빨리 간다
@@ -11737,22 +11767,76 @@ class Boss extends Enemy {
   drawLabel() { }
 }
 
+/* ── 보스의 부속물 — 슬라임 조각, 균사 덩이, 전갈 알, 분신 …
+   때려서 부술 수 있지만 몬스터가 아니라 **보스의 일부**라 보상이 없다 (경험치·전리품·골드·의뢰 모두 없음).
+   주인이 쓰러지면 함께 사라진다. 레벨 표시 대신 맞았을 때만 체력바가 뜬다 */
+class BossMinion extends Enemy {
+  constructor(owner, x, y, hp, opts) {
+    opts = opts || {};
+    super(x, y, owner.level, {
+      hp: Math.max(1, Math.round(hp)), atk: opts.atk || 1, speed: opts.speed || 0, detect: 400,
+      scale: opts.scale || 1, xp: 0, knockback: opts.knockback || 0,
+    });
+    this.owner = owner;
+    this.TYPE = owner.TYPE;   // 피 튀김 색은 주인을 따른다
+    this.noDrop = true;       // 보상 없음 — Items.dropFor 와 의뢰가 건너뛴다
+    this.minion = true;
+  }
+
+  get palette() { return this.owner.palette; }
+
+  update(dt, player) {
+    if (this.owner.dead) { this.vanish(); return; }
+    super.update(dt, player);
+  }
+
+  // 조용히 사라진다 (주인이 쓰러졌거나, 제 할 일을 마쳤다)
+  vanish() {
+    if (this.dead) return;
+    this.dead = true;
+    const pal = this.palette;
+    FX.burst(this.x, this.y - 4, 10, [pal.M, pal.n], { speed: 40, life: 0.4 });
+  }
+
+  // 부서진다 — 경험치 없이 터지기만 한다
+  die(player) {
+    this.dead = true;
+    const pal = this.palette;
+    FX.burst(this.x, this.y, 14, [pal.M, pal.n, pal.m], { speed: 60, life: 0.45 });
+    FX.ring(this.x, this.y + 2, this.radius + 2, pal.n);
+    Sound.play('kill');
+    this.onBreak(player);
+  }
+
+  onBreak(player) { }
+
+  // 맞았을 때만 체력바 (몇 대 남았는지)
+  drawLabel(ctx, sx, topY) {
+    if (this.showHp <= 0) return;
+    const w = 14, x = sx - 7, y = topY - 3;
+    ctx.fillStyle = '#17110d'; ctx.fillRect(x - 1, y - 1, w + 2, 4);
+    ctx.fillStyle = '#4a1f1f'; ctx.fillRect(x, y, w, 2);
+    ctx.fillStyle = this.palette.M; ctx.fillRect(x, y, Math.round(w * Math.max(0, this.hp) / this.maxHp), 2);
+  }
+}
+
 </script>
   <script>
 // ── js/boss.js
 'use strict';
 
-/* 거대 슬라임 — 숲 가장자리 보스. 동굴로 들어가면 그 안 전용 공간에서 싸운다.
+/* 거대 슬라임 — 숲 첫째 보스 (동굴 '슬라임 굴'). 이 게임의 첫 보스라 '보스란 이런 것'을 가르친다.
 
-   네 가지 패턴을 번갈아 쓴다. 모든 패턴에 예고 동작(몸이 눌리거나 부풀고 `!` 가 뜬다)이
-   붙어 있어서 무엇이 올지 보고 대응할 수 있다.
+   이 보스만의 규칙 — **몸이 곧 체력이다.**
+     - 맞을수록 몸이 줄어들고, 작아질수록 걸음도 패턴도 빨라진다. 격노 같은 단계 대신 몸집이 말해 준다
+     - 분열하면 몸 조각이 흩어졌다가 **다시 기어 돌아와 합쳐진다.** 조각에 든 체력은 보스에게서 빠져나간 것이라
+       돌아오기 전에 부수면 그만큼이 영영 사라지고, 놓치면 남은 만큼 되돌아간다 (체력바 끝에 옅게 보인다).
+       조각은 품은 체력의 절반만으로 버티므로 — **분열한 순간이 가장 크게 깎을 기회다**
 
-     SLAM  내려찍기 — 떠올랐다가 플레이어가 있던 자리에 떨어진다. 착지 충격파가 넓다
-     ROLL  구르기   — 방향을 정하고 직선으로 굴러온다. 벽에 부딪히면 멈춘다
-     SPLIT 분열     — 새끼 슬라임을 여럿 뱉어낸다
-     SPIT  뱉기     — 사방으로 점액을 뿌린다
-
-   체력이 절반 아래로 내려가면 2페이즈 — 모든 동작이 빨라지고 패턴이 독해진다. */
+     SLAM   내려찍기 — 떠올랐다가 예고가 끝난 순간의 내 자리로 떨어진다. 충격파는 몸집만큼 넓다
+     ROLL   구르기   — 방향을 정하고 직선으로 굴러온다. 벽에 부딪히면 멈춘다
+     SPLIT  분열     — 몸 조각 넷을 흩뿌린다. 잠시 꿈틀대다가 보스에게 기어 돌아간다
+     SPIT   뱉기     — 사방으로 점액을 뿌린다 */
 
 class GiantSlime extends Boss {
   constructor(x, y) {
@@ -11763,24 +11847,51 @@ class GiantSlime extends Boss {
     this.rollDir = 0;
     this.shock = 0;          // 충격파 연출이 남은 시간
     this.shockMax = 0.42;
-    // 몸통: 도트 44x38, 아랫단은 y+12
-    this.bodyW = 40; this.bodyH = 34; this.bodyBottom = 12;
+    this.pieces = [];        // 흩어진 몸 조각
+    this.size = 1;           // 몸집 (1 = 처음 크기)
+    this.resize();
   }
 
-  // 바닥 예고 — 구르기는 경로를, 내려찍기는 떨어질 자리를 붉게
+  // 남은 체력이 몸집과 빠르기를 정한다 — 판정 상자도 몸집을 따른다
+  resize() {
+    const s = this.spec.shrink, f = Util.clamp(this.hp / this.maxHp, 0, 1);
+    this.size = s.min + (1 - s.min) * f;
+    this.speedMult = 1 + (s.quick - 1) * (1 - f);
+    this.bodyW = Math.round(40 * this.size);
+    this.bodyH = Math.round(34 * this.size);
+    this.bodyBottom = Math.round(12 * this.size);
+  }
+
+  // 흩어진 조각에 든 체력 — 체력바 끝에 옅게 이어 붙는다 (돌아오면 되찾는 몫)
+  ghostHp() {
+    let s = 0;
+    for (const p of this.pieces) if (!p.dead) s += p.carried();
+    return s / this.maxHp;
+  }
+
+  slamRadius() { return Math.round(this.spec.slam.radius * this.size); }
+
+  // 바닥 예고 — 구르기는 경로를, 내려찍기는 떨어질 자리를. 기어 돌아오는 조각은 보스 쪽으로 점선
   drawGround(ctx, cam) {
-    const cfg = this.spec, player = Game.player;
+    const player = Game.player;
     if (this.state === 'rollWind') this.drawPathBand(ctx, cam, this.rollDir, this.bodyW);
-    else if (this.state === 'slamWind' && !player.dead) this.drawLandingCircle(ctx, cam, player.x, player.y, cfg.slam.radius, false);
-    else if (this.state === 'slamAir') this.drawLandingCircle(ctx, cam, this.target.x, this.target.y, cfg.slam.radius, true);
+    else if (this.state === 'slamWind' && !player.dead) this.drawLandingCircle(ctx, cam, player.x, player.y, this.slamRadius(), false);
+    else if (this.state === 'slamAir') this.drawLandingCircle(ctx, cam, this.target.x, this.target.y, this.slamRadius(), true);
+    ctx.fillStyle = 'rgba(159,240,200,0.45)';
+    for (const p of this.pieces) {
+      if (p.dead || p.phase !== 'crawl') continue;
+      const dx = this.x - p.x, dy = this.y - p.y, d = Math.hypot(dx, dy);
+      for (let k = 8; k < d - 10; k += 6) ctx.fillRect(Math.round(p.x + dx * k / d - cam.x), Math.round(p.y + dy * k / d - cam.y + 3), 1, 1);
+    }
   }
 
   think(dt, player) {
     const cfg = this.spec;
-    this.checkPhase2();
+    this.resize();
     this.tick(dt);
     this.shock = Math.max(0, this.shock - dt);
-    this.hopTimer += dt;
+    this.hopTimer += dt * this.speedMult;
+    this.pieces = this.pieces.filter(p => !p.dead);
     const speedUp = this.speedUp();
 
     switch (this.state) {
@@ -11792,16 +11903,13 @@ class GiantSlime extends Boss {
 
       case 'idle': {
         this.squash *= Math.pow(0.02, dt);
-        // 느릿느릿 다가온다
+        // 느릿느릿 다가온다 — 작아질수록 빠르다. 조각이 흩어져 있으면 거의 멈춰 서서 기다린다
         const d = this.distanceTo(player);
         if (d > 34 && !player.dead) {
-          const a = this.angleTo(player);
-          this.moveWithCollision(Math.cos(a) * this.stats.speed * dt, Math.sin(a) * this.stats.speed * dt);
+          const a = this.angleTo(player), sp = this.stats.speed * this.speedMult * (this.pieces.length ? 0.3 : 1);
+          this.moveWithCollision(Math.cos(a) * sp * dt, Math.sin(a) * sp * dt);
         }
-        if (this.timer <= 0) {
-          const pick = this.pickPattern(['slam', 'roll', 'split', 'spit']);
-          if (pick === 'roll' && !player.dead) this.rollDir = this.angleTo(player);
-        }
+        if (this.timer <= 0) this.choose(player);
         break;
       }
 
@@ -11818,7 +11926,7 @@ class GiantSlime extends Boss {
 
       case 'slamAir': {
         const p = 1 - Math.max(0, this.timer) / (cfg.slam.air / speedUp);
-        this.airHeight = Math.sin(p * Math.PI) * 46;
+        this.airHeight = Math.sin(p * Math.PI) * 46 * this.size;
         this.squash = 0.35 * Math.sin(p * Math.PI);
         // 공중에서 목표 지점으로 미끄러져 간다 (벽은 무시하고 날아간다)
         this.x = Util.lerp(this.x, this.target.x, Math.min(1, dt * 6));
@@ -11876,9 +11984,15 @@ class GiantSlime extends Boss {
     }
 
     // 공중에 떠 있을 때만 빼고 몸이 닿으면 피해를 준다
-    if (this.state !== 'slamAir') {
-      this.touchPlayer(player, cfg.contactCooldown);
-    }
+    if (this.state !== 'slamAir') this.touchPlayer(player, cfg.contactCooldown);
+  }
+
+  // 다음 수 — 조각이 아직 흩어져 있거나 몸이 너무 줄었으면 분열하지 않는다
+  choose(player) {
+    const cfg = this.spec, names = ['slam', 'roll', 'spit'];
+    if (!this.pieces.length && this.hp > this.maxHp * cfg.split.minHp) names.push('split');
+    const pick = this.pickPattern(names);
+    if (pick === 'roll' && !player.dead) this.rollDir = this.angleTo(player);
   }
 
   toIdle() {
@@ -11886,42 +12000,63 @@ class GiantSlime extends Boss {
     this.airHeight = 0;
   }
 
-  // 착지 — 충격파가 원 안의 플레이어를 때린다
+  // 착지 — 충격파가 원 안의 플레이어를 때린다 (몸집만큼 넓다)
   land(player) {
     const cfg = this.spec;
     this.airHeight = 0;
     this.state = 'slamLand';
     this.timer = cfg.slam.recover;
     this.shock = this.shockMax;
-    FX.addShake(9);
+    FX.addShake(9 * this.size);
     FX.flash('#ffffff', 0.25, 0.12);
     FX.freeze(0.05);
     Sound.play('slam');
     const pal = this.palette;
     FX.burst(this.x, this.y + 6, 26, [pal.M, pal.n, '#cbbfa2'], { speed: 95, life: 0.6 });
-
-    if (!player.dead && Util.dist(this.x, this.y, player.x, player.y) < cfg.slam.radius) {
+    FX.ring(this.x, this.y + 4, this.slamRadius() * 0.8, '#cbbfa2');
+    if (!player.dead && Util.dist(this.x, this.y, player.x, player.y) < this.slamRadius()) {
       player.takeDamage(Math.round(this.stats.atk * cfg.slam.damageMult), this.x, this.y);
     }
   }
 
-  // 분열 — 새끼 슬라임을 뱉는다 (보스보다 여러 레벨 낮다)
+  // 분열 — 몸 조각을 흩뿌린다. 조각에 든 만큼 보스 체력이 빠져나가고 몸이 줄어든다
   split() {
-    const cfg = this.spec;
-    const n = Util.randInt(this.byPhase(cfg.split.count), this.byPhase(cfg.split.count) + 1);
-    this.summon((x, y, lv) => new Slime(x, y, lv), n, cfg.split.levelBelow);
+    const cfg = this.spec.split, each = Math.round(this.maxHp * cfg.piece);   // 조각 하나가 품은 체력
+    const off = Math.random() * Math.PI * 2;
+    for (let i = 0; i < cfg.count; i++) {
+      const a = off + (i / cfg.count) * Math.PI * 2;
+      const p = new SlimePiece(this, this.x + Math.cos(a) * 8, this.y + Math.sin(a) * 5, each, a);
+      this.pieces.push(p);
+      Game.enemies.push(p);
+    }
+    this.hp -= each * cfg.count;
+    this.resize();
     FX.addShake(4);
     const pal = this.palette;
     FX.burst(this.x, this.y, 20, [pal.M, pal.m], { speed: 80, life: 0.5 });
     Sound.play('split');
   }
 
-  // 뱉기 — 사방으로 점액을 뿌린다. 2페이즈에서는 발수가 늘어난다
+  // 조각이 돌아와 합쳐진다 — 남은 체력만큼 되찾고 몸이 다시 커진다
+  absorb(p) {
+    if (p.dead) return;
+    const back = p.carried();   // dead 로 바꾸기 전에 잰다 (죽은 조각은 0을 돌려준다)
+    p.dead = true;
+    p.noDrop = true;
+    this.hp = Math.min(this.maxHp, this.hp + back);
+    this.resize();
+    this.squash = 0.5;
+    const pal = this.palette;
+    FX.burst(this.x, this.y - 6, 14, [pal.M, pal.n, '#ffffff'], { speed: 50, life: 0.4 });
+    FX.number(this.x, this.y - 36 * this.size, '+' + back, '#9be564');
+    Sound.play('potion');
+  }
+
+  // 뱉기 — 사방으로 점액을 뿌린다
   spit(player) {
     const cfg = this.spec;
-    const shots = this.byPhase(cfg.spit.shots);
-    // 조준은 몸 중심이 아니라 "뱉는 위치" 기준으로 잰다.
-    // 안 그러면 가로로 뱉을 때 탄이 플레이어 머리 위로 평행하게 지나가 버린다
+    const shots = cfg.spit.shots;
+    // 조준은 몸 중심이 아니라 "뱉는 위치" 기준으로 잰다 (가로로 뱉을 때 머리 위로 지나가 버리지 않게)
     const ox = this.x, oy = this.y - 6;
     const aim = player.dead ? 0 : Math.atan2(player.y - oy, player.x - ox);
     for (let i = 0; i < shots; i++) {
@@ -11944,25 +12079,71 @@ class GiantSlime extends Boss {
 
   drawBody(ctx, sx, sy) {
     const y = sy - Math.round(this.airHeight);
-
     // 그림자 — 떠 있을수록 작고 옅어진다 (어디에 떨어질지 알려주는 표시이기도 하다)
-    const lift = this.airHeight / 46;
-    fillCircle(ctx, sx, sy + 10, 13 * (1 - lift * 0.45), 'rgba(0,0,0,' + (0.3 - lift * 0.12) + ')');
+    const lift = this.airHeight / (46 * this.size);
+    fillCircle(ctx, sx, sy + Math.round(10 * this.size), 13 * this.size * (1 - lift * 0.45), 'rgba(0,0,0,' + (0.3 - lift * 0.12) + ')');
 
-    // 착지 충격파
-    if (this.shock > 0) {
+    // 착지 충격파 (처음 몸집 그대로일 때만 큰 고리 — 줄어든 뒤엔 바닥 고리가 대신한다)
+    if (this.shock > 0 && this.size > 0.85) {
       const t = 1 - this.shock / this.shockMax;
       const ring = SPRITES.shockRing[Util.clamp(Math.floor(t * 4), 0, 3)];
       ctx.drawImage(ring, sx - Math.floor(ring.width / 2), sy + 8 - Math.floor(ring.height / 2));
     }
 
-    // 몸 — squash 로 눌리고 늘어난다 (예고 동작이 전부 여기서 보인다). 그 크기로 새로 그린다
+    // 몸 — 몸집에 squash 를 곱한 크기로 새로 그린다 (예고 동작이 전부 여기서 보인다)
     const bounce = this.state === 'idle' ? Math.sin(this.hopTimer * 4) * 0.05 : 0;
     const sq = this.squash + bounce;
-    const cv = Creatures.slime(Math.round(42 * (1 - sq * 0.5)), Math.round(34 * (1 + sq * 0.5)), this.hurtFlash > 0, true);
-    const topY = Math.round(y + 13 - cv.height);
+    const cv = Creatures.slime(Math.round(42 * this.size * (1 - sq * 0.5)), Math.round(34 * this.size * (1 + sq * 0.5)), this.hurtFlash > 0, true);
+    const topY = Math.round(y + 13 * this.size - cv.height);
     ctx.drawImage(cv, sx - (cv.width >> 1), topY);
     if (this.warn > 0) this.drawWarning(ctx, sx, topY, 1 - this.warn / 0.6);
+  }
+}
+
+/* 거대 슬라임의 몸 조각 — 흩어졌다가(fly) 꿈틀대다가(rest) 보스에게 기어 돌아간다(crawl).
+   보스 체력 carry 만큼을 품고 있지만 제 체력은 그 절반(split.own)뿐이다.
+   닿으면 합쳐져 남은 비율만큼 보스가 되찾는다. 부수면 품은 체력이 영영 사라진다. 때리면 밀려난다 */
+class SlimePiece extends BossMinion {
+  constructor(owner, x, y, carry, angle) {
+    super(owner, x, y, carry * owner.spec.split.own, { scale: 0.85, atk: Math.max(1, Math.round(owner.stats.atk * 0.3)), knockback: 80 });
+    this.carry = carry;
+    this.phase = 'fly';
+    this.timer = 0.4;
+    const sp = Util.rand(150, 210);
+    this.vx = Math.cos(angle) * sp;
+    this.vy = Math.sin(angle) * sp;
+    this.wob = Math.random() * 6;
+  }
+
+  // 돌아가면 보스가 되찾을 체력 — 맞은 만큼 줄어든다
+  carried() { return this.dead ? 0 : Math.round(this.carry * Math.max(0, this.hp) / this.maxHp); }
+
+  think(dt, player) {
+    const cfg = this.owner.spec.split;
+    this.timer -= dt;
+    this.wob += dt * 9;
+    if (this.phase === 'fly') {
+      this.moveWithCollision(this.vx * dt, this.vy * dt);
+      this.vx *= Math.pow(0.02, dt);
+      this.vy *= Math.pow(0.02, dt);
+      if (this.timer <= 0) { this.phase = 'rest'; this.timer = cfg.rest; }
+    } else if (this.phase === 'rest') {
+      if (this.timer <= 0) this.phase = 'crawl';
+    } else {
+      const o = this.owner, a = Math.atan2(o.y - this.y, o.x - this.x);
+      this.moveWithCollision(Math.cos(a) * cfg.crawl * dt, Math.sin(a) * cfg.crawl * dt);
+      // 공중에 뜬 보스(내려찍기)에게는 못 붙는다 — 내려올 때까지 그 밑으로 기어간다
+      if (o.state !== 'slamAir' && Util.dist(this.x, this.y, o.x, o.y) < o.bodyW * 0.45 + 4) o.absorb(this);
+    }
+    this.touchPlayer(player, 1.0);
+  }
+
+  drawBody(ctx, sx, sy) {
+    const q = Math.sin(this.wob) * 0.12;
+    const cv = Creatures.slime(Math.round(15 * (1 + q) * this.hitSX), Math.round(12 * (1 - q) * this.hitSY), this.hurtFlash > 0, false);
+    this.drawShadow(ctx, sx, sy, 5);
+    const top = Creatures.blit(ctx, cv, sx, sy);
+    this.drawLabel(ctx, sx, top);
   }
 }
 
@@ -11971,18 +12152,20 @@ class GiantSlime extends Boss {
 // ── js/boss_wolf.js
 'use strict';
 
-/* 우두머리 늑대 — 깊은 숲 보스. 빠르고 집요하다.
+/* 우두머리 늑대 — 숲 둘째 보스 (동굴 '늑대 굴').
 
-   거대 슬라임이 "덩치로 밀어붙이는" 상대라면 이쪽은 "빈틈을 잡아야 하는" 상대다.
-   평소에도 플레이어만큼 빠르게 서성이며 거리를 재고, 패턴은 전부 순식간에 끝난다.
+   이 보스만의 규칙 — **무리가 우두머리를 지킨다.**
+     - 늑대 둘을 거느리고 나온다. 무리가 하나라도 살아 있으면 우두머리는 받는 피해가 60% 준다
+       (발밑에 은빛 고리, 무리와 점선으로 이어져 있다). 그래서 무리부터 잡는 것이 정석이다
+     - 우두머리가 돌진하면 가까운 무리도 함께 덮친다
+     - 무리를 다 잡으면 '외톨이' — 패턴이 빨라지고 세 번 연달아 돌진한다.
+       외톨이는 가끔 길게 울부짖어 무리를 다시 부르는데, **우는 동안 세게 때리면 끊긴다**
+     단계를 정하는 것은 체력이 아니라 무리다 (무리를 다시 부르면 다시 무리를 거느린 우두머리가 된다)
 
-     LUNGE  돌진     — 웅크렸다가 직선으로 쏜살같이 달려든다. 벽에 부딪히면 잠깐 휘청 — 그때가 기회.
-                       2페이즈에서는 방향을 고쳐 잡으며 세 번 연달아 온다
-     POUNCE 덮치기   — 뛰어올라 내가 있던 자리에 떨어진다 (범위는 좁지만 정확하다)
-     HOWL   울부짖음 — 무리를 부른다 (새끼 늑대 2~3마리)
-     CIRCLE 돌기     — 주위를 빙 돌며 틈을 보다가 곧바로 돌진으로 이어진다
-
-   체력이 절반 아래로 내려가면 2페이즈 — 빨라지고 돌진이 세 번 연속이 된다. */
+     LUNGE   돌진     — 직선으로 쏜살같이 달려든다. 벽에 부딪히면 휘청 (빈틈)
+     POUNCE  덮치기   — 뛰어올라 예고가 끝난 순간의 내 자리에 떨어진다
+     CIRCLE  돌기     — 주위를 빙 돌다가 짧은 예고로 곧바로 돌진
+     HOWL    울부짖음 — 외톨이일 때만. 무리를 다시 부른다 (끊을 수 있다) */
 
 class AlphaWolf extends Boss {
   constructor(x, y) {
@@ -11994,15 +12177,70 @@ class AlphaWolf extends Boss {
     this.airHeight = 0;
     this.target = { x: x, y: y };
     this.circleDir = 1;      // 도는 방향
+    this.pack = [];          // 거느린 늑대들
+    this.packCalled = false; // 무리를 한 번이라도 불렀는가 (등장 직후에는 아직 없다)
+    this.howlCool = this.spec.howl.cooldown * 0.5;
+    this.howlHit = 0;        // 울부짖는 동안 받은 피해 — 넘치면 끊긴다
+    this.wasLone = false;    // 한 번이라도 외톨이가 된 적이 있는가 (처음만 크게 알린다)
+    this.guardTip = 0;       // '무리가 지킨다' 글자를 너무 자주 띄우지 않게
     // 몸통 판정 — 늑대 몸(28x20)을 덩치만큼 키운 것의 안쪽. 아랫단은 y+7
     this.bodyW = Math.round(28 * this.scale * 0.85);
     this.bodyH = Math.round(20 * this.scale * 0.9);
     this.bodyBottom = 7;
   }
 
-  // 바닥 예고 — 돌진은 경로를, 덮치기는 떨어질 자리를 붉게
+  packAlive() {
+    let n = 0;
+    for (const w of this.pack) if (!w.dead) n++;
+    return n;
+  }
+
+  // 무리가 살아 있으면 덜 아프다
+  damageTakenMult() {
+    return this.packAlive() > 0 ? 1 - this.spec.pack.guard : 1;
+  }
+
+  // 무리 상태가 단계를 정한다 — 무리가 있으면 '무리 N마리', 다 잡으면 '외톨이'
+  updateStance() {
+    this.pack = this.pack.filter(w => !w.dead);
+    const alive = this.pack.length, lone = this.packCalled && alive === 0;
+    if (lone && !this.phase2) {
+      // 무리를 잃었다 — 처음엔 크게, 다시 부른 무리를 또 잃었을 때는 짧게 알린다
+      FX.number(this.x, this.y - 30, '외톨이!', '#ff6b6b', true);
+      Sound.play(this.wasLone ? 'growl' : 'roar');
+      if (!this.wasLone) {
+        FX.addShake(7);
+        FX.flash('#ff3b3b', 0.25, 0.35);
+        const pal = this.palette;
+        FX.burst(this.x, this.y, 26, [pal.M, pal.n, '#ffffff'], { speed: 90, life: 0.6 });
+      }
+      this.wasLone = true;
+      // 외톨이가 되자마자 무리를 다시 부르지는 않는다 — 외톨이 시간을 겪게 한다
+      this.howlCool = Math.max(this.howlCool, this.spec.howl.cooldown * 0.6);
+    }
+    this.phase2 = lone;
+    this.speedMult = lone ? this.spec.lone.speed : 1;
+    this.phaseName = lone ? '외톨이' : (alive ? '무리 ' + alive + '마리' : '');
+    this.phaseColor = lone ? '#ff6b6b' : '#c2cddb';
+  }
+
+  // 바닥 예고 — 돌진은 경로를, 덮치기는 떨어질 자리를. 무리가 지키는 동안은 은빛 고리와 무리로 이어진 점선
   drawGround(ctx, cam) {
     const cfg = this.spec, player = Game.player;
+    const alive = this.pack.filter(w => !w.dead);
+    if (alive.length && this.state !== 'pounceAir') {
+      ctx.fillStyle = 'rgba(214,224,236,0.6)';
+      const steps = 30, r = this.bodyW * 0.55;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2 + World.time * 1.5;
+        ctx.fillRect(Math.round(this.x - cam.x + Math.cos(a) * r), Math.round(this.y + 5 - cam.y + Math.sin(a) * r * 0.4), 1, 1);
+      }
+      ctx.fillStyle = 'rgba(214,224,236,0.32)';
+      for (const w of alive) {
+        const dx = w.x - this.x, dy = w.y - this.y, d = Math.hypot(dx, dy);
+        for (let k = 10; k < d - 6; k += 7) ctx.fillRect(Math.round(this.x + dx * k / d - cam.x), Math.round(this.y + dy * k / d - cam.y + 4), 1, 1);
+      }
+    }
     if (this.state === 'lungeWind') this.drawPathBand(ctx, cam, this.lungeDir, this.bodyH * 0.8);
     else if (this.state === 'pounceWind' && !player.dead) this.drawLandingCircle(ctx, cam, player.x, player.y, cfg.pounce.radius, false);
     else if (this.state === 'pounceAir') this.drawLandingCircle(ctx, cam, this.target.x, this.target.y, cfg.pounce.radius, true);
@@ -12021,14 +12259,16 @@ class AlphaWolf extends Boss {
 
   think(dt, player) {
     const cfg = this.spec;
-    this.checkPhase2();
+    this.updateStance();
     this.tick(dt);
+    this.howlCool = Math.max(0, this.howlCool - dt);
+    this.guardTip = Math.max(0, this.guardTip - dt);
     const speedUp = this.speedUp();
 
     switch (this.state) {
       case 'intro':
         this.squash = -0.3 + Math.sin(this.timer * 8) * 0.1;
-        if (this.timer <= 0) this.toIdle();
+        if (this.timer <= 0) { this.callPack(cfg.pack.start); this.toIdle(); }
         break;
 
       case 'idle': {
@@ -12040,11 +12280,7 @@ class AlphaWolf extends Boss {
           else if (d < cfg.keepDistance - 12) this.run(a + Math.PI, this.stats.speed * 0.7 * speedUp, dt);
           else this.face(player.x - this.x);
         }
-        if (this.timer <= 0) {
-          const pick = this.pickPattern(['lunge', 'pounce', 'howl', 'circle']);
-          if (pick === 'lunge') this.lungesLeft = this.byPhase(cfg.lunge.count);
-          if (pick === 'circle') { this.circleDir = Math.random() < 0.5 ? 1 : -1; this.state = 'circle'; this.timer = cfg.circle.time; this.warn = 0; }
-        }
+        if (this.timer <= 0) this.choose();
         break;
       }
 
@@ -12054,8 +12290,9 @@ class AlphaWolf extends Boss {
         if (!player.dead) { this.lungeDir = this.angleTo(player); this.face(Math.cos(this.lungeDir)); }
         if (this.timer <= 0) {
           this.state = 'lunge';
-          this.timer = cfg.lunge.time;
+          this.timer = this.byPhase(cfg.lunge.time);
           this.lungesLeft--;
+          this.rallyPack(player);   // 무리도 함께 덮친다
           Sound.play('growl');
           FX.burst(this.x, this.y + 6, 8, ['#cbbfa2', '#8f7854'], { speed: 40, life: 0.3, gravity: 60, size: 1 });
         }
@@ -12119,22 +12356,34 @@ class AlphaWolf extends Boss {
         if (this.timer <= 0) this.toIdle();
         break;
 
-      /* ── 울부짖음 ── */
+      /* ── 울부짖음 — 고개를 들고 길게 운다. 이때 세게 때리면 끊긴다 ── */
       case 'howlWind':
-        this.squash = 0.25 * this.windProgress('howl');   // 고개를 든다
-        if (this.timer <= 0) { this.howl(); this.toIdle(); }
+        this.squash = 0.3 * this.windProgress('howl');
+        if (Math.random() < 0.3) FX.burst(this.x + this.facing * 14, this.y - 26, 1, ['#ffffff', '#c2cddb'], { speed: 20, life: 0.4, gravity: -30, size: 1 });
+        if (this.timer <= 0) {
+          this.callPack(cfg.howl.count);
+          this.howlCool = cfg.howl.cooldown;
+          FX.addShake(4);
+          FX.ring(this.x, this.y - 6, 16, '#ffffff');
+          this.toIdle();
+        }
+        break;
+
+      case 'stagger':   // 울부짖음이 끊겨 휘청인다
+        this.squash = -0.3;
+        if (this.timer <= 0) this.toIdle();
         break;
 
       /* ── 돌기 ── */
       case 'circle': {
         if (!player.dead) {
           // 플레이어를 중심으로 원을 그리며 달린다 — 원 위의 목표점을 향해 계속 움직인다
-          const a = this.angleTo(player) + Math.PI;                 // 플레이어에서 나를 향한 각
-          const want = a + this.circleDir * 0.9;                    // 조금 앞선 자리
+          const a = this.angleTo(player) + Math.PI;
+          const want = a + this.circleDir * 0.9;
           const tx = player.x + Math.cos(want) * cfg.circle.radius;
           const ty = player.y + Math.sin(want) * cfg.circle.radius;
           const moved = this.run(Math.atan2(ty - this.y, tx - this.x), cfg.circle.speed * speedUp, dt);
-          if (!moved) this.circleDir *= -1;                          // 벽에 막히면 반대로 돈다
+          if (!moved) this.circleDir *= -1;
         }
         if (this.timer <= 0) {
           // 돌다가 바로 돌진 — 예고는 짧다
@@ -12152,9 +12401,52 @@ class AlphaWolf extends Boss {
     }
   }
 
+  // 다음 수 — 울부짖음은 외톨이이고 쿨이 찼을 때만
+  choose() {
+    const cfg = this.spec, names = ['lunge', 'pounce', 'circle'];
+    if (this.phase2 && this.howlCool <= 0) names.push('howl');
+    const pick = this.pickPattern(names);
+    if (pick === 'lunge') this.lungesLeft = this.byPhase(cfg.lunge.count);
+    if (pick === 'circle') { this.circleDir = Math.random() < 0.5 ? 1 : -1; this.state = 'circle'; this.timer = cfg.circle.time; this.warn = 0; }
+    if (pick === 'howl') { this.howlHit = 0; Sound.play('growl'); }
+  }
+
   toIdle() {
     super.toIdle();
     this.airHeight = 0;
+  }
+
+  // 무리를 부른다 — 우두머리 둘레의 빈자리에서 곧장 달려든다
+  callPack(n) {
+    const lv = Math.max(1, this.level - this.spec.pack.levelBelow);   // 울부짖어 부르는 무리도 같은 레벨
+    for (let i = 0; i < n; i++) {
+      for (let tries = 0; tries < 12; tries++) {
+        const a = Math.random() * Math.PI * 2, r = Util.rand(30, 64);
+        const x = this.x + Math.cos(a) * r, y = this.y + Math.sin(a) * r;
+        if (!World.isFreeSpot(x, y, 9)) continue;
+        const w = new Wolf(x, y, lv);
+        w.state = 'chase';
+        Game.enemies.push(w);
+        this.pack.push(w);
+        FX.burst(x, y, 10, ['#c2cddb', '#6d7a8c', '#ffffff'], { speed: 50, life: 0.4 });
+        break;
+      }
+    }
+    this.packCalled = true;
+    Sound.play('howl');
+  }
+
+  // 우두머리가 돌진하는 순간, 가까이 있는 무리도 나를 향해 웅크렸다 덮친다 (조금씩 어긋나게)
+  rallyPack(player) {
+    if (player.dead) return;
+    for (const w of this.pack) {
+      if (w.dead || (w.state !== 'chase' && w.state !== 'wander')) continue;
+      if (Util.dist(w.x, w.y, this.x, this.y) > this.spec.pack.rally) continue;
+      w.state = 'windup';
+      w.timer = CONFIG.wolf.windup * Util.rand(0.5, 0.9);
+      w.lungeDir = Math.atan2(player.y - w.y, player.x - w.x);
+      w.facing = Math.cos(w.lungeDir) >= 0 ? 1 : -1;
+    }
   }
 
   landPounce(player) {
@@ -12172,13 +12464,21 @@ class AlphaWolf extends Boss {
     }
   }
 
-  howl() {
-    const cfg = this.spec;
-    const n = Util.randInt(this.byPhase(cfg.howl.count), this.byPhase(cfg.howl.count) + 1);
-    this.summon((x, y, lv) => new Wolf(x, y, lv), n, cfg.howl.levelBelow);
+  // 맞을 때 — 무리가 지키면 은빛 고리가 번쩍이고, 울부짖는 중이면 받은 만큼 쌓여 끊긴다
+  onHit(damage, player) {
+    if (this.packAlive() > 0) {
+      FX.ring(this.x, this.y - 8, 12, '#d6e0ec');
+      if (this.guardTip <= 0) { FX.number(this.x, this.y - 40, '무리가 지킨다', '#d6e0ec'); this.guardTip = 6; }
+    }
+    if (this.state !== 'howlWind') return;
+    this.howlHit += damage;
+    if (this.howlHit < this.spec.howl.interrupt * this.maxHp) return;
+    this.state = 'stagger';
+    this.timer = this.spec.howl.stagger;
+    this.howlCool = this.spec.howl.cooldown * 0.6;
+    FX.number(this.x, this.y - 32, '끊겼다!', '#ffe066', true);
     FX.addShake(4);
-    FX.ring(this.x, this.y - 6, 14, '#ffffff');
-    Sound.play('howl');
+    Sound.play('crit');
   }
 
   // 공중에 있는 동안은 때릴 수 없다
@@ -12212,87 +12512,135 @@ class AlphaWolf extends Boss {
 // ── js/boss_mushroom.js
 'use strict';
 
-/* 늙은 버섯 — 포자 골짜기 보스. 거의 움직이지 않는 대신 방 전체를 포자로 덮는다.
+/* 늙은 버섯 — 숲 셋째 보스 (동굴 '포자 둥지').
 
-   쫓아다니지 않는 상대라 "어디에 서 있느냐"가 전부다.
-   포자 고리는 사이로 빠져나가고, 포자비는 표시가 뜬 자리에서 벗어나고,
-   맥동은 대시로 통과하거나 미리 멀리 떨어져야 한다.
+   이 보스만의 규칙 — **균사망.**
+     - 뿌리내린 채 걷지 않는다. 대신 방 곳곳에 균사 덩이를 심고, 땅속으로 가라앉아 그중 하나로 솟아오른다.
+       솟을 자리에는 붉은 원이 먼저 뜬다. 한 번 쓴 덩이는 없어진다
+     - 균사 덩이는 부술 수 있다 (보상은 없다). **다 부숴 두면 숨을 곳이 없다** — 가라앉으려다 뿌리가 드러나
+       한동안 무방비가 된다. 솟을 자리로 찍힌 덩이를 그 전에 부숴도 마찬가지로 뿌리째 튀어나온다
+     - 환각 포자에 닿으면 잠깐 혼란 — 걷는 방향이 뒤집힌다
+     체력으로 나뉘는 단계는 없다 — 덩이가 몇 개 남았느냐가 싸움의 흐름을 정한다
 
-     RING   포자 고리 — 사방으로 포자를 뿌린다. 2페이즈에서는 두 겹, 각도를 비껴서
-     RAIN   포자비   — 내 주변 여러 곳에 표시가 뜨고 1초 뒤 터진다
-     SPAWN  새끼     — 작은 버섯 포탑을 주위에 심는다
-     PULSE  맥동     — 몸에서 고리가 퍼져나온다. 고리에 스치면 맞는다
-
-   체력이 절반 아래로 내려가면 2페이즈 — 빨라지고 뿌리를 뽑아 움직이기 시작한다. */
+     PLANT    심기       — 방 곳곳에 균사 덩이를 심는다 (많아야 셋)
+     BURROW   땅속 이동  — 가라앉았다가 내게 가까운 덩이에서 솟으며 충격파
+     CONFUSE  환각 포자  — 천천히 나를 따라오는 보랏빛 구름. 닿으면 혼란 (대시로 뚫으면 흩어진다)
+     RAIN     포자비     — 내 주변 여러 곳에 표시가 뜨고 1초 뒤 터진다
+     PULSE    맥동       — 몸에서 고리가 퍼져나온다. 대시로 통과하거나 밖에 있어야 한다 */
 
 class ElderShroom extends Boss {
   constructor(x, y) {
     super(x, y, CONFIG.bosses.mushroom, CONFIG.mushroom.levels);
-    this.marks = [];         // 포자비 표시 [{x, y, t}]
     this.pulses = [];        // 퍼져나가는 고리 [{r, hit}]
-    this.waveTimer = 0;      // 두 번째 고리까지 남은 시간
-    this.wavesLeft = 0;
-    this.grow = 0;           // 부풂 연출 (0 ~ 1)
+    this.clouds = [];        // 환각 포자 [{x, y, a, life, t}]
+    this.nodes = [];         // 균사 덩이
+    this.grow = 0;           // 부풂 연출 (음수면 축 처진다)
+    this.sink = 0;           // 땅속으로 가라앉은 정도 (0 땅 위 ~ 1 땅속)
+    this.dest = null;        // 솟아오를 덩이
+    this.from = { x: x, y: y };
+    this.homeless = false;   // 내 덩이를 플레이어가 다 부쉈다 — 다음 수는 가라앉으려다 드러나기
+    this.stranded = false;   // 솟을 덩이가 부서졌다 — 뿌리째 튀어나온다
     // 몸통: 버섯 도트 16x16 x3, 아랫단은 y+7
     this.bodyW = Math.round(16 * this.scale * 0.8);
     this.bodyH = Math.round(16 * this.scale * 0.9);
     this.bodyBottom = 7;
   }
 
+  // 땅속에 있는 동안은 칠 수도, 겨눌 수도 없다
+  get untargetable() { return this.state === 'under' || this.state === 'emergeMark'; }
+
+  // 뿌리가 드러나 있으면 더 아프다
+  damageTakenMult() { return this.state === 'exposed' ? this.spec.exposed.mult : 1; }
+
   think(dt, player) {
     const cfg = this.spec;
-    this.checkPhase2();
     this.tick(dt);
-    const speedUp = this.speedUp();
-
-    // 포자비와 맥동은 상태와 무관하게 흘러간다 — 다음 패턴 예고와 겹칠 수 있어 더 위험하다
-    this.updateMarks(dt, player);
+    this.nodes = this.nodes.filter(n => !n.dead);
+    // 포자비·맥동·환각 포자는 상태와 무관하게 흘러간다 — 다음 패턴 예고와 겹칠 수 있어 더 위험하다
+    this.updateBlasts(dt, player);
     this.updatePulses(dt, player);
-    if (this.wavesLeft > 0) {
-      this.waveTimer -= dt;
-      if (this.waveTimer <= 0) { this.fireRing(player, this.wavesLeft); this.wavesLeft--; this.waveTimer = cfg.ring.waveGap; }
-    }
+    this.updateClouds(dt, player);
 
     switch (this.state) {
       case 'intro':
         this.grow = Math.max(0, Math.sin(this.timer * 5)) * 0.3;
-        if (this.timer <= 0) this.toIdle();
+        if (this.timer <= 0) { this.plant(cfg.nodes.start); this.toIdle(); }
         break;
 
-      case 'idle': {
+      case 'idle':
         this.grow *= Math.pow(0.02, dt);
-        // 뿌리를 끌며 아주 천천히 다가온다 (2페이즈에서는 눈에 띄게 빨라진다)
-        const d = this.distanceTo(player);
-        if (d > 40 && !player.dead) {
-          const a = this.angleTo(player);
-          const sp = this.stats.speed * (this.phase2 ? 2.2 : 1);
-          this.moveWithCollision(Math.cos(a) * sp * dt, Math.sin(a) * sp * dt);
+        if (this.timer <= 0) this.choose();
+        break;
+
+      case 'plantWind':
+        this.grow = 0.3 * this.windProgress('plant');
+        if (this.timer <= 0) { this.plant(cfg.plant.count); this.toIdle(); }
+        break;
+
+      /* ── 땅속 이동 — 가라앉고, 흙 둔덕이 덩이로 기어가고, 붉은 원이 뜨고, 솟는다 ── */
+      case 'burrowWind':
+        // 숨을 덩이가 없으면 반쯤 가라앉다가 뿌리가 걸린다
+        this.sink = this.windProgress('burrow') * (this.nodes.length ? 1 : 0.4);
+        this.grow = -0.2 * this.windProgress('burrow');
+        if (this.timer <= 0) {
+          if (!this.nodes.length) { this.expose(); break; }
+          this.dest = this.nearestNode(player);
+          this.dest.marked = true;
+          this.from = { x: this.x, y: this.y };
+          this.state = 'under';
+          this.timer = cfg.burrow.under;
+          FX.burst(this.x, this.y + 4, 18, ['#5a4632', '#8f7854', this.palette.M], { speed: 70, life: 0.5 });
+          Sound.play('split');
         }
-        if (this.timer <= 0) this.pickPattern(['ring', 'rain', 'spawn', 'pulse']);
+        break;
+
+      case 'under': {
+        // 흙 둔덕이 덩이 쪽으로 기어간다 — 어디서 솟을지 미리 보인다
+        this.sink = 1;
+        const d = this.dest, t = this.progress(cfg.burrow.under);
+        this.x = Util.lerp(this.from.x, d.x, t);
+        this.y = Util.lerp(this.from.y, d.y, t);
+        if (Math.random() < 0.5) FX.burst(this.x, this.y + 4, 1, ['#5a4632', '#8f7854'], { speed: 30, life: 0.35, gravity: 60, size: 1 });
+        if (this.timer <= 0) {
+          this.x = d.x; this.y = d.y;
+          this.state = 'emergeMark';
+          this.timer = cfg.burrow.mark;
+          this.warn = 0.6;
+        }
         break;
       }
 
-      case 'ringWind':
-        this.grow = 0.35 * this.windProgress('ring');
-        if (this.timer <= 0) {
-          const waves = this.byPhase(cfg.ring.waves);
-          this.fireRing(player, waves);
-          this.wavesLeft = waves - 1;
-          this.waveTimer = cfg.ring.waveGap;
-          this.toIdle();
-        }
+      case 'emergeMark':
+        if (this.timer <= 0) this.emerge(player);
         break;
 
+      case 'emerge':
+        this.sink = Math.max(0, this.sink - dt * 6);
+        this.grow = -0.3 * Math.max(0, this.timer) / cfg.burrow.recover;
+        if (this.timer <= 0) this.toIdle();
+        break;
+
+      /* ── 무방비 — 뿌리가 드러나 축 처져 있다. 이때가 마음껏 때릴 기회 ── */
+      case 'exposed':
+        this.sink = Math.max(0, this.sink - dt * 2);
+        this.grow = -0.35 + Math.sin(World.time * 3) * 0.04;
+        if (Math.random() < 0.15) FX.burst(this.x + Util.rand(-14, 14), this.y + 6, 1, ['#d8c7a0', '#8f7854'], { speed: 10, life: 0.4, gravity: 30, size: 1 });
+        if (this.timer <= 0) { this.phaseName = ''; this.toIdle(); }
+        break;
+
+      /* ── 환각 포자 ── */
+      case 'confuseWind':
+        this.grow = 0.35 * this.windProgress('confuse');
+        if (this.timer <= 0) { this.releaseClouds(player); this.toIdle(); }
+        break;
+
+      /* ── 포자비 ── */
       case 'rainWind':
         this.grow = 0.3 * this.windProgress('rain');
         if (this.timer <= 0) { this.rain(player); this.toIdle(); }
         break;
 
-      case 'spawnWind':
-        this.grow = 0.25 * this.windProgress('spawn');
-        if (this.timer <= 0) { this.spawnKids(); this.toIdle(); }
-        break;
-
+      /* ── 맥동 ── */
       case 'pulseWind':
         this.grow = 0.5 * this.windProgress('pulse');
         if (this.timer <= 0) {
@@ -12305,57 +12653,144 @@ class ElderShroom extends Boss {
         break;
     }
 
-    this.touchPlayer(player, cfg.contactCooldown);
+    // 땅속에 있거나 축 처져 있을 때는 몸에 닿아도 아프지 않다
+    if (!this.untargetable && this.state !== 'exposed') this.touchPlayer(player, cfg.contactCooldown);
   }
 
-  /* 포자 고리 — 사방으로 균등하게. 두 번째 겹은 반 칸 비껴서 사이를 메운다 */
-  fireRing(player, waveIndex) {
-    const cfg = this.spec;
-    const shots = this.byPhase(cfg.ring.shots);
-    const ox = this.x, oy = this.y - 8;
-    const base = (player.dead ? 0 : Math.atan2(player.y - oy, player.x - ox)) + (waveIndex % 2 ? Math.PI / shots : 0);
-    for (let i = 0; i < shots; i++) {
-      Projectiles.spawn(ox, oy, base + (i / shots) * Math.PI * 2, {
-        speed: cfg.ring.speed,
-        damage: Math.round(this.stats.atk * cfg.ring.damageMult),
-        type: 'mushroom',
-        life: cfg.ring.life,
-      });
+  // 다음 수 — 덩이가 없으면 심거나(제가 다 썼을 때) 드러나거나(플레이어가 다 부쉈을 때)
+  choose() {
+    const n = this.nodes.length;
+    if (!n) { this.pickPattern([this.homeless ? 'burrow' : 'plant']); return; }
+    const names = ['burrow', 'confuse', 'rain', 'pulse'];
+    if (n < this.spec.nodes.max) names.push('plant');
+    this.pickPattern(names);
+  }
+
+  nearestNode(player) {
+    let best = this.nodes[0], bd = Infinity;
+    for (const n of this.nodes) {
+      const d = player.dead ? 0 : Util.dist(n.x, n.y, player.x, player.y);
+      if (d < bd) { bd = d; best = n; }
     }
-    FX.addShake(3);
-    Sound.play('spit');
+    return best;
   }
 
-  /* 포자비 — 플레이어 주변 여러 자리에 표시를 찍는다. 한 발은 반드시 플레이어 발밑이다 */
-  rain(player) {
-    const cfg = this.spec;
-    const n = Util.randInt(this.byPhase(cfg.rain.count), this.byPhase(cfg.rain.count) + 1);
-    for (let i = 0; i < n; i++) {
-      const r = i === 0 ? 0 : Util.rand(18, cfg.rain.scatter), a = Math.random() * Math.PI * 2;
-      const x = Util.clamp(player.x + Math.cos(a) * r, 40, World.w - 40);
-      const y = Util.clamp(player.y + Math.sin(a) * r, 40, World.h - 40);
-      this.marks.push({ x: x, y: y, t: cfg.rain.delay });
+  /* 균사 덩이를 심는다 — 나와 다른 덩이에서 떨어진 빈자리에 (많아야 nodes.max 개) */
+  plant(count) {
+    const cfg = this.spec.nodes, f = this.floorRect(), player = Game.player;
+    const each = Math.round(this.maxHp * cfg.hp);
+    for (let i = 0; i < count && this.nodes.length < cfg.max; i++) {
+      for (let tries = 0; tries < 30; tries++) {
+        const x = Util.rand(f.x0 + 26, f.x1 - 26), y = Util.rand(f.y0 + 24, f.y1 - 20);
+        if (Util.dist(x, y, this.x, this.y) < cfg.minDist) continue;
+        if (player && Util.dist(x, y, player.x, player.y) < 30) continue;
+        if (this.nodes.some(n => Util.dist(n.x, n.y, x, y) < 56)) continue;
+        if (!World.isFreeSpot(x, y, 14)) continue;
+        const node = new MyceliumNode(this, x, y, each);
+        this.nodes.push(node);
+        Game.enemies.push(node);
+        // 균사가 땅 밑으로 뻗어 가는 것처럼 — 나에게서 덩이까지 흙알갱이가 이어진다
+        for (let k = 0.2; k < 1; k += 0.2) {
+          FX.burst(Util.lerp(this.x, x, k), Util.lerp(this.y, y, k) + 4, 2, ['#d8c7a0', '#8f7854'], { speed: 16, life: 0.4, gravity: 30, size: 1 });
+        }
+        FX.burst(x, y, 12, [this.palette.M, '#d8c7a0', '#d6ff6a'], { speed: 50, life: 0.45 });
+        break;
+      }
     }
     Sound.play('split');
   }
 
-  updateMarks(dt, player) {
-    const cfg = this.spec;
-    for (let i = this.marks.length - 1; i >= 0; i--) {
-      const m = this.marks[i];
-      m.t -= dt;
-      if (m.t > 0) continue;
-      // 터진다
-      const pal = this.palette;
-      FX.burst(m.x, m.y - 4, 18, [pal.M, pal.n, '#ffffff'], { speed: 70, life: 0.5 });
-      FX.ring(m.x, m.y, cfg.rain.radius * 0.7, pal.n);
-      FX.addShake(2.5);
-      Sound.play('kill');
-      if (!player.dead && Util.dist(m.x, m.y, player.x, player.y) < cfg.rain.radius) {
-        player.takeDamage(Math.round(this.stats.atk * cfg.rain.damageMult), m.x, m.y);
-      }
-      this.marks.splice(i, 1);
+  // 덩이가 부서졌다 — 마지막 것이었다면 다음 수는 드러나기, 솟을 자리였다면 뿌리째 튀어나온다
+  onNodeBroken(node) {
+    if (node === this.dest && (this.state === 'under' || this.state === 'emergeMark')) this.stranded = true;
+    if (!this.nodes.some(n => n !== node && !n.dead)) this.homeless = true;
+  }
+
+  // 솟아오른다 — 덩이를 쓰고, 둘레를 충격파로 친다
+  emerge(player) {
+    const cfg = this.spec.burrow, d = this.dest;
+    this.dest = null;
+    if (this.stranded) {   // 솟을 덩이가 없다 — 뿌리째 튀어나와 무방비
+      this.sink = 0.4;
+      this.expose();
+      return;
     }
+    if (d && !d.dead) d.vanish();
+    this.state = 'emerge';
+    this.timer = cfg.recover;
+    this.sink = 0.6;
+    FX.addShake(7);
+    FX.freeze(0.04);
+    Sound.play('slam');
+    const pal = this.palette;
+    FX.burst(this.x, this.y + 2, 26, [pal.M, pal.n, '#8f7854', '#d6ff6a'], { speed: 95, life: 0.6 });
+    FX.ring(this.x, this.y + 4, cfg.radius * 0.8, pal.n);
+    if (!player.dead && Util.dist(this.x, this.y, player.x, player.y) < cfg.radius) {
+      player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), this.x, this.y);
+    }
+  }
+
+  // 무방비 — 뿌리가 드러난다
+  expose() {
+    const cfg = this.spec.exposed;
+    this.state = 'exposed';
+    this.timer = cfg.time;
+    this.homeless = false;
+    this.stranded = false;
+    this.phaseName = '무방비';
+    this.phaseColor = '#ffe066';
+    FX.number(this.x, this.y - 40, '뿌리가 드러났다!', '#ffe066', true);
+    FX.addShake(5);
+    FX.burst(this.x, this.y + 4, 22, ['#d8c7a0', '#8f7854', '#5a4632'], { speed: 80, life: 0.6 });
+    Sound.play('heavy');
+  }
+
+  /* 환각 포자 — 나를 향해 부채꼴로 내보낸다. 천천히 방향을 틀며 따라온다 */
+  releaseClouds(player) {
+    const cfg = this.spec.confuse;
+    const aim = player.dead ? Math.PI / 2 : this.angleTo(player);
+    for (let i = 0; i < cfg.clouds; i++) {
+      const a = aim + (i - (cfg.clouds - 1) / 2) * 0.75;
+      this.clouds.push({ x: this.x + Math.cos(a) * 14, y: this.y - 2 + Math.sin(a) * 8, a: a, life: cfg.life, t: Math.random() * 6 });
+    }
+    Sound.play('spit');
+  }
+
+  updateClouds(dt, player) {
+    const cfg = this.spec.confuse;
+    for (let i = this.clouds.length - 1; i >= 0; i--) {
+      const c = this.clouds[i];
+      c.life -= dt; c.t += dt;
+      if (!player.dead) {
+        const turn = Util.angleDiff(Math.atan2(player.y - c.y, player.x - c.x), c.a);
+        c.a += Util.clamp(turn, -cfg.turn * dt, cfg.turn * dt);
+      }
+      c.x += Math.cos(c.a) * cfg.speed * dt;
+      c.y += Math.sin(c.a) * cfg.speed * dt;
+      let gone = c.life <= 0 || World.blocked({ x: c.x - 2, y: c.y - 2, w: 4, h: 4 });
+      if (!gone && !player.dead && Util.dist(c.x, c.y, player.x, player.y - 4) < cfg.radius + 3) {
+        gone = true;
+        // 대시로 뚫으면 흩어지기만 한다
+        if (!(player.dashTimer > 0 || player.dashIFrames > 0)) Status.apply(player, 'confuse', 0, this);
+      }
+      if (gone) {
+        FX.burst(c.x, c.y, 10, ['#d68cff', '#f2d9ff', '#8a4fb8'], { speed: 40, life: 0.45, gravity: -10 });
+        this.clouds.splice(i, 1);
+      }
+    }
+  }
+
+  /* 포자비 — 플레이어 주변 여러 자리에 표시를 찍는다. 한 발은 반드시 플레이어 발밑이다 */
+  rain(player) {
+    const cfg = this.spec.rain, f = this.floorRect();
+    const dmg = Math.round(this.stats.atk * cfg.damageMult);
+    for (let i = 0; i < cfg.count; i++) {
+      const r = i === 0 ? 0 : Util.rand(18, cfg.scatter), a = Math.random() * Math.PI * 2;
+      const x = Util.clamp(player.x + Math.cos(a) * r, f.x0 + 8, f.x1 - 8);
+      const y = Util.clamp(player.y + Math.sin(a) * r, f.y0 + 8, f.y1 - 8);
+      this.addBlast(x, y, cfg.delay, cfg.radius, dmg, { quiet: i > 0 });
+    }
+    Sound.play('split');
   }
 
   /* 맥동 — 고리가 몸에서 퍼져나간다. 고리 선에 스치는 순간 한 번 맞는다 (대시 무적으로 통과 가능) */
@@ -12375,37 +12810,16 @@ class ElderShroom extends Boss {
     }
   }
 
-  spawnKids() {
-    const cfg = this.spec;
-    const n = Util.randInt(this.byPhase(cfg.spawn.count), this.byPhase(cfg.spawn.count) + 1);
-    this.summon((x, y, lv) => new Mushroom(x, y, lv), n, cfg.spawn.levelBelow);
-    FX.addShake(3);
-    const pal = this.palette;
-    FX.burst(this.x, this.y, 20, [pal.M, pal.m], { speed: 70, life: 0.5 });
-    Sound.play('split');
-  }
-
   // 바닥 표시 — 캐릭터들보다 먼저, 바닥 위에 그린다
   drawGround(ctx, cam) {
-    const pal = this.palette, cfg = this.spec;
+    const pal = this.palette;
     const sx = Math.round(this.x - cam.x), sy = Math.round(this.y - cam.y);
 
-    // 포자비가 떨어질 자리. 붉은 원판이 점점 진해지고, 터지기 직전엔 빠르게 깜빡인다
-    for (const m of this.marks) {
-      const mx = Math.round(m.x - cam.x), my = Math.round(m.y - cam.y);
-      const urgent = m.t < 0.35;
-      if (urgent && Math.floor(m.t * 20) % 2 === 0) continue;
-      const r = cfg.rain.radius;
-      ctx.globalAlpha = 0.18 + (1 - m.t / cfg.rain.delay) * 0.22;
-      fillCircle(ctx, mx, my, r, '#ff5c5c');
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = urgent ? '#ffffff' : '#ff8a8a';
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2;
-        ctx.fillRect(Math.round(mx + Math.cos(a) * r), Math.round(my + Math.sin(a) * r), 1, 1);
-      }
-      ctx.fillRect(mx - 1, my, 3, 1); ctx.fillRect(mx, my - 1, 1, 3);
-    }
+    this.drawBlasts(ctx, cam);
+
+    // 솟을 자리 — 덩이 둘레에 붉은 원
+    if (this.state === 'under' && this.dest) this.drawLandingCircle(ctx, cam, this.dest.x, this.dest.y, this.spec.burrow.radius, false);
+    if (this.state === 'emergeMark') this.drawLandingCircle(ctx, cam, this.x, this.y, this.spec.burrow.radius, true);
 
     // 맥동 고리
     for (const p of this.pulses) {
@@ -12417,13 +12831,115 @@ class ElderShroom extends Boss {
         ctx.fillRect(Math.round(sx + Math.cos(a) * (p.r - 2)), Math.round(sy + 2 + Math.sin(a) * (p.r - 2)), 1, 1);
       }
     }
+
+    // 환각 포자 — 일렁이는 보랏빛 구름 (바닥에 그림자, 그 위로 덩어리 셋)
+    for (const c of this.clouds) {
+      const cx = Math.round(c.x - cam.x), cy = Math.round(c.y - cam.y);
+      const fade = Math.min(1, c.life / 0.6);
+      ctx.globalAlpha = 0.25 * fade;
+      fillEllipse(ctx, cx, cy + 8, 9, 3, '#3a1f4d');
+      for (let k = 0; k < 3; k++) {
+        const a = c.t * 2.2 + k * 2.1;
+        ctx.globalAlpha = (0.5 + 0.15 * Math.sin(c.t * 5 + k)) * fade;
+        fillCircle(ctx, Math.round(cx + Math.cos(a) * 4), Math.round(cy + Math.sin(a) * 2.5 - 2), 5 + (k === 0 ? 1 : 0), k === 1 ? '#f2d9ff' : '#b56ee0');
+      }
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 2, cy - 4, 1, 1); ctx.fillRect(cx + 2, cy - 3, 1, 1);
+      ctx.globalAlpha = 1;
+    }
+
+    // 땅속을 기어가는 흙 둔덕
+    if (this.state === 'under' || this.state === 'emergeMark') {
+      const wob = this.state === 'emergeMark' ? Math.round(Math.sin(World.time * 40)) : 0;
+      fillEllipse(ctx, sx + wob, sy + 5, 11, 4, '#5a4632');
+      fillEllipse(ctx, sx + wob - 1, sy + 4, 8, 2.5, '#8f7854');
+    }
   }
 
   drawBody(ctx, sx, sy) {
-    this.drawShadow(ctx, sx, sy, 6 * this.scale);
+    if (this.state === 'under' || this.state === 'emergeMark') return;   // 땅속 — 둔덕은 drawGround 가 그린다
     const cv = Creatures.mushroom(Math.round(16 * this.scale), 1 + this.grow * 0.5, this.hurtFlash > 0, true);
-    const topY = Creatures.blit(ctx, cv, sx, sy);
-    if (this.warn > 0) this.drawWarning(ctx, sx, topY, 1 - this.warn / 0.6);
+    const ground = sy + 7;
+    const drop = Math.round(this.sink * cv.height);
+    this.drawShadow(ctx, sx, sy, 6 * this.scale * (1 - this.sink * 0.5));
+    // 가라앉은 만큼 땅 아래는 잘라낸다
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(sx - cv.width, ground - cv.height - 20, cv.width * 2, cv.height + 21);
+    ctx.clip();
+    const topY = Creatures.blit(ctx, cv, sx, sy, -drop);
+    ctx.restore();
+    if (this.sink > 0.05) {   // 가라앉는 자리의 흙테
+      fillEllipse(ctx, sx, ground - 1, Math.round(cv.width * 0.45), 3, '#5a4632');
+      fillEllipse(ctx, sx, ground - 2, Math.round(cv.width * 0.35), 2, '#8f7854');
+    }
+    // 무방비 — 드러난 뿌리가 양옆으로 뻗어 있다
+    if (this.state === 'exposed') {
+      ctx.fillStyle = '#d8c7a0';
+      for (let i = -3; i <= 3; i++) {
+        if (!i) continue;
+        const len = 8 + Math.abs(i) * 3, x0 = sx + i * 3;
+        for (let k = 0; k < len; k += 1) ctx.fillRect(Math.round(x0 + Math.sign(i) * k), Math.round(ground - 1 + (k * k) / (len * 3)), 1, 1);
+      }
+    }
+    if (this.warn > 0 && this.state !== 'exposed') this.drawWarning(ctx, sx, topY, 1 - this.warn / 0.6);
+  }
+}
+
+/* 균사 덩이 — 늙은 버섯이 심는 뿌리 혹. 움직이지도 공격하지도 않는다.
+   버섯은 이걸 타고 땅속으로 옮겨 다닌다. 부수면 그만큼 버섯이 숨을 곳이 줄어든다 (보상은 없다) */
+class MyceliumNode extends BossMinion {
+  constructor(owner, x, y, hp) {
+    super(owner, x, y, hp, { scale: 1.3 });
+    this.marked = false;     // 버섯이 여기로 솟는다
+    this.t = Math.random() * 6;
+  }
+
+  think(dt) {
+    this.t += dt;
+    if (Math.random() < (this.marked ? 0.4 : 0.03)) {
+      FX.burst(this.x + Util.rand(-6, 6), this.y - Util.rand(2, 8), 1, ['#d6ff6a', '#ffffff'], { speed: 8, life: 0.6, gravity: -16, size: 1 });
+    }
+  }
+
+  onBreak() { this.owner.onNodeBroken(this); }
+
+  drawBody(ctx, sx, sy) {
+    const lit = Math.floor(this.t * 2) % 2;
+    const cv = MyceliumNode.art(this.hurtFlash > 0, lit);
+    this.drawShadow(ctx, sx, sy, 8);
+    const wob = this.marked ? Math.round(Math.sin(World.time * 40)) : 0;
+    const top = Creatures.blit(ctx, cv, sx + wob, sy);
+    this.drawLabel(ctx, sx, top);
+  }
+
+  /* 그림 — 흙 위로 불거진 하얀 뿌리 혹에 작은 버섯 셋. 혹 위의 점이 번갈아 빛난다 */
+  static art(flash, lit) {
+    return Creatures.get(['myc', flash ? 1 : 0, lit].join(':'), () => {
+      const R = Creatures.ramp('mushroom', 8, 56), C = Art.ramp(40, 18, 5, 26, 78);
+      const w = 22, h = 16, p = new Pix(w + 2, h + 2), ox = 1, oy = 1;
+      // 혹 — 납작한 반달 덩이, 결이 진 하얀 균사
+      const top = oy + h - 7;
+      p.blob(ox + w / 2, oy + h - 1, w / 2, 7, C, { ambient: 0.3, mask: (x, y) => y < oy + h });
+      for (let x = ox + 2; x < ox + w - 2; x += 3) for (let y = top + 2; y < oy + h - 1; y++) if ((x + y) % 4 === 0) p.over(x, y, C[1]);
+      // 작은 버섯 셋 — 가운데가 가장 크다
+      const caps = [[0.28, 4, 4], [0.52, 6, 7], [0.76, 4, 5]];
+      for (const [fx, cw, sh] of caps) {
+        const cx = Math.round(ox + w * fx), base = top + 2;
+        for (let y = base - sh; y < base; y++) { p.set(cx, y, C[3]); if (cw > 4) p.set(cx + 1, y, C[2]); }
+        const capY = base - sh - 2;
+        p.blob(cx + (cw > 4 ? 0.5 : 0), capY + 1, cw / 2 + 0.5, 2, R, { ambient: 0.25 });
+        p.over(cx, capY, '#d6ff6a');
+      }
+      // 빛나는 점 — 번갈아 깜빡인다
+      const spots = lit ? [[0.2, 0.75], [0.62, 0.85]] : [[0.4, 0.8], [0.84, 0.78]];
+      for (const [fx, fy] of spots) {
+        const x = Math.round(ox + w * fx), y = Math.round(oy + h * fy);
+        if (p.has(x, y)) { p.set(x, y, '#d6ff6a'); p.over(x + 1, y, '#8fbf3a'); }
+      }
+      return Creatures.finish(p, flash);
+    });
   }
 }
 
@@ -19679,18 +20195,33 @@ const UI = {
     const w = 210, x = Math.round((CONFIG.VIEW_W - w) / 2), y = 16;
     const ratio = Util.clamp(boss.hp / boss.maxHp, 0, 1);
 
+    const sub = boss.subBar ? boss.subBar() : null;
     ctx.fillStyle = '#17110d';
-    ctx.fillRect(x - 2, y - 2, w + 4, 10);
+    ctx.fillRect(x - 2, y - 2, w + 4, sub ? 13 : 10);
     ctx.fillStyle = '#3a1414';
     ctx.fillRect(x, y, w, 6);
+    // 돌아올 수 있는 체력 (흩어진 슬라임 조각) — 체력 끝에 옅게 이어 붙인다
+    const ghost = boss.ghostHp ? Util.clamp(boss.ghostHp(), 0, 1 - ratio) : 0;
+    if (ghost > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillRect(x + Math.round(w * ratio), y, Math.max(1, Math.round(w * ghost)), 6);
+    }
     ctx.fillStyle = boss.phase2 ? '#ff6b6b' : boss.palette.M;
     ctx.fillRect(x, y, Math.round(w * ratio), 6);
-    // 절반 지점 눈금 — 여기를 넘기면 2페이즈다
+    // 단계 눈금 — 여기를 넘기면 보스가 달라진다 (단계가 없는 보스는 눈금도 없다)
     ctx.fillStyle = '#17110d';
-    ctx.fillRect(x + Math.round(w * boss.spec.phase2At), y, 1, 6);
+    for (const m of (boss.phaseMarks ? boss.phaseMarks() : [])) ctx.fillRect(x + Math.round(w * m), y, 1, 6);
+    // 체력바 아래 가는 막대 (만년빙 거상의 갑옷)
+    if (sub) {
+      ctx.fillStyle = '#1c2630';
+      ctx.fillRect(x, y + 7, w, 2);
+      ctx.fillStyle = sub.color;
+      ctx.fillRect(x, y + 7, Math.round(w * Util.clamp(sub.ratio, 0, 1)), 2);
+    }
 
-    const label = boss.name + (boss.phase2 ? '  격노' : '');
-    this.drawText(ctx, label, CONFIG.VIEW_W / 2, y - 9, boss.phase2 ? '#ff6b6b' : '#f0d9b5', true);
+    const tag = boss.phaseName || '';
+    const label = boss.name + (tag ? '  ' + tag : '');
+    this.drawText(ctx, label, CONFIG.VIEW_W / 2, y - 9, tag ? (boss.phaseColor || '#ff6b6b') : '#f0d9b5', true);
   },
 
   /* 보스 방에서 나가는 굴 앞에 섰을 때 뜨는 안내 (들어가는 쪽은 drawCaveSign 이 이름판과 함께 그린다).
@@ -19982,6 +20513,11 @@ const PATCH_NOTES = [
   {
     date: '2026-12-09',
     notes: [
+      '숲 보스 셋이 저마다 다르게 싸운다 — 모두 똑같던 "체력 절반에서 격노"를 없애고, 보스마다 저만의 규칙을 줬다',
+      '거대 슬라임 — 맞을수록 몸이 줄고 빨라진다. 분열한 몸 조각은 다시 기어 와서 합쳐지는데, 돌아오기 전에 부수면 그만큼 체력이 영영 줄어든다',
+      '우두머리 늑대 — 늑대 둘을 데리고 나온다. 무리가 살아 있으면 피해가 크게 줄고, 무리를 다 잡으면 "외톨이"가 되어 세 번 연달아 돌진한다. 울부짖어 무리를 부를 때 세게 때리면 끊긴다',
+      '늙은 버섯 — 걷지 않고 균사 덩이를 심어 땅속으로 옮겨 다닌다. 덩이를 다 부수면 숨을 곳이 없어 한동안 무방비가 된다. 보랏빛 포자에 닿으면 걷는 방향이 뒤집힌다',
+      '보스 방에서 크게 뜨는 글자가 화면 위 보스 이름을 가리던 것을 고쳤다',
       '설원에 전용 배경음이 생겼다 — 오르골 같은 종소리가 메아리치고 높은 음이 눈송이처럼 반짝이는 "설원", 가장자리에서는 바람이 휘몰아치는 "눈보라" (예전엔 사막 곡을 같이 썼다)',
       '지도와 미니맵의 내 자리를 흰 십자에서 테두리 두른 큰 분홍 십자로 바꿨다 — 흰 몬스터 점들 사이에 묻히지 않게, 둘레로 고리가 퍼져 나간다',
       '보스 동굴 자리가 지도와 미니맵에 해골로 뜬다 — 안 가 본 곳이라도 보인다. 아직 못 잡은 보스는 붉게, 잡은 보스는 회색으로',

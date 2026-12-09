@@ -523,6 +523,7 @@ class Player {
 
     // ── 이동 입력
     let ix = Input.axisX(), iy = Input.axisY();
+    if (Status.has(this, 'confuse')) { ix = -ix; iy = -iy; }   // 늙은 버섯의 환각 포자 — 걷는 방향이 뒤집힌다
     if (ix && iy) { const inv = Math.SQRT1_2; ix *= inv; iy *= inv; }
     this.moving = (ix !== 0 || iy !== 0);
 
@@ -691,7 +692,7 @@ class Player {
     const ox = (opts && opts.origin) ? opts.origin.x : this.x, oy = (opts && opts.origin) ? opts.origin.y : this.y;
 
     for (const s of enemies) {
-      if (s.dead || ids.has(s.id)) continue;
+      if (s.dead || s.untargetable || ids.has(s.id)) continue;   // 땅속에 숨은 보스는 칠 수 없다
       // 보스는 몸통 상자(그림자 제외)까지의 거리로, 일반 몬스터는 중심 원으로 잰다
       const hc = s.hitCenter ? s.hitCenter() : s;
       const dx = hc.x - ox, dy = hc.y - oy;

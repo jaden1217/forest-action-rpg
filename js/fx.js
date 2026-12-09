@@ -188,15 +188,18 @@ const FX = {
   },
 
   drawNumbers(ctx, cam) {
+    // 보스 체력바(화면 위 가운데) 밑으로만 띄운다 — 방 위쪽에 선 보스의 '외톨이!' 같은 글자가 이름표를 덮지 않게
+    const top = (typeof Game !== 'undefined' && Game.boss && !Game.boss.dead) ? 32 : -999;
     for (const n of this.numbers) {
       if (n.life < 0.2 && Math.floor(n.life * 30) % 2 === 0) continue;   // 끝에서 깜빡임
+      const sy = Math.max(top, n.y - cam.y);
       if (n.big) {
         // 치명타 — 두 배 크기. 처음 0.1초는 살짝 더 커서 "튀어나온다"
         const s = n.life > n.maxLife - 0.1 ? 3 : 2;
-        UI.drawText(ctx, n.text, n.x - cam.x, n.y - cam.y, n.color, true, true, UI.TEXT_SCALE * s);
+        UI.drawText(ctx, n.text, n.x - cam.x, sy, n.color, true, true, UI.TEXT_SCALE * s);
         continue;
       }
-      UI.drawText(ctx, n.text, Math.round(n.x - cam.x), Math.round(n.y - cam.y), n.color, true);
+      UI.drawText(ctx, n.text, Math.round(n.x - cam.x), Math.round(sy), n.color, true);
     }
   },
 };

@@ -473,18 +473,33 @@ const UI = {
     const w = 210, x = Math.round((CONFIG.VIEW_W - w) / 2), y = 16;
     const ratio = Util.clamp(boss.hp / boss.maxHp, 0, 1);
 
+    const sub = boss.subBar ? boss.subBar() : null;
     ctx.fillStyle = '#17110d';
-    ctx.fillRect(x - 2, y - 2, w + 4, 10);
+    ctx.fillRect(x - 2, y - 2, w + 4, sub ? 13 : 10);
     ctx.fillStyle = '#3a1414';
     ctx.fillRect(x, y, w, 6);
+    // 돌아올 수 있는 체력 (흩어진 슬라임 조각) — 체력 끝에 옅게 이어 붙인다
+    const ghost = boss.ghostHp ? Util.clamp(boss.ghostHp(), 0, 1 - ratio) : 0;
+    if (ghost > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.fillRect(x + Math.round(w * ratio), y, Math.max(1, Math.round(w * ghost)), 6);
+    }
     ctx.fillStyle = boss.phase2 ? '#ff6b6b' : boss.palette.M;
     ctx.fillRect(x, y, Math.round(w * ratio), 6);
-    // 절반 지점 눈금 — 여기를 넘기면 2페이즈다
+    // 단계 눈금 — 여기를 넘기면 보스가 달라진다 (단계가 없는 보스는 눈금도 없다)
     ctx.fillStyle = '#17110d';
-    ctx.fillRect(x + Math.round(w * boss.spec.phase2At), y, 1, 6);
+    for (const m of (boss.phaseMarks ? boss.phaseMarks() : [])) ctx.fillRect(x + Math.round(w * m), y, 1, 6);
+    // 체력바 아래 가는 막대 (만년빙 거상의 갑옷)
+    if (sub) {
+      ctx.fillStyle = '#1c2630';
+      ctx.fillRect(x, y + 7, w, 2);
+      ctx.fillStyle = sub.color;
+      ctx.fillRect(x, y + 7, Math.round(w * Util.clamp(sub.ratio, 0, 1)), 2);
+    }
 
-    const label = boss.name + (boss.phase2 ? '  격노' : '');
-    this.drawText(ctx, label, CONFIG.VIEW_W / 2, y - 9, boss.phase2 ? '#ff6b6b' : '#f0d9b5', true);
+    const tag = boss.phaseName || '';
+    const label = boss.name + (tag ? '  ' + tag : '');
+    this.drawText(ctx, label, CONFIG.VIEW_W / 2, y - 9, tag ? (boss.phaseColor || '#ff6b6b') : '#f0d9b5', true);
   },
 
   /* 보스 방에서 나가는 굴 앞에 섰을 때 뜨는 안내 (들어가는 쪽은 drawCaveSign 이 이름판과 함께 그린다).

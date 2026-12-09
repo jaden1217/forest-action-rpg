@@ -167,7 +167,7 @@ SkillKit.knives = {
 /* ── 단검 C · 사신 — 둘레의 적에게 차례로 순간 이동하며 벤다. 전부 급소, 그동안 무적 ── */
 SkillKit.reaper = {
   targets(p, spec, enemies) {
-    return enemies.filter(e => !e.dead && Util.dist(e.x, e.y, p.x, p.y) <= spec.range)
+    return enemies.filter(e => !e.dead && !e.untargetable && Util.dist(e.x, e.y, p.x, p.y) <= spec.range)
       .sort((a, b) => Util.dist(a.x, a.y, p.x, p.y) - Util.dist(b.x, b.y, p.x, p.y));
   },
   canStart(p, spec, enemies) {
@@ -394,7 +394,7 @@ const PlayerShots = {
       if (!gone && sh.kind === 'knife' && World.blocked({ x: sh.x - 1, y: sh.y + 2, w: 2, h: 2 })) gone = true;
       if (!gone) {
         for (const e of enemies) {
-          if (e.dead || sh.ids.has(e.id)) continue;
+          if (e.dead || e.untargetable || sh.ids.has(e.id)) continue;
           const hc = e.hitCenter ? e.hitCenter() : e;
           const dx = hc.x - sh.x, dy = hc.y - sh.y, r = e.radius || 6;
           if (sh.kind === 'wave') {
