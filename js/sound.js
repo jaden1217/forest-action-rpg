@@ -108,7 +108,7 @@ const Sound = {
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(o.gain || 0.2, t0 + (o.attack || 0.005));
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
-    src.connect(f); f.connect(g); g.connect(this.sfx);
+    src.connect(f); f.connect(g); g.connect(o.out || this.sfx);
     src.start(t0); src.stop(t0 + o.dur + 0.02);
   },
 
@@ -210,7 +210,15 @@ const Sound = {
        bass  : 마디마다 음 하나 (온음표) 또는 배열이면 8분음표 8개
        chord : 마디마다 화음 (여러 음을 동시에, 여리게)
        lead  : 스텝마다 음 하나 (0 = 쉼표). 마디 수만큼 이어 붙인다
-     세 곡 모두 4~8마디를 반복한다. 짧지만 지역마다 분위기가 다르면 충분하다. */
+     곡마다 4~16마디를 반복한다. 짧지만 지역마다 분위기가 다르면 충분하다.
+
+     설원 곡이 쓰는 덧붙임 (없으면 예전 곡과 똑같이 난다)
+       leadDur·leadAttack  멜로디 한 음의 길이(스텝)와 첫 세기 — 길게 울리면 종소리가 된다
+       bell                한 옥타브 위 사인파를 여리게 겹친다 (오르골의 맑은 배음)
+       echo                멜로디를 steps 뒤에 gain 배로 한 번 더 — 메아리
+       chordType·chordGain·chordAttack·chordDur  화음 음색과 세기, 천천히 부풀게
+       sparkle             스텝마다 chance 확률로 아주 높고 여린 음 하나 — 눈송이가 반짝이는 소리
+       wind                every 마디마다 걸러 낸 소음이 불어왔다 잦아든다 (from → to 로 바람 소리가 휜다) */
   TRACKS: {
     // 숲 가장자리 — 밝은 장조, 느긋하게
     forest: {
@@ -274,6 +282,54 @@ const Sound = {
         72, 0, 71, 0, 69, 0, 0, 0, 68, 0, 69, 0, 71, 0, 0, 0,
         72, 0, 0, 0, 74, 0, 72, 0, 71, 0, 69, 0, 68, 0, 65, 0,
         64, 0, 0, 0, 0, 0, 0, 0, 68, 0, 65, 0, 64, 0, 0, 0,
+      ],
+    },
+    /* 얼어붙은 고원 — 오르골 같은 종소리가 메아리치고, 가끔 높은 음이 눈송이처럼 반짝인다.
+       D 도리안(시가 반음 높다)이라 차갑지만 어둡지만은 않다. 두 마디마다 바람이 분다. 16마디 */
+    snow: {
+      bpm: 76, type: 'sine', leadGain: 0.1, bassType: 'triangle',
+      leadDur: 6, leadAttack: 0.003, bell: true, echo: { steps: 3, gain: 0.32 },
+      chordType: 'sine', chordGain: 0.035, chordAttack: 0.6, chordDur: 16,
+      sparkle: { chance: 0.05, notes: [86, 88, 93, 95, 98], gain: 0.02 },
+      wind: { every: 2, gain: 0.025, from: 320, to: 820 },
+      bass: [38, 34, 41, 36, 38, 43, 34, 33],
+      chord: [[50, 53, 57, 64], [46, 50, 53, 57], [53, 57, 60, 67], [48, 50, 55, 60], [50, 53, 57, 64], [43, 47, 50, 55], [46, 50, 53, 57], [45, 50, 52, 57]],
+      lead: [
+        81, 0, 0, 0, 86, 0, 0, 0, 88, 0, 0, 0, 86, 0, 81, 0,
+        77, 0, 0, 0, 81, 0, 0, 0, 86, 0, 0, 0, 84, 0, 0, 0,
+        84, 0, 0, 0, 81, 0, 79, 0, 81, 0, 0, 0, 0, 0, 0, 0,
+        79, 0, 0, 0, 76, 0, 0, 0, 74, 0, 0, 0, 76, 0, 0, 0,
+        81, 0, 0, 0, 86, 0, 0, 0, 88, 0, 0, 0, 89, 0, 88, 0,
+        86, 0, 0, 0, 83, 0, 0, 0, 79, 0, 0, 0, 83, 0, 0, 0,
+        81, 0, 0, 0, 77, 0, 0, 0, 74, 0, 0, 0, 77, 0, 81, 0,
+        76, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 0, 0,
+        86, 0, 0, 0, 0, 0, 81, 0, 0, 0, 86, 0, 88, 0, 0, 0,
+        89, 0, 0, 0, 88, 0, 0, 0, 86, 0, 0, 0, 81, 0, 0, 0,
+        84, 0, 0, 0, 0, 0, 0, 0, 81, 0, 84, 0, 86, 0, 0, 0,
+        88, 0, 0, 0, 86, 0, 0, 0, 84, 0, 0, 0, 79, 0, 0, 0,
+        81, 0, 0, 0, 86, 0, 0, 0, 88, 0, 0, 0, 93, 0, 0, 0,
+        83, 0, 0, 0, 86, 0, 0, 0, 91, 0, 0, 0, 89, 0, 0, 0,
+        89, 0, 0, 0, 86, 0, 0, 0, 81, 0, 0, 0, 77, 0, 0, 0,
+        76, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+      ],
+    },
+    // 고원 가장자리 — 눈보라. 더 느리고 낮게, 바람이 마디마다 휘몰아친다. 끝을 라 장화음(화성 단조)으로 조인다
+    blizzard: {
+      bpm: 66, type: 'triangle', leadGain: 0.1, bassType: 'triangle',
+      leadDur: 4, leadAttack: 0.01, echo: { steps: 4, gain: 0.3 },
+      chordType: 'sine', chordGain: 0.05, chordAttack: 0.8, chordDur: 16,
+      wind: { every: 1, gain: 0.05, from: 900, to: 260 },
+      bass: [38, 34, 31, 33, 38, 34, 36, 33],
+      chord: [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52], [50, 53, 57], [46, 50, 53], [48, 52, 55], [45, 49, 52]],
+      lead: [
+        74, 0, 0, 0, 0, 0, 0, 0, 77, 0, 76, 0, 74, 0, 0, 0,
+        70, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+        67, 0, 0, 0, 70, 0, 0, 0, 74, 0, 0, 0, 72, 0, 70, 0,
+        69, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 0,
+        74, 0, 0, 0, 77, 0, 0, 0, 81, 0, 0, 0, 79, 0, 77, 0,
+        77, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0,
+        76, 0, 0, 0, 79, 0, 0, 0, 72, 0, 0, 0, 76, 0, 0, 0,
+        69, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 76, 0, 0, 0,
       ],
     },
     // 보스 방 — 빠르고 몰아치는 단조, 베이스가 8분음표로 달린다
@@ -345,13 +401,29 @@ const Sound = {
     } else if (inBar === 0 || inBar === 8) {
       this.tone({ freq: this.midi(b), type: spec.bassType, dur: stepDur * 7, gain: 0.16, delay: delay, out: out, lowpass: 600, attack: 0.02 });
     }
-    // 화음 — 마디 첫 박에 여리게 깔린다
+    // 화음 — 마디 첫 박에 여리게 깔린다 (설원은 사인파로 천천히 부푼다)
     if (inBar === 0) {
       const ch = spec.chord[bar % spec.chord.length];
-      for (const n of ch) this.tone({ freq: this.midi(n), type: 'triangle', dur: stepDur * 15, gain: 0.045, delay: delay, out: out, attack: 0.05 });
+      for (const n of ch) this.tone({ freq: this.midi(n), type: spec.chordType || 'triangle', dur: stepDur * (spec.chordDur || 15), gain: spec.chordGain || 0.045, delay: delay, out: out, attack: spec.chordAttack || 0.05 });
     }
-    // 멜로디
+    // 바람 — 몇 마디마다 걸러 낸 소음이 천천히 불어왔다 잦아든다
+    const w = spec.wind;
+    if (w && inBar === 0 && bar % w.every === 0) {
+      this.noise({ filter: 'bandpass', q: 0.7, from: w.from, to: w.to, gain: w.gain, attack: stepDur * 6, dur: stepDur * 16 * w.every, delay: delay, out: out });
+    }
+    // 멜로디 — 종소리(배음)와 메아리를 덧붙일 수 있다
     const n = spec.lead[step];
-    if (n) this.tone({ freq: this.midi(n), type: spec.type, dur: stepDur * 1.7, gain: spec.leadGain, delay: delay, out: out, lowpass: 2400 });
+    if (n) {
+      const g = spec.leadGain, dur = stepDur * (spec.leadDur || 1.7), atk = spec.leadAttack;
+      this.tone({ freq: this.midi(n), type: spec.type, dur: dur, gain: g, delay: delay, out: out, lowpass: 2400, attack: atk });
+      if (spec.bell) this.tone({ freq: this.midi(n + 12), type: 'sine', dur: dur * 0.5, gain: g * 0.3, delay: delay, out: out, attack: atk });
+      if (spec.echo) this.tone({ freq: this.midi(n), type: spec.type, dur: dur * 0.8, gain: g * spec.echo.gain, delay: delay + stepDur * spec.echo.steps, out: out, lowpass: 1600, attack: atk });
+    }
+    // 눈송이 — 가끔 아주 높고 여린 음이 하나씩 반짝인다 (악보에 없이 무작위로)
+    const sp = spec.sparkle;
+    if (sp && Math.random() < sp.chance) {
+      const sn = sp.notes[Math.floor(Math.random() * sp.notes.length)];
+      this.tone({ freq: this.midi(sn), type: 'sine', dur: stepDur * 3, gain: sp.gain, delay: delay + stepDur * 0.5 * Math.random(), out: out });
+    }
   },
 };

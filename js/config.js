@@ -732,7 +732,7 @@ const CONFIG = {
         { boss: 'colossus', t: 0.90, late: true },
       ],
 
-      bgm: { edges: [0.45, 0.8], tracks: ['desert', 'cave', 'cave'] },
+      bgm: { edges: [0.45, 0.8], tracks: ['snow', 'snow', 'blizzard'] },   // 설원 전용 — 오르골 같은 '설원', 가장자리는 '눈보라'
       minimap: {
         tiles: [
           [[214, 232, 243], [150, 196, 218], [186, 212, 228], [40, 86, 120], [228, 240, 248]],  // 눈, 맨얼음, 서리모래, 얼어붙은 못, 눈더미
