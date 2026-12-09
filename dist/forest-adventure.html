@@ -166,7 +166,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-09 13:38 by tools/build.js -->
+<!-- built 2026-12-09 14:08 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -1601,10 +1601,11 @@ const CONFIG = {
       },
     },
 
-    /* ── 설원 첫째 — 서리 망령왕 ────────────────────────────
+    /* ── 설원 첫째 — 서리 망령왕: 분신 ────────────────────────
        망령은 '벽 뒤에 숨는 게 안 통하는' 몬스터였다. 그 왕은 **달아나는 게 안 통한다** —
        혼불은 쫓아오고, 숨결은 멀리 있을수록 빨리 훑고, 얼음 우리는 내가 선 자리를 조여 온다.
-       멀리서 버티는 것보다 붙어서 도는 쪽이 살길이다. */
+       그리고 **똑같이 생긴 분신**을 만든다 — 진짜만 그림자가 또렷하다. 가짜를 때리면 서리가 터진다.
+       체력이 절반 아래로 내려가면 **군세** — 분신이 셋이 되고, 분신도 혼불을 쏜다 */
     wraith: {
       type: 'wisp', name: '서리 망령왕', lairName: '얼음 묘실',
       level: 52,
@@ -1619,47 +1620,55 @@ const CONFIG = {
       reward: { chance: 0.12, potions: 8, trophy: 'wraithFlame' },   // 설원 첫째: 단검 청염 L60
 
       phase2At: 0.5,
-      phase2Speed: 1.3,
+      phase2Name: '군세',
+      phase2Speed: 1.15,
       idleTime: [0.7, 1.3],
       keepDistance: 80,
 
       /* 혼불 — 나를 **쫓아오는** 불덩이. 걷는 것보다 조금 느려서 달아날 수는 있지만 한참 따라온다.
          대시로 뚫고 지나가면 꺼진다. 닿으면 아프고 언다 */
       orbs: {
-        windup: 0.6, count: [3, 5],
+        windup: 0.6, count: [3, 4],
         speed: 58, turn: 2.4,   // 방향을 트는 빠르기 (라디안/초) — 느려서 급히 꺾으면 따돌린다
         life: 5.0, radius: 7,
         damageMult: 0.9,
-        weight: [32, 30],
+        max: 7,                 // 분신이 쏜 것까지 쳐서 한꺼번에 떠 있는 혼불은 이만큼까지
+        weight: [30, 24],
       },
       /* 서리 숨결 — 긴 빛줄기가 부채처럼 방을 훑는다. 시작 방향과 훑을 범위가 먼저 보인다.
          줄기 끝은 걸음보다 빠르지만 **몸 가까이는 느리다** — 붙어서 같이 돌거나 대시로 가로지른다 */
       beam: {
-        windup: 0.9, sweep: [1.7, 2.3], time: [1.5, 1.8],
+        windup: 0.9, sweep: [1.7, 2.1], time: [1.5, 1.7],
         length: 240, width: 12,
         damageMult: 1.2,
-        weight: [28, 30],
+        weight: [28, 28],
       },
       /* 얼음 우리 — 내가 선 자리 둘레에 얼음 조각이 고리로 맺혔다가 한가운데로 쏟아진다.
          맺혀 있는 동안 고리 밖으로 빠져나가야 한다 (조각 사이는 넓다) */
       cage: {
-        windup: 0.55, shards: [10, 14], radius: 76,
+        windup: 0.55, shards: [10, 12], radius: 76,
         hold: 0.75,           // 맺혀서 떠 있는 시간 — 이 안에 빠져나간다
         speed: 108, life: 1.45,
         damageMult: 0.85,
-        weight: [26, 28],
+        weight: [26, 26],
       },
-      // 강령 — 서리 망령을 불러낸다
-      haunt: {
-        windup: 0.6, count: [2, 3], levelBelow: 10,
-        weight: [14, 12],
+      /* 분신 — 똑같이 생긴 분신을 count 개 만들고 진짜와 자리를 뒤섞는다 (shuffle 초마다 다시 뒤섞는다).
+         **진짜만 발밑 그림자가 또렷하고**, 분신은 가끔 일렁인다. 분신을 때리면 깨지면서 둘레 burst 에
+         서리가 터져 얼린다 (멀리서 던진 비수로 깨면 안전하다). 진짜를 때리면 분신이 모두 흩어진다.
+         분신은 life 초 뒤 스러진다. 군세가 되면 분신도 orbEvery 초마다 혼불을 하나씩 쏜다 */
+      mirror: {
+        windup: 0.7, count: [2, 3], life: 12, shuffle: 3.5,
+        burst: 38, burstMult: 0.8,
+        orbEvery: 4.5,
+        weight: [22, 28],
       },
     },
 
-    /* ── 설원 둘째 — 설인 족장 ──────────────────────────────
+    /* ── 설원 둘째 — 설인 족장: 분노 ───────────────────────────
        설인은 눈덩이로 '설 자리를 좁혀 오는' 몬스터였다. 족장은 그걸 방 전체로 한다 —
        눈덩이를 연달아 던져 빙판을 깔고, 눈사태로 방을 통째로 쓸어 버린다.
-       **빙판을 어디에 남기게 할지**를 내가 골라야 눈사태 때 달릴 길이 남는다. */
+       멀리서는 던지고, **붙으면 움켜잡아 내던진다.** 부하를 부르지 않는 대신 사람만 한 눈덩이를 굴린다.
+       체력이 절반 아래로 내려가면 **분노** — 크게 포효하고, 그 뒤로는 천장에서 고드름이 쉴 새 없이 떨어진다 */
     chief: {
       type: 'yeti', name: '설인 족장', lairName: '눈보라 굴',
       level: 58,
@@ -1673,18 +1682,19 @@ const CONFIG = {
       reward: { chance: 0.12, potions: 8, trophy: 'chiefHorn' },   // 설원 둘째: 검 설붕 L60
 
       phase2At: 0.5,
-      phase2Speed: 1.3,
+      phase2Name: '분노',
+      phase2Speed: 1.2,
       idleTime: [0.7, 1.3],
       keepDistance: 92,       // 던지기 좋은 거리를 지킨다
 
       /* 눈덩이 연사 — 포물선으로 연달아 던진다. 떨어질 자리마다 그림자가 먼저 깔리고,
          떨어진 자리는 한동안 빙판이 된다 (밟으면 느려진다) */
       barrage: {
-        windup: 0.6, count: [3, 5], gap: 0.34,
+        windup: 0.6, count: [3, 4], gap: 0.34,
         air: 1.0, radius: 26,
         damageMult: 1.3,
         slick: 6.5, slickSlow: 0.62,
-        weight: [34, 32],
+        weight: [32, 28],
       },
       /* 눈사태 — 방 천장에서 눈더미가 줄지어 쏟아져 내려온다. 붉게 칠해진 줄이 맞는 줄이고
          **칠해지지 않은 줄이 살길**이다. 예고 동안 그 줄까지 달려가야 한다 */
@@ -1692,29 +1702,38 @@ const CONFIG = {
         windup: 1.15, lanes: 12, safe: [3, 2],
         speed: 175, reach: 15,    // 눈더미가 내려오는 빠르기 / 앞뒤 판정 폭
         damageMult: 1.6,
-        weight: [26, 30],
+        weight: [24, 26],
       },
-      /* 포효 — 몸 둘레를 얼리며 밀쳐 낸다. 피해는 작지만 얼어서 느려진 채 다음 수를 맞게 된다 */
-      roar: {
-        windup: 0.6, radius: 68,
-        damageMult: 0.9, push: 2.2,
-        weight: [24, 24],
+      /* 움켜잡기 — 가까이 붙어 있으면 앞쪽 부채꼴(반경 reach, 반각 half)을 움켜쥔다. 부채꼴은 처음 겨눈 쪽에 굳는다.
+         잡히면 hold 초 동안 꼼짝 못 하다가 멀리 내던져진다 (throwMult 배 피해, 평소보다 fling 배 멀리).
+         잡힌 동안 대시를 쓰면 빠져나온다. 헛잡으면 miss 초 동안 비틀거린다 — 그때가 기회 */
+      grab: {
+        windup: 0.55, reach: 46, half: 0.9, hold: 0.7,
+        throwMult: 1.8, fling: 5.5, miss: 0.7,
+        weight: [34, 30],
       },
-      // 부름 — 설인을 불러낸다 (눈덩이가 더 늘어난다)
-      call: {
-        windup: 0.7, count: [2, 2], levelBelow: 16,   // 42레벨 — 설원 들머리의 설인
-        weight: [16, 14],
+      /* 큰 눈덩이 — 사람만 한 눈덩이를 내 쪽으로 굴린다. 벽에 튕길 때마다 grow 만큼 커지고 조금 빨라지며,
+         bounces 번 튕긴 뒤 다음 벽에서 부서진다. 칠 수 없다 — 굴러오는 길에서 비킨다 */
+      boulder: {
+        windup: 0.7, speed: 150, radius: 9, grow: 2.5, bounces: 3,
+        damageMult: 1.4,
+        weight: [22, 24],
       },
+      /* 분노 (둘째 단계) — 넘어가는 순간 포효한다 (둘레 radius 를 얼리며 멀리 밀쳐 낸다) */
+      roar: { radius: 68, damageMult: 0.9, push: 2.2 },
+      /* 분노한 뒤로는 every 초마다 천장에서 고드름이 내 둘레(scatter)에 떨어진다 (표시가 delay 초 먼저 뜬다) */
+      icicles: { every: 1.1, delay: 0.9, radius: 16, scatter: 70, damageMult: 1.0 },
     },
 
-    /* ── 설원 셋째 — 만년빙 거상 (마지막 보스) ─────────────────
+    /* ── 설원 셋째 — 만년빙 거상 (마지막 보스): 빙갑 ───────────────
        얼음 골렘의 '느리고 단단한 벽'을 끝까지 밀어붙인다. 걸음은 가장 느리지만
-       한 수 한 수가 방의 큰 덩어리를 차지한다 — 빠르게 피하는 싸움이 아니라
-       **어디가 언제 터지는지 읽고 미리 가 있는** 싸움이다. */
+       한 수 한 수가 방의 큰 덩어리를 차지한다 — **어디가 언제 터지는지 읽고 미리 가 있는** 싸움이다.
+       몸에 **얼음 갑옷**을 둘렀다 — 갑옷을 먼저 깨야 제대로 들어간다. 깨지면 주저앉아 한동안 무방비.
+       단계가 둘이다 — 60%에서 **빙하**(가장자리부터 얼음이 밀려든다), 30%에서 **심장**(갑옷이 영영 깨진다) */
     colossus: {
       type: 'golem', name: '만년빙 거상', lairName: '빙하의 심장',
       level: 64,
-      hpMult: 1.5,            // 64레벨 골렘(17865)의 1.5배 — 같은 레벨 검으로 82대 (마지막 보스라 가장 길다)
+      hpMult: 1.2,            // 64레벨 골렘(17865)의 1.2배 — 같은 레벨 검으로 66대. 갑옷이 막아 주는 몫이 있어 실제로는 80대 남짓
       atkMult: 0.17,          // 112 — 체력(564)의 20%
       xpMult: 12,
       scale: 2.5,
@@ -1723,37 +1742,43 @@ const CONFIG = {
       contactCooldown: 1.1,
       reward: { chance: 0.12, potions: 10, trophy: 'glacierHeart' },   // 설원 셋째: 도끼 혹한 L60
 
-      phase2At: 0.5,
-      phase2Speed: 1.25,
+      phase2At: 0.6,
+      phase2Name: '빙하',
+      heartAt: 0.3,
       idleTime: [0.7, 1.3],
 
+      /* 빙갑 — 최대 체력의 share 만큼 되는 얼음 갑옷 (체력바 아래 흰 막대). 갑옷이 있는 동안은 받는 피해의
+         absorb 만큼을 갑옷이 대신 받는다. 갑옷이 깨지면 stun 초 동안 주저앉고, 깨진 때부터 exposed 초 동안
+         무방비다 (받는 피해 mult 배). 그 뒤 갑옷이 다시 덮인다 */
+      armor: { share: 0.2, absorb: 0.75, stun: 3, exposed: 7, mult: 1.5 },
+      /* 빙하 (둘째 단계) — 방 가장자리부터 얼음이 밀려든다 (grow 초에 걸쳐 width 까지). 얼음 위에서는 걸음이 slow 배 */
+      glacier: { width: 30, grow: 14, slow: 0.62 },
+      /* 심장 (셋째 단계) — 갑옷이 영영 깨지고 심장이 드러난다. 빨라지고(speed 배) 더 아프다(mult 배) */
+      heart: { speed: 1.3, mult: 1.25 },
+
       /* 지진 — 몸 둘레가 **안쪽부터 차례로** 터진다 (원판 → 그 바깥 고리 → 그 바깥 고리).
-         바깥으로 달아나면 고리를 따라가며 맞는다. 안쪽이 터진 다음 **안으로 들어가는 것**이 답이다 */
+         바깥으로 달아나면 고리를 따라가며 맞는다. 안쪽이 터진 다음 **안으로 들어가는 것**이 답이다.
+         값이 셋인 것은 [처음, 빙하, 심장] 이다 */
       tremor: {
-        windup: 0.8, rings: [2, 3], band: 52, gap: 0.6,
+        windup: 0.8, rings: [2, 3, 3], band: 52, gap: 0.6,
         damageMult: 1.5,
-        weight: [32, 30],
+        weight: [32, 30, 30],
       },
       /* 빙극 — 몸에서 벽까지 얼음 가시가 십자로 솟는다. 한 줄은 늘 나를 겨눈다.
-         2페이즈에서는 반 칸 돌려 한 번 더 (十 다음에 X) */
+         심장이 드러나면 반 칸 돌려 한 번 더 (十 다음에 X) */
       spikes: {
-        windup: 0.8, width: 18, waves: [1, 2], waveGap: 0.8,
+        windup: 0.8, width: 18, waves: [1, 1, 2], waveGap: 0.8,
         damageMult: 1.35,
-        weight: [28, 28],
+        weight: [28, 28, 32],
       },
       /* 빙정 — 얼음 결정이 떨어져 박힌다 (떨어질 때 한 번 아프다). 박힌 결정은 잠시 뒤
          **깨지면서 사방으로 파편을 날린다** — 결정 옆에 서 있으면 안 된다 */
       crystals: {
-        windup: 0.6, count: [4, 6], delay: 0.9, radius: 18, scatter: 110,
+        windup: 0.6, count: [4, 5, 6], delay: 0.9, radius: 18, scatter: 110,
         damageMult: 1.1,
         fuse: 2.6,            // 박힌 뒤 깨지기까지 (초)
         shards: 6, speed: 100, life: 1.3, shardMult: 0.7,
-        weight: [26, 30],
-      },
-      // 소집 — 얼음 골렘을 깨운다 (단단해서 한두 마리면 충분하다)
-      rally: {
-        windup: 0.7, count: [1, 2], levelBelow: 22,   // 42레벨 — 설원 들머리의 골렘 (그래도 단단하다)
-        weight: [14, 12],
+        weight: [26, 30, 28],
       },
     },
   },
@@ -14223,10 +14248,16 @@ class ThornTyrant extends Boss {
    혼불은 쫓아오고, 숨결은 멀리 있을수록 빨리 훑고, 얼음 우리는 내가 선 자리를 조여 온다 —
    멀리서 버티는 것보다 **붙어서 도는 쪽**이 살길이다.
 
-     ORBS   혼불       나를 쫓아오는 불덩이 몇 개. 걷는 것보다 조금 느리다         → 따돌리거나, 대시로 뚫어 꺼뜨린다
-     BEAM   서리 숨결   긴 빛줄기가 부채처럼 방을 훑는다 (시작 방향과 범위가 먼저 보인다) → 몸 가까이 붙어 같이 돌거나 대시로 가로지른다
-     CAGE   얼음 우리   내 둘레에 얼음 조각이 고리로 맺혔다가 한가운데로 쏟아진다     → 맺혀 있는 동안 고리 밖으로
-     HAUNT  강령       서리 망령을 불러낸다
+   이 보스만의 규칙 — **분신.**
+     - 똑같이 생긴 분신을 만들고 진짜와 자리를 뒤섞는다. **진짜만 발밑 그림자가 또렷하다** (분신은 가끔 일렁인다)
+     - 분신을 때리면 깨지면서 둘레에 서리가 터진다 (얼린다). 멀리서 던진 비수로 깨면 안전하다
+     - 진짜를 때리면 분신이 모두 흩어진다
+     - 체력이 절반 아래로 내려가면 **군세** — 분신이 셋이 되고, 분신도 혼불을 쏜다
+
+     ORBS    혼불       나를 쫓아오는 불덩이 몇 개. 걷는 것보다 조금 느리다         → 따돌리거나, 대시로 뚫어 꺼뜨린다
+     BEAM    서리 숨결   긴 빛줄기가 부채처럼 방을 훑는다 (시작 방향과 범위가 먼저 보인다) → 몸 가까이 붙어 같이 돌거나 대시로 가로지른다
+     CAGE    얼음 우리   내 둘레에 얼음 조각이 고리로 맺혔다가 한가운데로 쏟아진다     → 맺혀 있는 동안 고리 밖으로
+     MIRROR  분신       분신을 만들고 자리를 뒤섞는다                                → 그림자를 보고 진짜를 친다
 
    혼불과 숨결에 맞으면 얼어붙는다 (걸음이 느려진다). 몸에 닿아도 절반은 언다.
    혼불은 하나가 터지면 둘레의 것도 같이 꺼진다 — 떼로 몰려와 연달아 맞지는 않는다.
@@ -14246,6 +14277,8 @@ class WraithKing extends Boss {
     this.cageAt = null;        // 우리의 한가운데 {x, y}
     this.beam = null;          // 숨결 {from, to, a 지금 각도, len}
     this.beamTotal = 1;
+    this.decoys = [];          // 분신
+    this.shuffleT = 0;         // 다음에 자리를 뒤섞기까지
     // 몸통 판정 — 망령 도트(14x16)를 덩치만큼 키운 것의 안쪽. 떠 있어서 아랫단이 발 자리보다 조금 위다
     this.bodyW = Math.round(16 * 0.86 * this.scale * 0.8);
     this.bodyH = Math.round(16 * this.scale * 0.85);
@@ -14259,15 +14292,40 @@ class WraithKing extends Boss {
     return Math.abs(this.x - bx) + Math.abs(this.y - by) > 0.02;
   }
 
+  // 거리를 재며 떠돈다 — 진짜도 분신도 같은 걸음이다 (걸음으로는 가릴 수 없다)
+  hover(self, dt, player, speed) {
+    const cfg = this.spec;
+    const d = self.distanceTo(player), a = Math.atan2(player.y - self.y, player.x - self.x);
+    if (d > cfg.keepDistance + 16) self.glide(a, speed, dt);
+    else if (d < cfg.keepDistance - 26) self.glide(a + Math.PI, speed * 0.7, dt);
+    else {
+      self.driftTimer -= dt;
+      if (self.driftTimer <= 0) { self.drift = Math.random() < 0.5 ? 1 : -1; self.driftTimer = Util.rand(1.5, 3); }
+      if (!self.glide(a + self.drift * Math.PI / 2, speed * 0.6, dt)) self.drift *= -1;
+    }
+    // 서로 겹치지 않게 — 포개져 있으면 진짜를 가리기 전에 그냥 어수선해 보인다
+    for (const o of [this].concat(this.decoys)) {
+      if (o === self || o.dead) continue;
+      const dx = self.x - o.x, dy = self.y - o.y, gap = Math.hypot(dx, dy);
+      if (gap < 46) self.glide(gap > 0.01 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2, speed * 0.9, dt);
+    }
+  }
+
   think(dt, player) {
     const cfg = this.spec;
     this.checkPhase2();
     this.tick(dt);
     const speedUp = this.speedUp();
     this.bob += dt * 2.4;
+    this.decoys = this.decoys.filter(d => !d.dead);
     // 혼불과 맺힌 얼음은 상태와 무관하게 흘러간다
     this.updateOrbs(dt, player);
     this.updateShards(dt);
+    // 분신이 있는 동안은 가끔 자리를 뒤섞는다 (수를 쓰는 중에는 미룬다 — 숨결이 어디서 나오는지는 보여야 한다)
+    if (this.decoys.length) {
+      this.shuffleT -= dt;
+      if (this.shuffleT <= 0 && this.state === 'idle') this.shuffle();
+    }
 
     switch (this.state) {
       case 'intro':
@@ -14275,22 +14333,11 @@ class WraithKing extends Boss {
         if (this.timer <= 0) this.toIdle();
         break;
 
-      case 'idle': {
+      case 'idle':
         this.squash *= Math.pow(0.02, dt);
-        if (!player.dead) {
-          const d = this.distanceTo(player), a = this.angleTo(player), sp = this.stats.speed * speedUp;
-          if (d > cfg.keepDistance + 16) this.glide(a, sp, dt);
-          else if (d < cfg.keepDistance - 26) this.glide(a + Math.PI, sp * 0.7, dt);
-          else {
-            // 거리가 맞으면 둘레를 천천히 돈다
-            this.driftTimer -= dt;
-            if (this.driftTimer <= 0) { this.drift = Math.random() < 0.5 ? 1 : -1; this.driftTimer = Util.rand(1.5, 3); }
-            if (!this.glide(a + this.drift * Math.PI / 2, sp * 0.6, dt)) this.drift *= -1;
-          }
-        }
+        if (!player.dead) this.hover(this, dt, player, this.stats.speed * speedUp);
         if (this.timer <= 0) this.choose(player);
         break;
-      }
 
       /* ── 혼불 ── */
       case 'orbsWind':
@@ -14340,10 +14387,10 @@ class WraithKing extends Boss {
         if (this.timer <= 0) { this.castCage(player); this.toIdle(); }
         break;
 
-      /* ── 강령 ── */
-      case 'hauntWind':
-        this.squash = 0.5 * this.progress(this.windTotal);
-        if (this.timer <= 0) { this.haunt(); this.toIdle(); }
+      /* ── 분신 ── */
+      case 'mirrorWind':
+        this.squash = 0.55 * this.progress(this.windTotal);
+        if (this.timer <= 0) { this.castMirror(player, this.byPhase(cfg.mirror.count)); this.toIdle(); }
         break;
     }
 
@@ -14358,12 +14405,12 @@ class WraithKing extends Boss {
     }
   }
 
-  // 다음 수를 고른다 — 혼불이 아직 떠 있으면 또 내지 않고, 망령이 차 있으면 더 부르지 않는다
+  // 다음 수를 고른다 — 혼불이 아직 떠 있으면 또 내지 않고, 분신이 남아 있으면 또 만들지 않는다
   choose(player) {
     const cfg = this.spec;
     const names = ['beam', 'cage'];
     if (this.orbs.length === 0) names.push('orbs');
-    if (this.minionCount() < 4) names.push('haunt');
+    if (!this.decoys.length) names.push('mirror');
     const pick = this.pickPattern(names);
     this.windTotal = cfg[pick].windup;
     if (pick === 'beam') {
@@ -14373,14 +14420,102 @@ class WraithKing extends Boss {
     }
   }
 
+  // 군세 — 넘어가는 순간 분신 셋을 거느린다 (남아 있던 분신은 흩어지고 새로)
+  onPhase2() {
+    for (const d of this.decoys) d.vanish();
+    this.decoys = [];
+    this.beam = null;
+    this.toIdle();
+    this.castMirror(Game.player, this.spec.mirror.count[1]);
+  }
+
+  /* 분신 — 나를 둘러싼 자리 n+1 곳에 진짜와 분신을 나눠 세운다. 진짜도 그중 한 곳으로 옮겨 간다.
+     자리는 나를 둘러싼 고리 셋 위에서 고른다 — 방 밖이나 막힌 곳은 버리고, 이미 고른 자리들과 가장 먼 곳을 하나씩.
+     구석에 몰려 있으면 둘레가 4분의 1밖에 안 남으니, 띄워 세울 자리가 모자라면 분신을 덜 만든다 (포개 세우지 않는다) */
+  castMirror(player, n) {
+    const cfg = this.spec.mirror, F = this.floorRect(), r = this.spec.keepDistance;
+    const off = Math.random() * Math.PI * 2, cand = [];
+    [1, 0.75, 1.3, 1.6].forEach(k => {
+      for (let i = 0; i < 24; i++) {
+        const a = off + (i / 24) * Math.PI * 2;
+        const x = player.x + Math.cos(a) * r * k, y = player.y + Math.sin(a) * r * k * 0.8;
+        if (x < F.x0 + 14 || x > F.x1 - 14 || y < F.y0 + 24 || y > F.y1 - 12 || !World.isFreeSpot(x, y, 10)) continue;
+        cand.push({ x: x, y: y, main: k === 1 });
+      }
+    });
+    // 첫 자리를 바꿔 가며 몇 번 골라 보고, 가장 많이 세울 수 있었던 판을 쓴다 (구석에서 하나가 모자라지 않게)
+    let spots = [];
+    for (let attempt = 0; attempt < 6 && spots.length <= n; attempt++) {
+      const pool = cand.slice(), got = [];
+      while (got.length <= n) {
+        let best = -1, bestScore = -1;
+        pool.forEach((c, i) => {
+          // 첫 자리는 제 고리 위 아무 데나, 그다음부터는 고른 자리들에서 가장 먼 곳 (비슷하면 제 고리 쪽)
+          const gap = got.length ? Math.min.apply(null, got.map(s => Util.dist(s.x, s.y, c.x, c.y))) : 999;
+          if (gap < 46) return;
+          const score = got.length ? gap + (c.main ? 24 : 0) : Math.random() + (c.main ? 1 : 0);
+          if (score > bestScore) { bestScore = score; best = i; }
+        });
+        if (best < 0) break;
+        got.push(pool.splice(best, 1)[0]);
+      }
+      if (got.length > spots.length) spots = got;
+    }
+    if (spots.length < 2) return;           // 분신 하나 세울 틈도 없다 — 이번엔 넘어간다
+    n = spots.length - 1;
+    const mine = Util.randInt(0, n);
+    this.puff(this.x, this.y);
+    this.x = spots[mine].x; this.y = spots[mine].y;
+    this.puff(this.x, this.y);
+    spots.forEach((s, i) => {
+      if (i === mine) return;
+      const d = new WraithDecoy(this, s.x, s.y);
+      this.decoys.push(d);
+      Game.enemies.push(d);
+      this.puff(s.x, s.y);
+    });
+    this.shuffleT = cfg.shuffle;
+    this.squash = -0.4;
+    FX.flash('#d8f6ff', 0.25, 0.3);
+    Sound.play('shadow');
+  }
+
+  // 진짜와 분신이 한꺼번에 흩어졌다가 서로 자리를 바꿔 나타난다 — 진짜는 반드시 다른 자리로
+  shuffle() {
+    this.shuffleT = this.spec.mirror.shuffle;
+    const all = [this].concat(this.decoys);
+    const spots = all.map(e => ({ x: e.x, y: e.y }));
+    const order = spots.map((s, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Util.randInt(0, i); const t = order[i]; order[i] = order[j]; order[j] = t; }
+    if (order[0] === 0) { const j = Util.randInt(1, order.length - 1); order[0] = order[j]; order[j] = 0; }
+    all.forEach((e, i) => { this.puff(e.x, e.y); e.x = spots[order[i]].x; e.y = spots[order[i]].y; this.puff(e.x, e.y); });
+    Sound.play('blip');
+  }
+
+  puff(x, y) {
+    FX.burst(x, y - 14, 10, ['#4fb8e0', '#d8f6ff', '#ffffff'], { speed: 50, life: 0.4, gravity: -20, size: 1 });
+  }
+
+  // 진짜를 맞히면 분신이 모두 흩어진다
+  onHit(damage, player) {
+    if (!this.decoys.length) return;
+    for (const d of this.decoys) d.vanish();
+    this.decoys = [];
+    FX.ring(this.x, this.y - 10, 22, '#ffffff');
+  }
+
+  // 혼불 하나를 띄운다 — 분신도 이걸로 쏜다 (한꺼번에 떠 있는 수에는 끝이 있다)
+  addOrb(x, y, a) {
+    if (this.orbs.length >= this.spec.orbs.max) return false;
+    this.orbs.push({ x: x + Math.cos(a) * 16, y: y + Math.sin(a) * 12, a: a, life: this.spec.orbs.life });
+    return true;
+  }
+
   // 혼불 — 몸 둘레로 부채처럼 흩어져 나갔다가 방향을 틀어 쫓아온다
   releaseOrbs(player) {
     const cfg = this.spec.orbs, n = this.byPhase(cfg.count);
     const base = this.angleTo(player);
-    for (let i = 0; i < n; i++) {
-      const a = base + (i - (n - 1) / 2) * 0.9;
-      this.orbs.push({ x: this.x + Math.cos(a) * 16, y: this.y + Math.sin(a) * 12, a: a, life: cfg.life });
-    }
+    for (let i = 0; i < n; i++) this.addOrb(this.x, this.y, base + (i - (n - 1) / 2) * 0.9);
     this.squash = -0.3;
     FX.ring(this.x, this.y - 10, 16, '#d8f6ff');
     Sound.play('knives');
@@ -14450,14 +14585,6 @@ class WraithKing extends Boss {
     if (!this.shards.length) this.cageAt = null;
   }
 
-  haunt() {
-    const cfg = this.spec.haunt;
-    this.summon((x, y, lv) => new Wisp(x, y, lv), this.byPhase(cfg.count), cfg.levelBelow);
-    FX.addShake(3);
-    FX.ring(this.x, this.y - 8, 18, '#d8f6ff');
-    Sound.play('howl');
-  }
-
   /* ── 바닥 예고 — 우리의 고리와 맺힌 조각, 숨결이 훑을 범위와 빛줄기 ── */
   drawGround(ctx, cam) {
     const cfg = this.spec;
@@ -14521,15 +14648,20 @@ class WraithKing extends Boss {
   }
 
   drawBody(ctx, sx, sy) {
-    const lift = Math.round(Math.sin(this.bob) * 3) + 6;
-    const frame = Math.floor(this.bob * 2) % 4;
-    // 발이 없으므로 그림자는 흐리게 — 땅에 닿아 있지 않다는 표시
-    fillEllipse(ctx, sx + 1, sy + 6, 5 * this.scale, 3, 'rgba(10,12,20,0.22)');
-    // 망령왕 — 얼음 왕관을 쓴 큰 두건. 부푼 크기 그대로 새로 그린다
-    const S = Math.round(16 * this.scale * (1 + this.squash * 0.1));
-    const cv = Creatures.wisp(S, frame, this.hurtFlash > 0, true);
+    // 진짜는 발밑 그림자가 또렷하다 — 분신은 그림자가 없다 (이게 진짜를 가리는 단서다)
+    fillEllipse(ctx, sx + 1, sy + 6, 5 * this.scale, 3, 'rgba(10,12,20,0.5)');
+    WraithKing.drawFigure(ctx, this, sx, sy);
+  }
+
+  // 망령왕의 몸 — 진짜와 분신이 똑같이 그린다. 얼음 왕관을 쓴 큰 두건, 부푼 크기 그대로 새로 그린다
+  static drawFigure(ctx, e, sx, sy) {
+    const lift = Math.round(Math.sin(e.bob) * 3) + 6;
+    const frame = Math.floor(e.bob * 2) % 4;
+    const S = Math.round(16 * e.scale * (1 + e.squash * 0.1));
+    const cv = Creatures.wisp(S, frame, e.hurtFlash > 0, true);
     const topY = Creatures.blit(ctx, cv, sx, sy, lift);
-    if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
+    if (e.warn > 0) e.drawWarning(ctx, sx, topY + 2, 1 - e.warn / 0.6);
+    return topY;
   }
 
   // 혼불은 몸보다 위에 — 방 어디에 있든 보여야 한다
@@ -14550,6 +14682,78 @@ class WraithKing extends Boss {
   }
 }
 
+/* 망령왕의 분신 — 생김새도 걸음도 예고 동작도 진짜와 똑같다. 다른 점은 셋:
+     그림자가 없다 / 가끔 일렁인다 / 수를 쓰지 않는다 (군세가 되면 혼불만 하나씩 쏜다)
+   한 대만 맞아도 깨지며 둘레에 서리가 터진다. 몸통 판정은 진짜와 같다 */
+class WraithDecoy extends BossMinion {
+  constructor(owner, x, y) {
+    super(owner, x, y, 1, { scale: owner.scale });
+    this.bodyW = owner.bodyW; this.bodyH = owner.bodyH; this.bodyBottom = owner.bodyBottom;
+    this.bob = owner.bob + Util.rand(0.6, 5);
+    this.squash = 0;
+    this.warn = 0;
+    this.drift = Math.random() < 0.5 ? 1 : -1;
+    this.driftTimer = 0;
+    this.life = owner.spec.mirror.life;
+    this.flick = 0;
+    this.flickT = Util.rand(0.8, 2.0);
+    this.orbT = Util.rand(1.5, owner.spec.mirror.orbEvery);
+  }
+
+  bodyBox() { return Boss.prototype.bodyBox.call(this); }
+  get hurtBox() { return this.bodyBox(); }
+  hitDistance(px, py) { return Boss.prototype.hitDistance.call(this, px, py); }
+  hitCenter() { return Boss.prototype.hitCenter.call(this); }
+  glide(angle, speed, dt) { return WraithKing.prototype.glide.call(this, angle, speed, dt); }
+
+  think(dt, player) {
+    const o = this.owner;
+    this.life -= dt;
+    if (this.life <= 0) { this.vanish(); return; }
+    this.bob += dt * 2.4;
+    this.squash = o.squash;          // 진짜가 숨을 들이쉬면 분신도 똑같이
+    this.warn = o.warn;
+    this.flick = Math.max(0, this.flick - dt);
+    this.flickT -= dt;
+    if (this.flickT <= 0) { this.flick = 0.14; this.flickT = Util.rand(1.2, 2.4); }
+    if (!player.dead) o.hover(this, dt, player, o.stats.speed * o.speedUp());
+    // 군세 — 분신도 혼불을 하나씩 쏜다
+    if (o.phase2 && !player.dead) {
+      this.orbT -= dt;
+      if (this.orbT <= 0) {
+        this.orbT = o.spec.mirror.orbEvery;
+        if (o.addOrb(this.x, this.y, Math.atan2(player.y - this.y, player.x - this.x))) {
+          FX.ring(this.x, this.y - 10, 12, '#d8f6ff');
+          Sound.play('blip');
+        }
+      }
+    }
+  }
+
+  // 깨진다 — 둘레에 서리가 터진다. 붙어서 깼다면 얼어붙는다
+  onBreak(player) {
+    const o = this.owner, cfg = o.spec.mirror;
+    FX.ring(this.x, this.y - 4, cfg.burst, '#d8f6ff');
+    FX.burst(this.x, this.y - 12, 26, ['#4fb8e0', '#d8f6ff', '#ffffff'], { speed: 110, life: 0.5, gravity: 10 });
+    FX.number(this.x, this.y - 44, '가짜!', '#9fe8ff');
+    FX.addShake(4);
+    Sound.play('shadow');
+    if (!player || player.dead || Util.dist(player.x, player.y, this.x, this.y) > cfg.burst) return;
+    const before = player.hp;
+    player.takeDamage(Math.round(o.stats.atk * cfg.burstMult), this.x, this.y);
+    if (player.hp < before) Status.apply(player, 'freeze', o.stats.atk, o);
+  }
+
+  drawBody(ctx, sx, sy) {
+    const fade = Math.min(1, this.life / 0.6);
+    ctx.globalAlpha = (this.flick > 0 ? 0.4 : 1) * fade;
+    WraithKing.drawFigure(ctx, this, sx, sy);
+    ctx.globalAlpha = 1;
+  }
+
+  drawLabel() { }
+}
+
 </script>
   <script>
 // ── js/boss_chief.js
@@ -14561,15 +14765,18 @@ class WraithKing extends Boss {
    눈덩이를 연달아 던져 빙판을 깔고, 눈사태로 방을 통째로 쓸어 버린다.
    **빙판을 어디에 남기게 할지**를 내가 골라야 눈사태 때 달릴 길이 남는다.
 
+   이 보스만의 규칙 — **멀리서는 던지고, 붙으면 움켜잡는다.**
+     - 가까이 붙어 있으면 앞쪽을 움켜쥔다. 잡히면 꼼짝 못 하다가 멀리 내던져진다 (잡힌 동안 대시로 빠져나온다)
+     - 부하를 부르지 않는 대신 사람만 한 눈덩이를 굴린다 — 벽에 튕길 때마다 커진다
+     - 체력이 절반 아래로 내려가면 **분노** — 크게 포효하고(밀쳐 내고 얼린다), 그 뒤로는 천장에서 고드름이 쉴 새 없이 떨어진다
+
      BARRAGE    눈덩이 연사  포물선으로 연달아 던진다. 떨어진 자리는 빙판이 된다      → 멈추지 않고 걷는다. 빙판은 구석에 몰아 둔다
      AVALANCHE  눈사태      천장에서 눈더미가 줄지어 쏟아진다. 붉은 줄이 맞는 줄이다   → 칠해지지 않은 줄로 달린다 (대시로 뚫을 수도 있다)
-     ROAR       포효        몸 둘레를 얼리며 밀쳐 낸다                            → 예고를 보면 떨어진다
-     CALL       부름        설인을 불러낸다 (눈덩이가 더 늘어난다)
-
-   2페이즈에서는 눈덩이가 다섯, 눈사태의 살길이 둘로 줄어든다.
+     GRAB       움켜잡기    붙어 있으면 앞쪽 부채꼴을 움켜쥐고 내던진다              → 옆이나 등 뒤로. 잡혔으면 대시
+     BOULDER    큰 눈덩이   큰 눈덩이를 굴린다. 벽에 튕길 때마다 커지고 빨라진다      → 굴러오는 길에서 비킨다
 
    상태 흐름
-     intro → idle(던지기 좋은 거리를 지킨다) → (패턴)Wind → [barrage | avalanche | roarRecover] → idle */
+     intro → idle(던지기 좋은 거리를 지킨다) → (패턴)Wind → [barrage | avalanche | grabHold → grabRecover | grabMiss] → idle */
 
 class YetiChief extends Boss {
   constructor(x, y) {
@@ -14580,11 +14787,16 @@ class YetiChief extends Boss {
     this.lastPick = '';
     this.balls = [];           // 날아가는 눈덩이 {sx, sy, tx, ty, t, time}
     this.slicks = [];          // 빙판 {x, y, life}
+    this.boulders = [];        // 굴러가는 큰 눈덩이 {x, y, vx, vy, r, bounces, spin, hitCd}
     this.throwsLeft = 0;
     this.throwTimer = 0;
     this.lanes = null;         // 눈사태 — 줄마다 '맞는 줄인가' [true, false, …]
     this.snowY = 0;            // 쏟아져 내려오는 눈더미의 앞머리
     this.roarFlash = 0;
+    this.aim = 0;              // 움켜잡기가 겨눈 쪽
+    this.pin = null;           // 움켜쥔 자리 — 잡힌 동안 나는 여기서 꼼짝 못 한다
+    this.icicleT = 0;          // 분노 — 다음 고드름까지
+    this.icicleN = 0;
     // 몸통 판정 — 설인 도트(16x22)를 덩치만큼 키운 것의 안쪽
     this.bodyW = Math.round(16 * this.scale * 0.8);
     this.bodyH = Math.round(22 * this.scale * 0.82);
@@ -14605,10 +14817,14 @@ class YetiChief extends Boss {
     this.tick(dt);
     const speedUp = this.speedUp();
     this.roarFlash = Math.max(0, this.roarFlash - dt);
-    // 눈덩이와 빙판은 상태와 무관하게 흘러간다
+    // 눈덩이·빙판·큰 눈덩이·고드름은 상태와 무관하게 흘러간다
     this.updateBalls(dt, player);
     this.updateSlicks(dt, player);
-    if (!player.dead && this.state !== 'avalanche') this.facing = player.x >= this.x ? 1 : -1;
+    this.updateBoulders(dt, player);
+    this.updateBlasts(dt, player);
+    if (this.phase2) this.updateIcicles(dt, player);
+    const grabbing = this.state === 'grabWind' || this.state === 'grabHold';
+    if (!player.dead && this.state !== 'avalanche' && !grabbing) this.facing = player.x >= this.x ? 1 : -1;
 
     switch (this.state) {
       case 'intro':
@@ -14670,40 +14886,63 @@ class YetiChief extends Boss {
         this.updateAvalanche(dt, player);
         break;
 
-      /* ── 포효 ── */
-      case 'roarWind':
-        this.squash = 0.45 * this.progress(this.windTotal);       // 숨을 크게 들이쉰다
-        if (this.timer <= 0) { this.roar(player); this.state = 'roarRecover'; this.timer = 0.4; }
+      /* ── 움켜잡기 ── */
+      case 'grabWind':
+        this.squash = 0.35 * this.progress(this.windTotal);       // 두 팔을 벌린다
+        if (this.timer <= 0) this.grab(player);
         break;
 
+      case 'grabHold':
+        // 잡혀 있다 — 대시를 쓰면 빠져나온다
+        if (player.dead) { this.pin = null; this.toIdle(); break; }
+        if (player.dashTimer > 0) { this.escape(player); break; }
+        player.x = this.pin.x; player.y = this.pin.y;
+        player.kx = 0; player.ky = 0;
+        this.squash = 0.25 + Math.sin(World.time * 40) * 0.05;   // 부르르 떨며 치켜든다
+        if (Math.random() < 0.4) FX.burst(player.x, player.y - 8, 1, ['#eaf4fa', '#ffffff'], { speed: 30, life: 0.3, size: 1 });
+        if (this.timer <= 0) this.fling(player);
+        break;
+
+      case 'grabRecover':
+        this.squash *= Math.pow(0.02, dt);
+        if (this.timer <= 0) this.toIdle();
+        break;
+
+      case 'grabMiss':          // 헛잡았다 — 앞으로 쏠려 비틀거린다
+        this.squash = -0.25;
+        if (this.timer <= 0) this.toIdle();
+        break;
+
+      /* ── 큰 눈덩이 ── */
+      case 'boulderWind':
+        this.squash = 0.4 * this.progress(this.windTotal);        // 큰 눈덩이를 들어 올린다
+        if (this.timer <= 0) { this.throwBoulder(player); this.toIdle(); }
+        break;
+
+      /* ── 분노의 포효 (단계가 넘어갈 때 한 번) ── */
       case 'roarRecover':
         this.squash *= Math.pow(0.004, dt);
         if (this.timer <= 0) this.toIdle();
         break;
-
-      /* ── 부름 ── */
-      case 'callWind':
-        this.squash = 0.3 * this.progress(this.windTotal);
-        if (this.timer <= 0) { this.call(); this.toIdle(); }
-        break;
     }
 
-    if (this.state !== 'avalanche') this.touchPlayer(player, cfg.contactCooldown);
+    if (this.state !== 'avalanche' && this.state !== 'grabHold') this.touchPlayer(player, cfg.contactCooldown);
   }
 
-  /* 다음 수를 고른다 — 멀리 있으면 포효는 닿지 않으니 빼고, 설인이 차 있으면 더 부르지 않는다.
+  /* 다음 수를 고른다 — 붙어 있으면 움켜잡기가 끼고, 큰 눈덩이는 하나씩만 굴린다.
      눈사태는 연달아 두 번 오지 않는다 (숨 돌릴 틈은 줘야 한다) */
   choose(player) {
     const cfg = this.spec;
     const names = ['barrage'];
     if (this.lastPick !== 'avalanche') names.push('avalanche');
-    if (this.distanceTo(player) < cfg.roar.radius + 16) names.push('roar');
-    if (this.minionCount() < 3) names.push('call');
+    if (this.distanceTo(player) < cfg.grab.reach + 16) names.push('grab');
+    if (!this.boulders.length) names.push('boulder');
     const pick = this.pickPattern(names);
     this.lastPick = pick;
     this.windTotal = cfg[pick].windup;
     if (pick === 'avalanche') this.planAvalanche();
-    else if (pick === 'barrage' || pick === 'roar') Sound.play('growl');
+    else if (pick === 'grab') { this.aim = this.angleTo(player); this.facing = Math.cos(this.aim) >= 0 ? 1 : -1; this.warn = 0.4; }
+    else Sound.play('growl');
   }
 
   // 지금 서 있는 자리를 노리고 던진다 (던진 뒤에 움직이면 빗나간다). 첫 발 말고는 조금씩 흩어진다
@@ -14788,6 +15027,125 @@ class YetiChief extends Boss {
     }
   }
 
+  /* 움켜잡기 — 부채꼴 안에 있으면 붙잡힌다. 대시 중이거나 방금 맞아 무적이면 헛잡는다 */
+  grab(player) {
+    const cfg = this.spec.grab;
+    FX.addShake(4);
+    Sound.play('swingBig');
+    const caught = !player.dead && player.dashIFrames <= 0 && player.invuln <= 0
+      && this.inFan(player, this.x, this.y, this.aim, cfg.half, cfg.reach);
+    if (!caught) {
+      this.state = 'grabMiss';
+      this.timer = cfg.miss;
+      FX.burst(this.x + Math.cos(this.aim) * 20, this.y + Math.sin(this.aim) * 14, 10, ['#eaf4fa', '#9fd4e4'], { speed: 50, life: 0.4, gravity: 60 });
+      return;
+    }
+    this.state = 'grabHold';
+    this.timer = cfg.hold;
+    // 족장의 손아귀로 끌려온다 — 몸 바로 앞, 조금 앞쪽(아래)에서 붙들린다 (벽이면 그 자리에서)
+    const hx = this.x + Math.cos(this.aim) * 16, hy = Math.max(this.y + 3, this.y + Math.sin(this.aim) * 10);
+    this.pin = World.isFreeSpot(hx, hy, 4) ? { x: hx, y: hy } : { x: player.x, y: player.y };
+    player.x = this.pin.x; player.y = this.pin.y;
+    player.kx = 0; player.ky = 0;
+    // 붙잡힌 자리로 떨어지던 고드름은 족장의 팔에 맞고 부서진다 — 꼼짝 못 하는데 맞으면 억울하다
+    this.blasts = this.blasts.filter(b => {
+      if (Util.dist(b.x, b.y, this.pin.x, this.pin.y) >= b.r + 6) return true;
+      FX.burst(b.x, b.y - 24, 8, ['#9fd4e4', '#eaf4fa', '#ffffff'], { speed: 50, life: 0.35, gravity: 60 });
+      return false;
+    });
+    FX.number(player.x, player.y - 28, '잡혔다!', '#ffffff');
+    Sound.play('heavy');
+  }
+
+  // 잡힌 동안 대시 — 빠져나온다 (족장은 잠깐 비틀거린다)
+  escape(player) {
+    this.pin = null;
+    this.state = 'grabMiss';
+    this.timer = this.spec.grab.miss * 0.7;
+    FX.burst(player.x, player.y - 6, 12, ['#eaf4fa', '#ffffff'], { speed: 70, life: 0.4 });
+    Sound.play('dash');
+  }
+
+  // 내던진다 — 크게 아프고, 평소보다 훨씬 멀리 날아간다
+  fling(player) {
+    const cfg = this.spec.grab;
+    this.pin = null;
+    this.state = 'grabRecover';
+    this.timer = 0.5;
+    this.squash = -0.4;
+    FX.addShake(7);
+    Sound.play('slam');
+    player.invuln = 0;
+    const before = player.hp;
+    player.takeDamage(Math.round(this.stats.atk * cfg.throwMult), this.x, this.y);
+    if (player.hp >= before || player.dead) return;
+    player.kx *= cfg.fling; player.ky *= cfg.fling;
+    FX.burst(player.x, player.y - 6, 18, ['#eaf4fa', '#9fd4e4', '#ffffff'], { speed: 90, life: 0.5 });
+  }
+
+  // 큰 눈덩이 — 내 쪽으로 굴린다
+  throwBoulder(player) {
+    const cfg = this.spec.boulder, a = this.angleTo(player);
+    this.boulders.push({
+      x: this.x + Math.cos(a) * 16, y: this.y + Math.sin(a) * 10,
+      vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
+      r: cfg.radius, bounces: 0, spin: 0, hitCd: 0,
+    });
+    this.squash = -0.45;
+    FX.addShake(4);
+    Sound.play('swingBig');
+  }
+
+  /* 큰 눈덩이가 구른다 — 벽에 닿으면 튕기면서 커지고 빨라진다. 정해진 만큼 튕긴 뒤 다음 벽에서 부서진다 */
+  updateBoulders(dt, player) {
+    if (!this.boulders.length) return;
+    const cfg = this.spec.boulder, F = this.floorRect();
+    for (let i = this.boulders.length - 1; i >= 0; i--) {
+      const b = this.boulders[i];
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      b.spin += Math.hypot(b.vx, b.vy) * dt / Math.max(4, b.r);
+      b.hitCd = Math.max(0, b.hitCd - dt);
+      let wall = false;
+      if (b.x - b.r < F.x0) { b.x = F.x0 + b.r; b.vx = Math.abs(b.vx); wall = true; }
+      if (b.x + b.r > F.x1) { b.x = F.x1 - b.r; b.vx = -Math.abs(b.vx); wall = true; }
+      if (b.y - b.r * 0.5 < F.y0) { b.y = F.y0 + b.r * 0.5; b.vy = Math.abs(b.vy); wall = true; }
+      if (b.y > F.y1 - 2) { b.y = F.y1 - 2; b.vy = -Math.abs(b.vy); wall = true; }
+      if (wall) {
+        FX.burst(b.x, b.y - b.r, 14, ['#eaf4fa', '#9fd4e4', '#ffffff'], { speed: 70, life: 0.45, gravity: 60 });
+        FX.addShake(3);
+        if (b.bounces >= cfg.bounces) {
+          this.boulders.splice(i, 1);
+          FX.burst(b.x, b.y - b.r, 30, ['#eaf4fa', '#9fd4e4', '#ffffff'], { speed: 120, life: 0.6, gravity: 80 });
+          Sound.play('slam');
+          continue;
+        }
+        b.bounces++;
+        b.r += cfg.grow;
+        b.vx *= 1.08; b.vy *= 1.08;
+        Sound.play('heavy');
+      }
+      if (Math.random() < 0.5) FX.burst(b.x + Util.rand(-b.r, b.r) * 0.6, b.y, 1, ['#eaf4fa', '#ffffff'], { speed: 12, life: 0.4, gravity: 20, size: 1 });
+      // 붙잡혀 있는 동안은 눈덩이가 비켜 간다 (피할 수가 없다)
+      if (!player.dead && b.hitCd <= 0 && this.state !== 'grabHold' && Util.dist(player.x, player.y, b.x, b.y) < b.r + 5) {
+        b.hitCd = 0.8;
+        player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), b.x, b.y);
+      }
+    }
+  }
+
+  /* 분노 — 넘어가는 순간 크게 포효한다. 잡고 있던 것은 그 자리에서 내던진다 */
+  onPhase2() {
+    const player = Game.player;
+    if (this.state === 'grabHold') this.fling(player);
+    this.roar(player);
+    if (this.state !== 'avalanche' && this.state !== 'avalancheWind') {
+      this.state = 'roarRecover';
+      this.timer = 0.7;
+      this.warn = 0;
+    }
+    this.icicleT = 1.6;
+  }
+
   // 포효 — 몸 둘레를 얼리며 밀쳐 낸다
   roar(player) {
     const cfg = this.spec.roar;
@@ -14798,6 +15156,7 @@ class YetiChief extends Boss {
     FX.burst(this.x, this.y - 12, 28, ['#eaf4fa', '#9fd4e4', '#ffffff'], { speed: 130, life: 0.5, gravity: 20 });
     Sound.play('roar');
     if (player.dead || Util.dist(player.x, player.y, this.x, this.y) >= cfg.radius) return;
+    player.invuln = 0;
     const before = player.hp;
     player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), this.x, this.y);
     if (player.hp >= before || player.dead) return;
@@ -14805,22 +15164,35 @@ class YetiChief extends Boss {
     Status.apply(player, 'freeze', this.stats.atk, this);
   }
 
-  call() {
-    const cfg = this.spec.call;
-    this.summon((x, y, lv) => new Yeti(x, y, lv), this.byPhase(cfg.count), cfg.levelBelow);
-    FX.addShake(4);
-    FX.ring(this.x, this.y - 8, 16, '#ffffff');
-    Sound.play('howl');
+  /* 고드름 — 분노한 뒤로 쉴 새 없이 떨어진다. 세 번에 한 번은 내 발밑을 노린다.
+     눈사태가 쏟아지는 동안과 붙잡혀 있는 동안은 쉰다 (그때는 피할 수가 없다) */
+  updateIcicles(dt, player) {
+    const st = this.state;
+    if (player.dead || st === 'avalanche' || st === 'avalancheWind' || st === 'grabHold') return;
+    this.icicleT -= dt;
+    if (this.icicleT > 0) return;
+    const cfg = this.spec.icicles, F = this.floorRect();
+    this.icicleT = cfg.every;
+    const r = (this.icicleN++ % 3 === 0) ? 0 : Util.rand(cfg.radius, cfg.scatter), a = Math.random() * Math.PI * 2;
+    const x = Util.clamp(player.x + Math.cos(a) * r, F.x0 + 8, F.x1 - 8);
+    const y = Util.clamp(player.y + Math.sin(a) * r, F.y0 + 8, F.y1 - 8);
+    this.addBlast(x, y, cfg.delay, cfg.radius, Math.round(this.stats.atk * cfg.damageMult),
+      { colors: ['#9fd4e4', '#eaf4fa', '#ffffff'], quiet: true, then: () => { FX.addShake(1.5); Sound.play('hit'); } });
   }
 
-  /* ── 바닥 예고 — 빙판, 눈덩이가 떨어질 자리, 눈사태의 줄, 포효의 둘레 ── */
+  /* ── 바닥 예고 — 빙판, 눈덩이가 떨어질 자리, 고드름, 눈사태의 줄, 움켜쥘 부채꼴 ── */
   drawGround(ctx, cam) {
     const cfg = this.spec;
     for (const s of this.slicks) this.drawPuddle(ctx, cam, s.x, s.y, cfg.barrage.radius, s.life, '#bfe8ff', '#eaf9ff');
     for (const b of this.balls) this.drawLandingCircle(ctx, cam, b.tx, b.ty, cfg.barrage.radius, b.t / b.time > 0.7);
-    if (this.state === 'roarWind') this.drawLandingCircle(ctx, cam, this.x, this.y, cfg.roar.radius, this.timer < 0.2);
+    this.drawBlasts(ctx, cam);
+    if (this.state === 'grabWind') this.drawFan(ctx, cam, this.x, this.y, this.aim, cfg.grab.half, cfg.grab.reach, this.timer < 0.2);
     if (this.roarFlash > 0) this.drawDonut(ctx, cam, this.x, this.y, 0, cfg.roar.radius, (this.roarFlash / 0.2) * 0.5, '#d8f6ff');
     if (this.lanes) this.drawAvalanche(ctx, cam);
+    // 큰 눈덩이의 그림자 — 몸보다 먼저 바닥에
+    for (const b of this.boulders) {
+      fillEllipse(ctx, Math.round(b.x - cam.x) + 1, Math.round(b.y - cam.y) + 1, b.r, Math.max(2, b.r * 0.4), 'rgba(10,12,20,0.3)');
+    }
   }
 
   drawAvalanche(ctx, cam) {
@@ -14862,9 +15234,10 @@ class YetiChief extends Boss {
   drawBody(ctx, sx, sy) {
     const frame = this.state === 'idle' ? Math.floor(this.stepTime * 6) % 4 : 0;
     const st = this.state;
-    // 던질 땐 눈덩이를 치켜들고, 눈사태·포효·부름에서는 빈손을 치켜들고 울부짖는다
-    const pose = (st === 'barrageWind' || (st === 'barrage' && this.throwTimer < 0.2)) ? 'wind'
-      : ((st === 'avalancheWind' || st === 'avalanche' || st === 'roarWind' || st === 'callWind' || st === 'intro') ? 'roar' : 'walk');
+    // 던질 땐 눈덩이를 치켜들고(움켜쥘 때도 두 팔을 든다), 눈사태·포효에서는 빈손을 치켜들고 울부짖는다
+    const pose = (st === 'barrageWind' || st === 'boulderWind' || st === 'grabWind' || st === 'grabHold'
+      || (st === 'barrage' && this.throwTimer < 0.2)) ? 'wind'
+      : ((st === 'avalancheWind' || st === 'avalanche' || st === 'roarRecover' || st === 'intro') ? 'roar' : 'walk');
     const sq = this.squash;
     const W = Math.round(16 * this.scale * (1 - sq * 0.1)), H = Math.round(22 * this.scale * (1 + sq * 0.12));
     let cv = Creatures.yeti(W, H, frame, pose, this.hurtFlash > 0, true);   // 족장 — 흰 털, 큰 뿔, 뼈 목걸이
@@ -14872,9 +15245,13 @@ class YetiChief extends Boss {
     this.drawShadow(ctx, sx, sy, 7.5 * this.scale);
     const topY = Creatures.blit(ctx, cv, sx, sy);
     if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
+    // 분노 — 숨이 하얗게 뿜어져 나온다
+    if (this.phase2 && Math.random() < 0.15) {
+      FX.burst(this.x + this.facing * 8, this.y - H * 0.7, 1, ['#ffffff', '#eaf4fa'], { speed: 14, life: 0.5, gravity: -14, size: 1 });
+    }
   }
 
-  // 날아가는 눈덩이는 몸보다 위에 (머리 위를 넘어오는 게 보여야 한다)
+  // 날아가는 눈덩이·구르는 큰 눈덩이·떨어지는 고드름은 몸보다 위에 (머리 위를 넘어오는 게 보여야 한다)
   draw(ctx, cam) {
     super.draw(ctx, cam);
     if (this.dead) return;
@@ -14885,6 +15262,28 @@ class YetiChief extends Boss {
       fillCircle(ctx, bx, by, 6, '#9fd4e4');
       fillCircle(ctx, bx, by - 1, 5, '#eaf4fa');
       fillCircle(ctx, bx - 2, by - 2, 2, '#ffffff');
+    }
+    for (const b of this.boulders) {
+      const bx = Math.round(b.x - cam.x), by = Math.round(b.y - cam.y - b.r);
+      fillCircle(ctx, bx, by, b.r, '#8fbfd4');
+      fillCircle(ctx, bx - 1, by - 1, b.r - 1, '#eaf4fa');
+      fillCircle(ctx, bx - Math.round(b.r * 0.35), by - Math.round(b.r * 0.4), Math.max(1, Math.round(b.r * 0.3)), '#ffffff');
+      // 구르는 게 보이게 — 겉에 박힌 자갈이 돈다
+      ctx.fillStyle = '#9fb8c8';
+      for (let k = 0; k < 3; k++) {
+        const a = b.spin + k * 2.1, c = Math.cos(a);
+        if (c < -0.2) continue;
+        ctx.fillRect(Math.round(bx + Math.sin(a) * b.r * 0.7), Math.round(by + (k - 1) * b.r * 0.4), 2, 2);
+      }
+    }
+    // 고드름 — 표시가 뜨고 조금 뒤 하늘에서 떨어진다
+    for (const b of this.blasts) {
+      const k = Util.clamp(b.t / b.total, 0, 1);
+      if (k > 0.7) continue;
+      const x = Math.round(b.x - cam.x), y = Math.round(b.y - cam.y - 4 - k * 140);
+      ctx.fillStyle = '#9fd4e4'; ctx.fillRect(x - 2, y - 12, 5, 6);
+      ctx.fillStyle = '#eaf4fa'; ctx.fillRect(x - 1, y - 12, 3, 9);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y - 12, 1, 12);
     }
   }
 }
@@ -14902,15 +15301,20 @@ YetiChief.PALETTE = { m: '#56677a', M: '#c8d6e2', n: '#ffffff' };
    한 수 한 수가 방의 큰 덩어리를 차지한다 — 빠르게 피하는 싸움이 아니라
    **어디가 언제 터지는지 읽고 미리 가 있는** 싸움이다.
 
+   이 보스만의 규칙 — **빙갑.**
+     - 몸에 얼음 갑옷을 둘렀다 (체력바 아래 흰 막대). 갑옷이 있는 동안은 받는 피해의 3/4을 갑옷이 대신 받는다
+     - 갑옷이 깨지면 3초 동안 주저앉고, 깨진 때부터 7초 동안 무방비 (받는 피해 1.5배). 그 뒤 갑옷이 다시 덮인다
+   단계가 둘이다.
+     - 60% **빙하** — 방 가장자리부터 얼음이 밀려든다 (얼음 위에서는 느려진다). 지진의 고리가 셋, 결정이 다섯
+     - 30% **심장** — 갑옷이 영영 깨지고 심장이 드러난다. 빨라지고 더 아프다. 빙극이 十 다음에 X 로 한 번 더
+
      TREMOR    지진  몸 둘레가 안쪽부터 차례로 터진다 (원판 → 바깥 고리 → 그 바깥 고리)  → 안쪽이 터지면 안으로 들어간다
      SPIKES    빙극  몸에서 벽까지 얼음 가시가 십자로 솟는다. 한 줄은 늘 나를 겨눈다       → 줄과 줄 사이 (대각선)로
      CRYSTALS  빙정  얼음 결정이 떨어져 박히고, 잠시 뒤 깨지며 사방으로 파편을 날린다       → 떨어질 자리를 피하고, 박힌 결정 곁을 떠난다
-     RALLY     소집  얼음 골렘을 깨운다
-
-   2페이즈에서는 지진의 고리가 셋, 빙극은 반 칸 돌려 한 번 더 (十 다음에 X), 결정은 여섯.
 
    상태 흐름
-     intro → idle(천천히 걸어온다) → (패턴)Wind → [tremor → tremorRecover | spikesGap → spikesRecover] → idle */
+     intro → idle(천천히 걸어온다) → (패턴)Wind → [tremor → tremorRecover | spikesGap → spikesRecover] → idle
+     갑옷이 깨지면 → stunned → idle */
 
 class IceColossus extends Boss {
   constructor(x, y) {
@@ -14925,18 +15329,117 @@ class IceColossus extends Boss {
     this.spikeFlash = 0;       // 방금 솟은 가시가 보이는 시간
     this.spikeLens = [0, 0, 0, 0];
     this.crystals = [];        // 박힌 결정 {x, y, t, prop}
+    this.stage = 0;            // 0 처음 / 1 빙하 / 2 심장
+    this.armorMax = Math.round(this.maxHp * this.spec.armor.share);
+    this.armor = this.armorMax;
+    this.exposedT = 0;         // 갑옷이 깨진 뒤 무방비로 남은 시간
+    this.glacier = 0;          // 빙하 — 가장자리에서 밀려든 얼음의 폭
     // 몸통 판정 — 골렘 도트(16x20)를 덩치만큼 키운 것의 안쪽
     this.bodyW = Math.round(16 * this.scale * 0.85);
     this.bodyH = Math.round(20 * this.scale * 0.85);
     this.bodyBottom = 7;
   }
 
+  // 단계가 셋이라 [처음, 빙하, 심장] 세 값을 쓴다 (두 값만 적힌 것은 빙하부터 둘째 값)
+  byPhase(arr) { return arr[Math.min(this.stage, arr.length - 1)]; }
+
+  phaseMarks() { return [this.spec.phase2At, this.spec.heartAt]; }
+
+  stageName() { return ['', this.spec.phase2Name, '심장'][this.stage]; }
+  stageColor() { return [null, '#9fe8ff', '#d68cff'][this.stage]; }
+
+  // 무방비면 1.5배, 심장이 드러났으면 1.25배
+  damageTakenMult() {
+    if (this.stage >= 2) return this.spec.heart.mult;
+    return this.exposedT > 0 ? this.spec.armor.mult : 1;
+  }
+
+  // 체력바 아래 — 갑옷이 남은 만큼(흰 막대), 깨진 뒤에는 무방비로 남은 시간(노란 막대). 심장 단계에서는 없다
+  subBar() {
+    if (this.stage >= 2) return null;
+    if (this.exposedT > 0) return { ratio: this.exposedT / this.spec.armor.exposed, color: '#ffe066' };
+    return { ratio: this.armor / this.armorMax, color: '#eaf9ff' };   // 얼음빛 흰색 — 푸른 체력바와 헷갈리지 않게
+  }
+
+  /* 갑옷이 있으면 피해의 3/4을 갑옷이 대신 받는다 (맞은 자리에서 얼음 조각이 튄다).
+     갑옷이 남은 것보다 세게 맞으면 넘친 몫은 몸으로 들어간다 */
+  takeHit(damage, angle, crit, player, knockScale) {
+    if (this.armor > 0 && this.stage < 2) {
+      const soak = Math.min(this.armor, damage * this.spec.armor.absorb);   // 깨지는 한 방은 넘친 만큼 몸으로 들어간다
+      this.armor -= soak;
+      damage -= soak;
+      const hx = this.x - Math.cos(angle) * this.bodyW * 0.4, hy = this.y - this.bodyH * 0.45;
+      FX.burst(hx, hy, crit ? 8 : 5, ['#9fe8ff', '#e8fbff', '#ffffff'], { speed: 60, life: 0.35, gravity: 80, size: 1 });
+      if (this.armor <= 0) this.breakArmor();
+    }
+    super.takeHit(damage, angle, crit, player, knockScale);
+  }
+
+  // 갑옷이 깨졌다 — 하던 수를 멈추고 주저앉는다
+  breakArmor() {
+    const A = this.spec.armor;
+    this.armor = 0;
+    this.exposedT = A.exposed;
+    this.state = 'stunned';
+    this.timer = A.stun;
+    this.ringN = 0; this.ringAt = 0; this.spikeWaves = 0;
+    this.warn = 0;
+    this.phaseName = '무방비';
+    this.phaseColor = '#ffe066';
+    FX.addShake(8);
+    FX.ring(this.x, this.y - 10, 30, '#e8fbff');
+    FX.burst(this.x, this.y - 18, 40, ['#7fd4e8', '#e8fbff', '#ffffff'], { speed: 140, life: 0.7, gravity: 90 });
+    FX.number(this.x, this.y - 58, '갑옷이 깨졌다!', '#ffe066', true);
+    Sound.play('crit');
+    Sound.play('quake');
+  }
+
+  // 무방비가 끝나면 갑옷이 다시 덮인다
+  regrowArmor() {
+    this.armor = this.armorMax;
+    this.phaseName = this.stageName();
+    this.phaseColor = this.stageColor();
+    FX.burst(this.x, this.y - 18, 24, ['#7fd4e8', '#e8fbff', '#ffffff'], { speed: 50, life: 0.6, gravity: -30 });
+    FX.ring(this.x, this.y - 10, 22, '#9fe8ff');
+    Sound.play('wave');
+  }
+
+  // 빙하 — 체력 60%. 가장자리부터 얼음이 밀려들기 시작한다
+  onPhase2() {
+    this.stage = Math.max(this.stage, 1);
+    this.phaseColor = this.stageColor();
+    if (this.exposedT > 0) { this.phaseName = '무방비'; this.phaseColor = '#ffe066'; }
+  }
+
+  // 심장 — 체력 30%. 갑옷이 영영 깨지고 심장이 드러난다
+  enterHeart() {
+    const cfg = this.spec;
+    this.stage = 2;
+    this.armor = 0;
+    this.exposedT = 0;
+    this.speedMult = cfg.heart.speed;
+    this.phaseName = this.stageName();
+    this.phaseColor = this.stageColor();
+    if (this.state === 'stunned') this.toIdle();
+    FX.addShake(10);
+    FX.flash('#d68cff', 0.3, 0.45);
+    FX.burst(this.x, this.y - 18, 50, ['#7fd4e8', '#e8fbff', '#d68cff', '#ffffff'], { speed: 150, life: 0.8, gravity: 60 });
+    FX.number(this.x, this.y - 58, '심장!', '#d68cff', true);
+    Sound.play('roar');
+  }
+
   think(dt, player) {
     const cfg = this.spec;
     this.checkPhase2();
+    if (this.stage < 2 && this.hp <= this.maxHp * cfg.heartAt) this.enterHeart();
     this.tick(dt);
     for (let i = 0; i < this.ringFlash.length; i++) this.ringFlash[i] = Math.max(0, this.ringFlash[i] - dt);
     this.spikeFlash = Math.max(0, this.spikeFlash - dt);
+    if (this.exposedT > 0) {
+      this.exposedT -= dt;
+      if (this.exposedT <= 0) { this.exposedT = 0; if (this.stage < 2) this.regrowArmor(); }
+    }
+    if (this.stage >= 1) this.updateGlacier(dt, player);
     // 떨어지는 결정과 박힌 결정은 상태와 무관하게 흘러간다
     this.updateBlasts(dt, player);
     this.updateCrystals(dt);
@@ -14958,6 +15461,12 @@ class IceColossus extends Boss {
         if (this.timer <= 0) this.choose(player);
         break;
       }
+
+      /* ── 갑옷이 깨져 주저앉았다 — 마음껏 때릴 틈 ── */
+      case 'stunned':
+        this.squash = -0.4;
+        if (this.timer <= 0) this.toIdle();
+        break;
 
       /* ── 지진 ── */
       case 'tremorWind':
@@ -15008,26 +15517,33 @@ class IceColossus extends Boss {
         this.squash = 0.6 * this.progress(this.windTotal);
         if (this.timer <= 0) { this.dropCrystals(player); this.toIdle(); }
         break;
-
-      /* ── 소집 ── */
-      case 'rallyWind':
-        this.squash = 0.5 * this.progress(this.windTotal);
-        if (this.timer <= 0) { this.rally(); this.toIdle(); }
-        break;
     }
 
-    this.touchPlayer(player, cfg.contactCooldown);
+    // 주저앉아 있는 동안은 몸에 닿아도 아프지 않다 (때릴 틈이다)
+    if (this.state !== 'stunned') this.touchPlayer(player, cfg.contactCooldown);
+    // 심장이 드러나면 몸에서 보랏빛 불티가 인다
+    if (this.stage >= 2 && Math.random() < 0.3) {
+      FX.burst(this.x + Util.rand(-8, 8), this.y - Util.rand(20, 34), 1, ['#d68cff', '#f0d0ff'], { speed: 12, life: 0.5, gravity: -24, size: 1 });
+    }
+  }
+
+  /* 빙하 — 방 가장자리의 얼음이 grow 초에 걸쳐 width 까지 밀려든다. 얼음 위에서는 느려진다 */
+  updateGlacier(dt, player) {
+    const G = this.spec.glacier;
+    this.glacier = Math.min(G.width, this.glacier + dt * G.width / G.grow);
+    if (player.dead || this.glacier < 2) return;
+    const F = this.floorRect(), g = this.glacier;
+    if (player.x < F.x0 + g || player.x > F.x1 - g || player.y < F.y0 + g || player.y > F.y1 - g) player.onSlick = G.slow;
   }
 
   /* 다음 수를 고른다 — 지진은 바깥 고리 밖에 있으면 닿지 않으니 빼고,
-     결정이 잔뜩 박혀 있으면 더 떨구지 않고, 골렘은 둘까지만 깨운다 (단단해서 그 이상은 방이 막힌다) */
+     결정이 잔뜩 박혀 있으면 더 떨구지 않는다 */
   choose(player) {
     const cfg = this.spec;
     const rings = this.byPhase(cfg.tremor.rings);
     const names = ['spikes'];
     if (this.distanceTo(player) < cfg.tremor.band * rings + 16) names.push('tremor');
     if (this.crystals.length + this.blasts.length < 6) names.push('crystals');
-    if (this.minionCount() < 2) names.push('rally');
     const pick = this.pickPattern(names);
     this.windTotal = cfg[pick].windup;
     if (pick === 'tremor') { this.ringN = rings; this.ringAt = 0; }
@@ -15135,14 +15651,6 @@ class IceColossus extends Boss {
     }
   }
 
-  rally() {
-    const cfg = this.spec.rally;
-    this.summon((x, y, lv) => new Golem(x, y, lv), this.byPhase(cfg.count), cfg.levelBelow);
-    FX.addShake(4);
-    FX.ring(this.x, this.y - 8, 18, '#e8fbff');
-    Sound.play('howl');
-  }
-
   // 쓰러지면 박아 둔 결정도 함께 부서진다 (파편은 안 날린다 — 이긴 뒤에 맞으면 억울하다)
   die(player) {
     for (const c of this.crystals) this.shatter(c, false);
@@ -15151,9 +15659,10 @@ class IceColossus extends Boss {
     FX.burst(this.x, this.y - 10, 40, ['#7fd4e8', '#e8fbff', '#d8b8ff', '#ffffff'], { speed: 160, life: 1.0 });
   }
 
-  /* ── 바닥 예고 — 지진의 고리, 빙극의 십자, 결정이 떨어질 자리 ── */
+  /* ── 바닥 예고 — 빙하, 지진의 고리, 빙극의 십자, 결정이 떨어질 자리 ── */
   drawGround(ctx, cam) {
     const cfg = this.spec;
+    if (this.glacier >= 1) this.drawGlacier(ctx, cam);
     this.drawBlasts(ctx, cam);
 
     if (this.state === 'tremorWind' || this.state === 'tremor') {
@@ -15178,6 +15687,44 @@ class IceColossus extends Boss {
       for (let k = 0; k < 4; k++) this.drawPathBand(ctx, cam, this.spikeA + k * Math.PI / 2, cfg.spikes.width);
     }
     if (this.spikeFlash > 0) this.drawSpikes(ctx, cam);
+  }
+
+  /* 빙하 — 벽을 따라 두른 얼음 띠. 안쪽 가장자리는 들쭉날쭉하고, 얼음 위로 빛이 반짝인다.
+     판정은 곧은 띠(폭 glacier)다 — 톱니는 그 안쪽으로만 그린다 */
+  drawGlacier(ctx, cam) {
+    const F = this.floorRect(), g = Math.round(this.glacier);
+    const x0 = Math.round(F.x0 - cam.x), y0 = Math.round(F.y0 - cam.y);
+    const x1 = Math.round(F.x1 - cam.x), y1 = Math.round(F.y1 - cam.y);
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = '#bfe8ff';
+    ctx.fillRect(x0, y0, x1 - x0, g);                 // 위
+    ctx.fillRect(x0, y1 - g, x1 - x0, g);             // 아래
+    ctx.fillRect(x0, y0 + g, g, y1 - y0 - g * 2);     // 왼쪽
+    ctx.fillRect(x1 - g, y0 + g, g, y1 - y0 - g * 2); // 오른쪽
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = '#eaf9ff';
+    // 안쪽 가장자리 — 칸마다 정해진 높이의 톱니 (깜빡이지 않게 자리로 정한다)
+    for (let x = x0 + g; x < x1 - g; x += 3) {
+      const h = 1 + ((x + Math.round(cam.x)) * 7 % 5 + 5) % 5 * 0.5;
+      ctx.fillRect(x, y0 + g - Math.round(h), 2, Math.round(h));
+      ctx.fillRect(x, y1 - g, 2, Math.round(h));
+    }
+    for (let y = y0 + g; y < y1 - g; y += 3) {
+      const h = 1 + ((y + Math.round(cam.y)) * 7 % 5 + 5) % 5 * 0.5;
+      ctx.fillRect(x0 + g - Math.round(h), y, Math.round(h), 2);
+      ctx.fillRect(x1 - g, y, Math.round(h), 2);
+    }
+    // 얼음 위로 빛이 반짝인다
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 24; i++) {
+      if (Math.sin(World.time * 3 + i * 1.7) < 0.75) continue;
+      const along = (i * 97) % 100 / 100, depth = ((i * 53) % 100 / 100) * g;
+      const side = i % 4;
+      const x = side < 2 ? x0 + along * (x1 - x0) : (side === 2 ? x0 + depth : x1 - depth);
+      const y = side < 2 ? (side === 0 ? y0 + depth : y1 - depth) : y0 + along * (y1 - y0);
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 
   // 방금 솟은 얼음 가시 — 줄을 따라 들쭉날쭉한 세모가 잠깐 서 있다
@@ -15207,12 +15754,29 @@ class IceColossus extends Boss {
     const moving = this.state === 'idle';
     const frame = moving ? Math.floor(this.stepTime * 5) % 4 : 0;
     const st = this.state;
-    const pose = (st === 'tremorWind' || st === 'spikesWind' || st === 'spikesGap' || st === 'crystalsWind' || st === 'rallyWind') ? 'slam' : 'walk';
+    const pose = (st === 'tremorWind' || st === 'spikesWind' || st === 'spikesGap' || st === 'crystalsWind') ? 'slam' : 'walk';
     // 내리칠 땐 몸을 한껏 늘였다가, 찍은 뒤엔 납작해진다 — 크기를 바꿔 새로 그린다
     const W = Math.round(16 * this.scale), H = Math.round(20 * this.scale * (1 + this.squash * 0.1));
     const cv = Creatures.golem(W, H, frame, pose, this.hurtFlash > 0, true);   // 거상 — 짙은 만년빙, 얼음 왕관, 보랏빛 심
     this.drawShadow(ctx, sx, sy, 8 * this.scale);
     const topY = Creatures.blit(ctx, cv, sx, sy);
+    // 갑옷 — 몸 위에 얼음빛이 번들거린다 (남은 만큼 짙게)
+    if (this.armor > 0 && this.hurtFlash <= 0) {
+      ctx.globalAlpha = (0.1 + Math.abs(Math.sin(World.time * 2.4)) * 0.1) * (0.4 + 0.6 * this.armor / this.armorMax);
+      Creatures.blit(ctx, Creatures.golem(W, H, frame, pose, true, true), sx, sy);
+      ctx.globalAlpha = 1;
+    }
+    // 갑옷이 깨졌거나 심장이 드러났으면 — 가슴께에 보랏빛 심장이 뛴다
+    if (this.armor <= 0) {
+      const beat = 0.5 + Math.abs(Math.sin(World.time * (this.stage >= 2 ? 7 : 4))) * 0.5;
+      const hx = sx, hy = Math.round(topY + cv.height * 0.45);
+      ctx.globalAlpha = 0.35 * beat;
+      fillCircle(ctx, hx, hy, 6, '#d68cff');
+      ctx.globalAlpha = 0.9;
+      fillCircle(ctx, hx, hy, 2 + Math.round(beat), '#f0d0ff');
+      ctx.globalAlpha = 1;
+    }
+    if (st === 'stunned') this.drawStunStars(ctx, sx, topY - 4);
     if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
   }
 
@@ -21042,6 +21606,10 @@ const PATCH_NOTES = [
   {
     date: '2026-12-09',
     notes: [
+      '설원 보스 셋도 저마다 다르게 싸운다 — 이제 아홉 보스 모두 싸우는 법이 다르다',
+      '서리 망령왕 — 똑같이 생긴 분신을 만들고 자리를 뒤섞는다. 진짜만 발밑 그림자가 또렷하다. 분신은 깨지면서 서리가 터지고, 진짜를 때리면 분신이 모두 흩어진다. 절반 아래로는 분신 셋이 혼불까지 쏜다',
+      '설인 족장 — 설인을 부르는 대신 붙어 있으면 움켜잡아 내던진다 (잡혔을 땐 대시로 빠져나온다). 벽에 튕길수록 커지는 큰 눈덩이를 굴리고, 절반 아래로는 분노해서 천장에서 고드름이 쉴 새 없이 떨어진다',
+      '만년빙 거상 — 얼음 갑옷이 피해의 3/4을 받아 낸다. 갑옷을 깨면 주저앉아 한동안 무방비가 된다. 체력 60%에서 방 가장자리가 얼어붙고, 30%에서 갑옷이 영영 깨지며 심장이 드러난다',
       '사막 보스 셋도 저마다 다르게 싸운다',
       '여왕 전갈 — 새끼를 부르는 대신 방 곳곳에 알을 낳는다. 깨어나기 전에 부수면 아무것도 안 나온다. 체력이 절반이 되면 허물을 벗고 숨었다가, 빠르지만 무른 몸으로 나온다',
       '가시 폭군 — 가시를 세웠다 눕혔다 한다. 세운 동안은 덜 아프고 붙어서 때리면 되찔리니, 눕힌 틈에 파고들자. 바둑판처럼 번갈아 쏟아지는 가시비가 새로 생겼고, 절반 아래로는 몸 둘레에 가시덤불 고리가 돈다',
