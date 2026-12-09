@@ -166,7 +166,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-09 13:17 by tools/build.js -->
+<!-- built 2026-12-09 13:38 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -1420,10 +1420,12 @@ const CONFIG = {
       },
     },
 
-    /* ── 사막 첫째 — 여왕 전갈 ──────────────────────────────
-       전갈의 수법("붙어 와서 꼬리로 찌르고 독을 올린다")을 보스 규모로 키운다.
-       방 안을 붙어 다니고, 꼬리는 몸보다 훨씬 멀리 닿는다 —
-       **어느 쪽으로 비킬지**를 묻는 싸움이다 (찌르기는 옆으로, 집게는 뒤로, 독 웅덩이는 밖으로). */
+    /* ── 사막 첫째 — 여왕 전갈: 알과 탈피 ─────────────────────────
+       방 안을 붙어 다니고, 꼬리는 몸보다 훨씬 멀리 닿는다 — **어느 쪽으로 비킬지**를 묻는 싸움이다
+       (찌르기는 옆으로, 집게는 뒤로, 독 웅덩이는 밖으로).
+       새끼를 부르는 대신 **알**을 낳는다 — 깨어나기 전에 부수면 아무것도 나오지 않는다.
+       체력이 절반 아래로 내려가면 **탈피** — 모래 속으로 숨었다가 허물을 벗고 나온다.
+       새 껍질은 빠르지만 아직 무르다 (받는 피해 1.4배) */
     queen: {
       type: 'scorpion', name: '여왕 전갈', lairName: '전갈 소굴',
       level: 36,
@@ -1437,7 +1439,8 @@ const CONFIG = {
       reward: { chance: 0.12, potions: 7, trophy: 'queenStinger' },   // 사막 첫째: 단검 극독 L46
 
       phase2At: 0.5,
-      phase2Speed: 1.3,
+      phase2Name: '탈피',
+      molt: { time: 1.6, speed: 1.35, soft: 1.4 },   // 숨어 있는 시간, 탈피 뒤 빠르기, 무른 껍질이 받는 피해 배수
       idleTime: [0.6, 1.2],
       keepDistance: 44,       // 이 거리쯤까지 붙어 와서 틈을 본다
 
@@ -1446,7 +1449,7 @@ const CONFIG = {
       sting: {
         windup: 0.55, gapWindup: 0.32,   // 첫 찌르기 예고 / 연달아 찌를 때의 짧은 예고
         reach: 108, width: 16,
-        count: [1, 2],        // 2페이즈에서는 방향을 고쳐 잡고 한 번 더
+        count: [1, 2],        // 탈피한 뒤에는 방향을 고쳐 잡고 한 번 더
         damageMult: 1.5,
         recover: 0.55,        // 꼬리를 거두는 빈틈
         weight: [36, 34],
@@ -1467,21 +1470,24 @@ const CONFIG = {
         poolTick: 0.5, poolMult: 0.3,
         weight: [22, 26],
       },
-      // 산란 — 전갈 새끼를 불러낸다
-      brood: {
-        windup: 0.6, count: [2, 3], levelBelow: 10,
-        weight: [14, 12],
+      /* 산란 — 방 곳곳에 알 무더기를 낳는다. hatch 초 뒤 깨어나 전갈이 brood 마리씩 나온다 (보스보다 levelBelow 낮다).
+         알 하나 = 최대 체력의 hp 만큼 — 깨어나기 전에 부수면 아무것도 안 나온다 (보상도 없다).
+         알은 많아야 max 개, 그리고 **알에서 나올 것까지 쳐서** 방 안의 전갈이 cap 마리를 넘지 않게만 낳는다 */
+      eggs: {
+        windup: 0.6, count: [2, 3], hatch: 6, brood: 2, levelBelow: 10, hp: 0.035, max: 4, cap: 6,
+        weight: [16, 14],
       },
     },
 
-    /* ── 사막 둘째 — 가시 폭군 ──────────────────────────────
+    /* ── 사막 둘째 — 가시 폭군: 가시 갑옷 ─────────────────────────
        천 년 묵은 선인장. **한 발짝도 움직이지 않는다** — 대신 방 전체가 사거리다.
-       늙은 버섯도 붙박이지만 그쪽은 '어디에 서 있느냐'였고, 이쪽은 **'어떻게 돌아 들어가느냐'**다:
-       가시 소용돌이는 도는 방향을 따라 돌며 파고들고, 뿌리는 줄 사이에 서고, 붙어 있으면 터진다. */
+       몸의 가시를 **세웠다 눕혔다** 한다 (체력바 아래 가는 막대가 그 주기). 세운 동안은 피해가 크게 줄고,
+       붙어서 때리면 가시가 되찌른다 — 눕힌 틈에 파고들어야 한다.
+       체력이 절반 아래로 내려가면 **가시밭** — 몸 둘레에 가시덤불 고리가 돌기 시작한다. 틈으로만 드나들 수 있다 */
     tyrant: {
       type: 'cactus', name: '가시 폭군', lairName: '가시 뜰',
       level: 41,
-      hpMult: 5.9,            // 41레벨 선인장(1933)의 5.9배 — 같은 레벨 검으로 66대
+      hpMult: 5.4,            // 41레벨 선인장(1933)의 5.4배 — 가시를 세운 동안 덜 아파서 배수를 조금 낮췄다
       atkMult: 0.72,          // 76 — 체력(380)의 20%
       xpMult: 29,
       scale: 3,
@@ -1492,18 +1498,23 @@ const CONFIG = {
       reward: { chance: 0.12, potions: 7, trophy: 'tyrantBloom' },   // 사막 둘째: 검 형극 L51
 
       phase2At: 0.5,
-      phase2Speed: 1.3,
+      phase2Name: '가시밭',
+      phase2Speed: 1.15,
       idleTime: [0.7, 1.3],
 
+      /* 가시 세우기 — 패턴과 따로 도는 주기. on 초 동안 세우고 off 초 동안 눕힌다.
+         세운 동안은 받는 피해가 guard 배, 몸 둘레 reach 안에서 때리면 가시가 되찌른다 (공격력의 thornMult 배) */
+      bristle: { on: 3.5, off: 3.0, guard: 0.6, reach: 46, thornMult: 0.45 },
+
       /* 가시 소용돌이 — 몇 갈래의 가시 줄기가 **돌면서** 쏟아진다. 고리와 달리 틈이 계속 움직이므로
-         도는 방향으로 같이 돌거나 줄기 사이로 파고든다. 2페이즈에서는 도중에 도는 방향이 뒤집힌다 */
+         도는 방향으로 같이 돌거나 줄기 사이로 파고든다. 가시밭이 되면 도중에 도는 방향이 뒤집힌다 */
       spiral: {
-        windup: 0.6, time: [2.0, 2.6], arms: [3, 4],
+        windup: 0.6, time: [2.0, 2.4], arms: [3, 4],
         interval: 0.15,       // 이 간격으로 갈래마다 한 발씩
         turn: 1.7,            // 도는 빠르기 (라디안/초)
         speed: 84, life: 3.0,
         damageMult: 0.75,
-        weight: [34, 32],
+        weight: [34, 30],
       },
       /* 뿌리 가시 — 땅속 뿌리가 몇 줄로 뻗어 나가며 차례로 솟는다. 표시가 줄지어 깔리고
          몸에서 먼 쪽이 나중에 터진다. 줄과 줄 사이가 안전하다 */
@@ -1515,29 +1526,29 @@ const CONFIG = {
         damageMult: 1.3,
         weight: [30, 30],
       },
-      /* 가시 폭발 — 몸 둘레가 통째로 터진다. 붙어서 때리기만 하면 안 되게 하는 수.
-         2페이즈에서는 터지면서 사방으로 가시까지 날린다 */
-      burst: {
-        windup: 0.8, radius: 62,
-        damageMult: 1.6,
-        needles: [0, 14], speed: 96, life: 1.7, needleMult: 0.7,
-        weight: [22, 26],
+      /* 가시비 — 하늘로 쏘아 올린 가시가 **바둑판처럼** 쏟아진다. 내 둘레 reach 안의 칸이 한 칸씩 건너
+         번갈아 터진다 (두 차례, 가시밭이 되면 세 차례). 붉은 칸에서 빈 칸으로 한 발씩 옮겨 디디면 된다 */
+      rain: {
+        windup: 0.6, cell: 30, reach: 112,
+        delay: 1.0, gap: 0.75,           // 첫 차례가 떨어지기까지 / 다음 차례까지
+        waves: [2, 3],
+        damageMult: 1.2,
+        weight: [24, 26],
       },
-      // 싹 틔우기 — 선인장 새끼(포탑)를 주위에 심는다
-      sprout: {
-        windup: 0.6, count: [2, 3], levelBelow: 10,
-        weight: [14, 12],
-      },
+      /* 가시밭 (둘째 단계) — 몸 둘레에 가시덤불 고리가 천천히 돈다 (안쪽 inner ~ 바깥 outer, 틈 gaps 개).
+         덤불 안에 서 있으면 tick 초마다 찔리고 가까운 가장자리로 튕겨 나간다. 틈으로만 드나든다 */
+      thicket: { inner: 70, outer: 104, gaps: 4, gapHalf: 0.32, turn: 0.3, tick: 0.5, damageMult: 0.5 },
     },
 
-    /* ── 사막 셋째 — 모래의 군주 (로드맵 12주차). 설원 비석의 열쇠 ──
-       사막에 보스가 없어서 관문이 숲-사막에서 끊겨 있었다.
+    /* ── 사막 셋째 — 모래의 군주: 개미지옥 (로드맵 12주차). 설원 비석의 열쇠 ──
        모래벌레의 수법("땅속으로 와서 발밑에서 솟구친다")을 보스 규모로 키운다.
-       땅속에 있는 동안은 때릴 수 없으므로, 이 보스는 **때릴 틈을 기다리는** 싸움이다. */
+       땅속에 있는 동안은 때릴 수 없으므로, 이 보스는 **때릴 틈을 기다리는** 싸움이다.
+       부하를 부르지 않는 대신 방을 떠도는 **모래 회오리**를 일으키고,
+       체력이 절반 아래로 내려가면 **개미지옥** — 방 한가운데에 구덩이를 파고 나를 끌어당긴다 */
     sandlord: {
       type: 'sandworm', name: '모래의 군주', lairName: '모래 구덩이',
       level: 46,
-      /* 46레벨 모래벌레의 표는 이미 숫자가 크다. 앞선 보스 셋은 모두
+      /* 46레벨 모래벌레의 표는 이미 숫자가 크다. 앞선 보스들은 모두
          "한 대에 플레이어 체력의 20% 안팎, 50~70대쯤 때려야 잡힌다"에 맞춰져 있어서
          여기에도 같은 자를 댔다 — 배수를 그대로 1.5로 두면 한 방에 죽었다
          (체력 420에 피해 525). 배수가 1보다 작은 것은 표가 센 탓이다.
@@ -1552,35 +1563,41 @@ const CONFIG = {
       reward: { chance: 0.12, potions: 8, trophy: 'lordScale' },   // 사막 셋째: 도끼 유사 L56
 
       phase2At: 0.5,
-      phase2Speed: 1.3,
+      phase2Name: '개미지옥',
+      phase2Speed: 1.2,
       idleTime: [0.5, 1.0],   // 밖에 나와 있는 시간 — 때릴 틈이다
 
       /* 잠행 → 솟구침. 땅속으로 사라져 발밑까지 따라온 뒤 튀어나온다.
          바닥에 붉은 원이 뜨고 나서 터지므로, 보고 비키면 맞지 않는다 */
       dive: {
         windup: 0.5,          // 파고드는 시간
-        chase: [1.3, 0.9],    // 땅속에서 쫓아다니는 시간 [1페이즈, 2페이즈]
+        chase: [1.3, 0.9],    // 땅속에서 쫓아다니는 시간 [1단계, 2단계]
         mark: 0.75,           // 솟구치기 전 바닥 표시가 떠 있는 시간
         radius: 52,
         damageMult: 1.7,
-        weight: [38, 36],
+        weight: [38, 30],
       },
       /* 모래비 — 사방으로 고리처럼 흩뿌린다. 고리라서 사이로 빠져나갈 수 있다 */
       spray: {
         windup: 0.55, rings: [2, 3], shots: [10, 14], speed: 78, life: 2.6,
         damageMult: 0.85,
-        weight: [30, 30],
+        weight: [30, 24],
       },
-      /* 모래 소용돌이 — 제자리에서 돌며 주위를 계속 때린다. 붙어 있으면 안 된다 */
-      storm: {
-        windup: 0.5, time: [1.6, 2.2], radius: 56, tick: 0.45,
-        damageMult: 0.7,
-        weight: [16, 20],
+      /* 모래 회오리 — 방을 떠도는 회오리. 나를 느릿느릿 따라오고 벽에 튕긴다. 닿으면 아프고 튕겨 나간다.
+         칠 수 없으니 피해 다녀야 한다 — 회오리가 떠도는 동안 군주를 때리는 것이 이 수의 맛이다 */
+      twister: {
+        windup: 0.6, count: [2, 3], time: 6.5, speed: 42, turn: 0.8, radius: 11,
+        damageMult: 0.8,
+        weight: [24, 20],
       },
-      // 부름 — 전갈 새끼를 불러낸다
-      call: {
-        windup: 0.5, count: [3, 5], levelBelow: 8,
-        weight: [16, 14],
+      /* 개미지옥 (둘째 단계) — 방 한가운데로 파고들어 모래 구덩이를 만든다. time 초 동안 반경 radius 안의 나를
+         pull 빠르기로 가운데로 끌어당기고, 가운데에 머리를 내밀어 snap 초마다 둘레 bite 를 문다 (warn 초 전에 원이 뜬다).
+         내민 머리는 때릴 수 있다 — 물기 사이에 대시로 파고들어 때리고 빠진다 */
+      pit: {
+        windup: 0.6, time: 7, radius: 150, pull: 34,
+        snap: 1.6, warn: 0.55, bite: 40,
+        damageMult: 1.5,
+        weight: [0, 26],
       },
     },
 
@@ -12948,23 +12965,26 @@ class MyceliumNode extends BossMinion {
 // ── js/boss_sandlord.js
 'use strict';
 
-/* 모래의 군주 — 사막의 유일한 보스 (로드맵 12주차).
+/* 모래의 군주 — 사막의 셋째 보스 (동굴 '모래 구덩이'). 설원 비석의 열쇠다.
 
-   사막에 보스가 없어서 관문이 숲-사막에서 끊겨 있었다. 이 보스가 설원 비석의 열쇠다.
-
-   앞선 보스 셋과 다른 점은 **때릴 수 있는 시간이 정해져 있다**는 것이다.
-   거대 슬라임과 늙은 버섯은 내내 때릴 수 있었고, 우두머리 늑대는 빈틈을 노리는 것이었다면,
+   앞선 보스들과 다른 점은 **때릴 수 있는 시간이 정해져 있다**는 것이다.
    모래의 군주는 **땅속에 있는 동안 아예 닿지 않는다.** 솟구쳐 나와 숨을 고르는 그 1초가
    때릴 수 있는 전부라, "피하고 기다렸다가 몰아친다"가 된다.
 
-   패턴
-     dive   땅속으로 사라져 발밑까지 따라온 뒤 솟구친다 (바닥 표시를 보고 비킨다)
-     spray  모래를 고리로 흩뿌린다 (고리 사이로 빠져나갈 수 있다)
-     storm  제자리에서 돌며 주위를 계속 때린다 (붙어 있으면 안 된다)
-     call   전갈 새끼를 불러낸다
+   이 보스만의 규칙 — **개미지옥.**
+     - 부하를 부르지 않는다. 대신 방을 떠도는 **모래 회오리**를 일으킨다 (칠 수 없으니 피해 다닌다)
+     - 체력이 절반 아래로 내려가면 **개미지옥** — 방 한가운데에 구덩이를 파고 나를 끌어당긴다.
+       가운데에 머리를 내밀고 있어 때릴 수 있지만, 일정한 간격으로 둘레를 문다.
+       물기 사이에 파고들어 때리고, 원이 뜨면 빠져나온다
+
+     DIVE     잠행·솟구침  땅속으로 사라져 발밑까지 따라온 뒤 솟구친다 (바닥 표시를 보고 비킨다)
+     SPRAY    모래비       모래를 고리로 흩뿌린다 (고리 사이로 빠져나갈 수 있다)
+     TWISTER  모래 회오리  방을 떠도는 회오리 둘(둘째 단계 셋). 나를 느릿느릿 따라온다
+     PIT      개미지옥     (둘째 단계) 한가운데 구덩이 — 끌어당기고, 문다
 
    상태 흐름
-     intro → idle(밖, 때릴 수 있다) → (패턴)Wind → (패턴) → idle */
+     intro → idle(밖, 때릴 수 있다) → (패턴)Wind → (패턴) → idle
+     개미지옥: pitWind(가라앉음) → pitDig(땅속으로 한가운데까지) → pit(머리를 내밀고 끌어당김) → pitOut → idle */
 
 class SandLord extends Boss {
   constructor(x, y) {
@@ -12973,15 +12993,21 @@ class SandLord extends Boss {
     this.bodyH = this.radius * 2.4;
     this.bodyBottom = 7;
     this.markX = 0; this.markY = 0;    // 솟구칠 자리
-    this.spin = 0;                     // 소용돌이 각도
-    this.stormTick = 0;
     this.sandTimer = 0;
+    this.twisters = [];                // 떠도는 모래 회오리
+    this.from = null;                  // 개미지옥 — 파고든 자리와 구덩이 한가운데
+    this.center = null;
+    this.biteT = 0;                    // 다음에 물기까지
+    this.sink = 0;                     // 구덩이 속에 잠긴 정도 (0 ~ 1)
   }
 
   // 땅속에 있는 동안은 어디를 베어도 닿지 않는다 — 이 보스의 핵심
   get underground() {
-    return this.state === 'diveWind' || this.state === 'dive' || this.state === 'diveMark';
+    const s = this.state;
+    return s === 'diveWind' || s === 'dive' || s === 'diveMark' || s === 'pitDig';
   }
+
+  get untargetable() { return this.underground; }
 
   hitDistance(px, py) {
     if (this.underground) return Infinity;
@@ -12998,6 +13024,9 @@ class SandLord extends Boss {
     this.checkPhase2();
     this.tick(dt);
     this.sandTimer -= dt;
+    this.twisters = this.twisters.filter(t => !t.dead);
+    // 구덩이에서 내민 머리는 몸의 위쪽만 보인다 — 판정도 그만큼 낮다
+    this.bodyH = this.radius * 2.4 * (1 - this.sink * 0.45);
 
     switch (this.state) {
       case 'intro':
@@ -13007,7 +13036,8 @@ class SandLord extends Boss {
       /* 밖에 나와 있는 시간 — **때릴 수 있는 유일한 틈**이다.
          거의 움직이지 않으므로 이때 몰아쳐야 한다 */
       case 'idle':
-        if (this.timer <= 0) this.pickPattern(['dive', 'spray', 'storm', 'call']);
+        this.sink = Math.max(0, this.sink - dt * 3);
+        if (this.timer <= 0) this.choose();
         break;
 
       // ── 잠행 → 솟구침
@@ -13025,10 +13055,7 @@ class SandLord extends Boss {
         // 땅속에서 플레이어를 따라온다 (여기서는 못 때린다)
         const a = this.angleTo(player);
         this.moveWithCollision(Math.cos(a) * cfg.speed * this.speedUp() * dt, Math.sin(a) * cfg.speed * this.speedUp() * dt);
-        if (this.sandTimer <= 0) {
-          this.sandTimer = 0.08;
-          FX.burst(this.x, this.y + 3, 2, ['#e6d191', '#c9b06e'], { speed: 18, life: 0.4, gravity: 50, size: 1 });
-        }
+        this.dust();
         if (this.timer <= 0) {
           // 지금 자리에 표시를 찍고 잠깐 멈춘다 — 그 사이에 비켜야 한다
           this.markX = this.x; this.markY = this.y;
@@ -13046,58 +13073,112 @@ class SandLord extends Boss {
       // ── 모래비
       case 'sprayWind':
         this.squash = this.windProgress('spray') * 0.5;     // 몸을 부풀린다
+        if (this.timer <= 0) { this.spray(player); this.toIdle(); }
+        break;
+
+      // ── 모래 회오리
+      case 'twisterWind':
+        this.squash = -this.windProgress('twister') * 0.4;  // 몸을 비튼다
+        if (this.timer <= 0) { this.raiseTwisters(player); this.toIdle(); }
+        break;
+
+      // ── 개미지옥
+      case 'pitWind':
+        this.squash = -this.windProgress('pit') * 0.6;
         if (this.timer <= 0) {
-          this.spray(player);
-          this.toIdle();
+          const F = this.floorRect();
+          this.from = { x: this.x, y: this.y };
+          this.center = { x: (F.x0 + F.x1) / 2, y: (F.y0 + F.y1) / 2 + 4 };
+          this.state = 'pitDig';
+          this.timer = 0.7;
+          FX.burst(this.x, this.y + 2, 24, ['#e6d191', '#c9b06e'], { speed: 80, life: 0.6, gravity: 50 });
+          Sound.play('caveIn');
         }
         break;
 
-      // ── 소용돌이
-      case 'stormWind':
-        this.squash = -this.windProgress('storm') * 0.4;
+      case 'pitDig': {
+        const k = this.progress(0.7);
+        this.x = Util.lerp(this.from.x, this.center.x, k);
+        this.y = Util.lerp(this.from.y, this.center.y, k);
+        this.dust();
         if (this.timer <= 0) {
-          this.state = 'storm';
-          this.timer = this.byPhase(cfg.storm.time);
-          this.stormTick = 0;
-          Sound.play('spin');
+          this.x = this.center.x; this.y = this.center.y;
+          this.state = 'pit';
+          this.timer = cfg.pit.time;
+          this.biteT = cfg.pit.snap;
+          this.sink = 1;
+          FX.addShake(6);
+          FX.burst(this.x, this.y, 40, ['#e6d191', '#c9b06e', '#ffffff'], { speed: 120, life: 0.7, gravity: 60 });
+          Sound.play('quake');
         }
-        break;
-
-      case 'storm': {
-        this.spin += dt * 7;
-        this.stormTick -= dt;
-        if (this.stormTick <= 0) {
-          this.stormTick = cfg.storm.tick;
-          if (!player.dead && Util.dist(player.x, player.y, this.x, this.y) < cfg.storm.radius) {
-            player.takeDamage(Math.round(this.stats.atk * cfg.storm.damageMult), this.x, this.y);
-          }
-        }
-        // 모래가 몸 둘레를 돈다
-        for (let i = 0; i < 2; i++) {
-          const a = this.spin + i * Math.PI;
-          const r = cfg.storm.radius * Util.rand(0.5, 1);
-          FX.burst(this.x + Math.cos(a) * r, this.y + Math.sin(a) * r * 0.5, 1, ['#e6d191', '#c9b06e'],
-            { speed: 24, life: 0.4, gravity: -10, size: 1 });
-        }
-        if (this.timer <= 0) this.toIdle();
         break;
       }
 
-      // ── 부름
-      case 'callWind':
-        this.squash = this.windProgress('call') * 0.4;
+      case 'pit':
+        this.updatePit(dt, player);
         if (this.timer <= 0) {
-          const n = Util.randInt(cfg.call.count[0], cfg.call.count[1]);
-          this.summon((x, y, lv) => new Scorpion(x, y, lv), n, cfg.call.levelBelow);
-          FX.burst(this.x, this.y, 22, ['#d98a2b', '#ffd27a'], { speed: 80, life: 0.6 });
-          Sound.play('howl');
-          this.toIdle();
+          this.state = 'pitOut';
+          this.timer = 0.5;
+          Sound.play('caveOut');
         }
+        break;
+
+      case 'pitOut':
+        this.sink = Math.max(0, this.sink - dt * 2.4);
+        if (this.timer <= 0) this.toIdle();
         break;
     }
 
     // 밖에 나와 있을 때만 몸이 닿는다
     if (!this.underground) this.touchPlayer(player, cfg.contactCooldown);
+  }
+
+  dust() {
+    if (this.sandTimer > 0) return;
+    this.sandTimer = 0.08;
+    FX.burst(this.x, this.y + 3, 2, ['#e6d191', '#c9b06e'], { speed: 18, life: 0.4, gravity: 50, size: 1 });
+  }
+
+  // 다음 수 — 회오리가 아직 떠돌면 더 일으키지 않는다. 개미지옥은 둘째 단계에서만
+  choose() {
+    const names = ['dive', 'spray'];
+    if (!this.twisters.length) names.push('twister');
+    if (this.phase2) names.push('pit');
+    this.pickPattern(names);
+  }
+
+  // 둘째 단계로 넘어가는 순간 곧바로 첫 개미지옥을 판다
+  onPhase2() {
+    this.state = 'pitWind';
+    this.timer = this.spec.pit.windup;
+    this.warn = 0.6;
+  }
+
+  /* 개미지옥 — 반경 안의 나를 한가운데로 끌어당기고, 정해진 간격으로 둘레를 문다 */
+  updatePit(dt, player) {
+    const cfg = this.spec.pit;
+    if (!player.dead) {
+      const dx = this.x - player.x, dy = this.y - player.y, d = Math.hypot(dx, dy);
+      if (d < cfg.radius && d > 4) player.moveWithCollision(dx / d * cfg.pull * dt, dy / d * cfg.pull * dt);
+    }
+    // 모래가 소용돌이치며 한가운데로 흘러든다
+    if (Math.random() < 0.6) {
+      const a = Math.random() * Math.PI * 2, r = Util.rand(cfg.radius * 0.4, cfg.radius);
+      FX.burst(this.x + Math.cos(a) * r, this.y + Math.sin(a) * r, 1, ['#e6d191', '#c9b06e'],
+        { speed: 30, life: 0.6, gravity: 0, size: 1 });
+    }
+    this.biteT -= dt * this.speedUp();
+    if (this.biteT > 0) return;
+    this.biteT = cfg.snap;
+    // 문다 — 둘레가 한꺼번에
+    this.squash = 0.7;
+    FX.addShake(6);
+    FX.ring(this.x, this.y + 2, cfg.bite, '#ffe0a0');
+    FX.burst(this.x, this.y - 8, 20, ['#e6d191', '#c9b06e', '#ffffff'], { speed: 100, life: 0.45, gravity: 60 });
+    Sound.play('slam');
+    if (!player.dead && Util.dist(player.x, player.y, this.x, this.y) < cfg.bite) {
+      player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), this.x, this.y);
+    }
   }
 
   // 솟구침 — 표시한 자리에서 터진다
@@ -13134,18 +13215,59 @@ class SandLord extends Boss {
     Sound.play('spit');
   }
 
+  // 모래 회오리 — 몸 둘레에서 일어나 바깥으로 흩어진다 (나를 곧장 겨누지는 않는다)
+  raiseTwisters(player) {
+    const n = this.byPhase(this.spec.twister.count);
+    const base = player.dead ? 0 : this.angleTo(player);
+    for (let i = 0; i < n; i++) {
+      const a = base + Math.PI / 2 + (i / n) * Math.PI * 2;
+      const x = this.x + Math.cos(a) * 26, y = this.y + Math.sin(a) * 18;
+      const t = new SandTwister(this, World.isFreeSpot(x, y, 8) ? x : this.x, World.isFreeSpot(x, y, 8) ? y : this.y, a);
+      this.twisters.push(t);
+      Game.enemies.push(t);
+    }
+    FX.burst(this.x, this.y - 10, 26, ['#e6d191', '#c9b06e', '#ffffff'], { speed: 100, life: 0.6, gravity: -20 });
+    Sound.play('spin');
+  }
+
   /* ── 바닥 예고 ── */
   drawGround(ctx, cam) {
     if (this.state === 'diveMark') {
       this.drawLandingCircle(ctx, cam, this.markX, this.markY, this.spec.dive.radius, this.timer < 0.3);
       return;
     }
-    if (this.state === 'storm' || this.state === 'stormWind') {
-      const cfg = this.spec.storm;
-      ctx.globalAlpha = 0.14 + Math.abs(Math.sin(World.time * 8)) * 0.08;
-      fillCircle(ctx, Math.round(this.x - cam.x), Math.round(this.y + 2 - cam.y), cfg.radius, '#e6b060');
-      ctx.globalAlpha = 1;
+    if (this.state === 'pit' || this.state === 'pitOut') this.drawPit(ctx, cam);
+  }
+
+  // 구덩이 — 가운데로 갈수록 짙은 모래 고리들이 안쪽으로 돈다. 물기 직전엔 둘레에 붉은 원
+  drawPit(ctx, cam) {
+    const cfg = this.spec.pit, fade = this.state === 'pitOut' ? Math.max(0, this.timer / 0.5) : 1;
+    this.drawDonut(ctx, cam, this.x, this.y, 0, cfg.radius, 0.2 * fade, '#d9bf7a');
+    this.drawDonut(ctx, cam, this.x, this.y, 0, cfg.radius * 0.6, 0.16 * fade, '#a0844a');
+    this.drawDonut(ctx, cam, this.x, this.y, 0, cfg.radius * 0.3, 0.2 * fade, '#6b5530');
+    this.drawDonut(ctx, cam, this.x, this.y, 0, 18, 0.45 * fade, '#2a2218');
+    const sx = this.x - cam.x, sy = this.y + 2 - cam.y;
+    ctx.globalAlpha = 0.8 * fade;
+    for (const [rk, col] of [[1, '#fff3cf'], [0.72, '#b89a5a'], [0.46, '#8f7854'], [0.24, '#6b5530']]) {
+      const r = cfg.radius * rk, steps = Math.round(r * 0.5);
+      ctx.fillStyle = col;
+      for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI * 2 + World.time * (1.6 / rk);   // 안쪽 고리일수록 빨리 돈다
+        ctx.fillRect(Math.round(sx + Math.cos(a) * r), Math.round(sy + Math.sin(a) * r), 2, 1);
+      }
     }
+    // 모래가 빨려 드는 소용돌이 — 네 갈래 팔이 가운데로 감겨 든다 (팔이 안쪽으로 흘러 보이게 돈다)
+    ctx.fillStyle = '#5a4528';
+    for (let k = 0; k < 4; k++) {
+      for (let s = 0; s <= 40; s++) {
+        const t = s / 40, r = cfg.radius * (1 - t) + 12 * t;
+        const a = k * Math.PI / 2 + t * 2.6 - World.time * 1.4;
+        ctx.globalAlpha = (0.4 + t * 0.5) * fade;
+        ctx.fillRect(Math.round(sx + Math.cos(a) * r), Math.round(sy + Math.sin(a) * r), 2, 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (this.state === 'pit' && this.biteT < cfg.warn) this.drawLandingCircle(ctx, cam, this.x, this.y, cfg.bite, this.biteT < 0.2);
   }
 
   drawBody(ctx, sx, sy) {
@@ -13157,10 +13279,73 @@ class SandLord extends Boss {
     }
     const stretch = 1 + this.squash * 0.25;
     const W = Math.round(16 * this.scale * (1 - this.squash * 0.12)), H = Math.round(21 * this.scale * stretch);
-    this.drawShadow(ctx, sx, sy, 10 * this.scale);
-    const topY = Creatures.blit(ctx, Creatures.worm(W, H, this.hurtFlash > 0, true), sx, sy);
+    const cv = Creatures.worm(W, H, this.hurtFlash > 0, true);
+    const drop = Math.round(this.sink * cv.height * 0.45);
+    if (!drop) this.drawShadow(ctx, sx, sy, 10 * this.scale);
+    // 구덩이 속 — 몸의 아래쪽은 모래에 잠겨 안 보인다
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(sx - cv.width, sy + 8 - cv.height - 40, cv.width * 2, cv.height + 40);
+    ctx.clip();
+    const topY = Creatures.blit(ctx, cv, sx, sy, -drop);
+    ctx.restore();
+    if (drop) {
+      fillEllipse(ctx, sx, sy + 6, Math.round(cv.width * 0.5), 3, '#8f7854');
+      fillEllipse(ctx, sx, sy + 5, Math.round(cv.width * 0.38), 2, '#c9b06e');
+    }
     if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
     this.squash *= 0.9;   // 늘어났던 몸이 서서히 돌아온다
+  }
+}
+
+/* 모래 회오리 — 모래의 군주가 일으킨다. 방을 떠돌며 나를 느릿느릿 따라오고 벽에 튕긴다.
+   칠 수 없다 (공격이 그냥 지나간다). 닿으면 아프고 튕겨 나간다. 얼마 뒤 스러진다 */
+class SandTwister extends BossMinion {
+  constructor(owner, x, y, angle) {
+    super(owner, x, y, 1, { scale: 1 });
+    this.a = angle;
+    this.life = owner.spec.twister.time;
+    this.t = Math.random() * 6;
+    this.hitCd = 0.6;
+  }
+
+  get untargetable() { return true; }
+  takeHit() { }
+
+  think(dt, player) {
+    const cfg = this.owner.spec.twister;
+    this.life -= dt; this.t += dt;
+    this.hitCd = Math.max(0, this.hitCd - dt);
+    if (this.life <= 0) { this.vanish(); return; }
+    if (!player.dead) {
+      const turn = Util.angleDiff(Math.atan2(player.y - this.y, player.x - this.x), this.a);
+      this.a += Util.clamp(turn, -cfg.turn * dt, cfg.turn * dt);
+    }
+    const bx = this.x, by = this.y, vx = Math.cos(this.a) * cfg.speed * dt, vy = Math.sin(this.a) * cfg.speed * dt;
+    this.moveWithCollision(vx, vy);
+    // 벽에 막히면 튕긴다 — 막힌 축의 방향만 뒤집는다
+    if (Math.abs(vx) > 0.05 && Math.abs(this.x - bx) < Math.abs(vx) * 0.3) this.a = Math.PI - this.a;
+    if (Math.abs(vy) > 0.05 && Math.abs(this.y - by) < Math.abs(vy) * 0.3) this.a = -this.a;
+    if (Math.random() < 0.3) FX.burst(this.x + Util.rand(-6, 6), this.y + 4, 1, ['#e6d191', '#c9b06e'], { speed: 20, life: 0.35, gravity: -10, size: 1 });
+    if (!player.dead && this.hitCd <= 0 && Util.dist(player.x, player.y, this.x, this.y) < cfg.radius + 5) {
+      this.hitCd = 0.8;
+      player.takeDamage(Math.round(this.owner.stats.atk * cfg.damageMult), this.x, this.y);
+    }
+  }
+
+  // 위로 갈수록 넓어지는 모래 기둥 — 층마다 다른 박자로 흔들린다
+  drawBody(ctx, sx, sy) {
+    const fade = Math.min(1, this.life / 0.6);
+    this.drawShadow(ctx, sx, sy, 7);
+    ctx.globalAlpha = 0.85 * fade;
+    for (let k = 0; k < 8; k++) {
+      const y = sy + 5 - k * 4, rx = 3 + k * 1.3, off = Math.sin(this.t * 9 + k * 0.8) * (1 + k * 0.4);
+      fillEllipse(ctx, Math.round(sx + off), y, rx, 1.6, k % 2 ? '#e6d191' : '#c9b06e');
+      ctx.fillStyle = '#fff3cf';
+      const hx = Math.round(sx + off + Math.cos(this.t * 12 + k) * rx * 0.8);
+      ctx.fillRect(hx, Math.round(y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -13174,16 +13359,21 @@ class SandLord extends Boss {
    전갈은 "붙어 와서 꼬리로 찌르고 독을 올리는" 몬스터였다. 여왕은 그 꼬리가 **몸보다 훨씬 멀리 닿는다.**
    그래서 이 싸움은 거리가 아니라 **방향**을 읽는 싸움이다 — 수마다 비킬 쪽이 다르다.
 
+   이 보스만의 규칙 — **알과 탈피.**
+     - 새끼를 부르는 대신 방 곳곳에 **알**을 낳는다. 6초 뒤 깨어나 전갈이 둘씩 나온다 — 그 전에 부수면 아무것도 안 나온다
+     - 체력이 절반 아래로 내려가면 **탈피** — 모래 속으로 숨었다가(그동안은 칠 수 없다) 허물을 벗고 다른 곳에서 나온다.
+       새 껍질은 빠르지만(1.35배) 아직 무르다 (받는 피해 1.4배). 벗어 둔 허물이 한동안 바닥에 남는다
+
      STING   꼬리 찌르기  겨눈 쪽으로 긴 띠가 깔리고, 예고가 끝나는 순간 띠 전체를 찌른다   → 옆으로 한 발
      PINCER  집게 휩쓸기  앞쪽 부채꼴을 통째로 쓸어 버린다                              → 뒤로 빠지거나 등 뒤로
      VENOM   독 뱉기      내 주변에 독 덩이가 떨어지고, 그 자리에 독 웅덩이가 남는다      → 표시 밖으로, 웅덩이 밖에서 싸운다
-     BROOD   산란         전갈 새끼를 불러낸다
+     EGGS    산란         방 곳곳에 알 무더기를 낳는다                                     → 깨어나기 전에 부순다
 
    찌르기와 독 웅덩이는 중독을 건다 (자연 회복이 멈춘다). 해독제를 마셔 두면 웅덩이를 밟고 싸울 수 있다.
-   체력이 절반 아래로 내려가면 2페이즈 — 빨라지고, 찌르기를 방향을 고쳐 잡아 한 번 더 한다.
 
    상태 흐름
-     intro → idle(붙어 와서 옆걸음) → (패턴)Wind → [stingRecover | pincerRecover] → idle */
+     intro → idle(붙어 와서 옆걸음) → (패턴)Wind → [stingRecover | pincerRecover] → idle
+     체력 절반 → molt(땅속, 칠 수 없다) → idle */
 
 class QueenScorpion extends Boss {
   constructor(x, y) {
@@ -13200,6 +13390,10 @@ class QueenScorpion extends Boss {
     this.strafeTimer = 0;
     this.pools = [];           // 독 웅덩이 {x, y, life}
     this.poolTimer = 0;        // 웅덩이가 다시 갉아먹기까지
+    this.eggs = [];            // 낳아 둔 알 무더기
+    this.husk = null;          // 벗어 둔 허물 {x, y, facing, life}
+    this.from = null;          // 탈피 — 숨은 자리와 나올 자리
+    this.to = null;
     // 몸통 판정 — 전갈 도트(24x17 의 0.85배)를 덩치만큼 키운 것의 안쪽. 감아 올린 꼬리는 뺀다
     this.bodyW = Math.round(24 * 0.85 * this.scale * 0.78);
     this.bodyH = Math.round(17 * 0.85 * this.scale * 0.72);
@@ -13208,6 +13402,12 @@ class QueenScorpion extends Boss {
 
   // 여왕의 껍질은 호박빛이 아니라 검붉다 — 피 튀김·체력바도 그 색으로
   get palette() { return QueenScorpion.PALETTE; }
+
+  // 탈피하는 동안은 모래 속이다
+  get untargetable() { return this.state === 'molt'; }
+
+  // 갓 벗은 껍질은 무르다
+  damageTakenMult() { return this.phase2 ? this.spec.molt.soft : 1; }
 
   face(dx) { if (Math.abs(dx) > 0.5) this.facing = dx > 0 ? 1 : -1; }
 
@@ -13225,6 +13425,8 @@ class QueenScorpion extends Boss {
     this.tick(dt);
     const speedUp = this.speedUp();
     this.flashT = Math.max(0, this.flashT - dt);
+    this.eggs = this.eggs.filter(e => !e.dead);
+    if (this.husk && (this.husk.life -= dt) <= 0) this.husk = null;
     // 독 덩이와 웅덩이는 상태와 무관하게 흘러간다 — 다음 수의 예고와 겹칠 수 있다
     this.updateBlasts(dt, player);
     this.updatePools(dt, player);
@@ -13288,21 +13490,73 @@ class QueenScorpion extends Boss {
         break;
 
       /* ── 산란 ── */
-      case 'broodWind':
+      case 'eggsWind':
         this.squash = -0.5 * this.progress(this.windTotal); // 납작 엎드린다
-        if (this.timer <= 0) { this.brood(); this.toIdle(); }
+        if (this.timer <= 0) { this.layEggs(player); this.toIdle(); }
         break;
+
+      /* ── 탈피 — 모래 속을 지나 다른 곳에서 새 껍질로 나온다 ── */
+      case 'molt': {
+        const k = this.progress(this.spec.molt.time);
+        this.x = Util.lerp(this.from.x, this.to.x, k);
+        this.y = Util.lerp(this.from.y, this.to.y, k);
+        if (Math.random() < 0.5) FX.burst(this.x, this.y + 4, 1, ['#e6d191', '#c9b06e'], { speed: 24, life: 0.4, gravity: 50, size: 1 });
+        if (this.timer <= 0) this.emerge();
+        break;
+      }
     }
 
-    this.touchPlayer(player, cfg.contactCooldown);
+    if (this.state !== 'molt') this.touchPlayer(player, cfg.contactCooldown);
   }
 
-  // 다음 수를 고른다 — 멀리 있으면 집게는 닿지 않으니 빼고, 새끼가 차 있으면 더 낳지 않는다
+  /* 탈피 — 허물을 남기고 모래 속으로. 내게서 먼 곳으로 가서 나온다 (하던 수는 그대로 끊긴다) */
+  onPhase2() {
+    const player = Game.player, F = this.floorRect();
+    this.husk = { x: this.x, y: this.y, facing: this.facing, life: 9 };
+    this.from = { x: this.x, y: this.y };
+    let best = { x: this.x, y: this.y }, bd = -1;
+    for (let i = 0; i < 24; i++) {
+      const x = Util.rand(F.x0 + 40, F.x1 - 40), y = Util.rand(F.y0 + 30, F.y1 - 30);
+      if (!World.isFreeSpot(x, y, 16)) continue;
+      const d = player.dead ? 0 : Util.dist(x, y, player.x, player.y);
+      if (d > 90 && d < 220 && d > bd) { bd = d; best = { x: x, y: y }; }
+    }
+    this.to = best;
+    this.state = 'molt';
+    this.timer = this.spec.molt.time;
+    this.stingsLeft = 0;
+    this.flashT = 0;
+    this.warn = 0;
+    FX.burst(this.x, this.y + 2, 26, ['#e6d191', '#c9b06e', '#ffffff'], { speed: 90, life: 0.6, gravity: 50 });
+    Sound.play('caveIn');
+  }
+
+  emerge() {
+    this.x = this.to.x; this.y = this.to.y;
+    this.speedMult = this.spec.molt.speed;
+    this.phaseColor = '#ff9a8a';
+    this.squash = 0.7;
+    FX.addShake(6);
+    FX.burst(this.x, this.y, 34, ['#e6d191', '#c9b06e', QueenScorpion.PALETTE.n, '#ffffff'], { speed: 120, life: 0.7, gravity: 60 });
+    FX.ring(this.x, this.y + 2, 30, '#ffe0a0');
+    Sound.play('quake');
+    this.toIdle();
+  }
+
+  /* 알을 몇 개 더 낳을 수 있나 — 지금 있는 전갈에 알에서 나올 전갈까지 쳐서 cap 마리까지만.
+     내버려 둬도 방이 전갈로 메워지지는 않는다 */
+  eggRoom() {
+    const cfg = this.spec.eggs;
+    const others = this.minionCount() - this.eggs.length;
+    return Math.min(cfg.max - this.eggs.length, Math.floor((cfg.cap - others - this.eggs.length * cfg.brood) / cfg.brood));
+  }
+
+  // 다음 수를 고른다 — 멀리 있으면 집게는 닿지 않으니 빼고, 알이 넉넉하면 더 낳지 않는다
   choose(player) {
     const cfg = this.spec;
     const names = ['sting', 'venom'];
     if (this.distanceTo(player) < cfg.pincer.radius + 14) names.push('pincer');
-    if (this.minionCount() < 4) names.push('brood');
+    if (this.eggRoom() > 0) names.push('eggs');
     const pick = this.pickPattern(names);
     this.windTotal = cfg[pick].windup;
     this.aim = this.angleTo(player);
@@ -13409,20 +13663,55 @@ class QueenScorpion extends Boss {
     Status.hurt(player, Math.max(1, Math.round(this.stats.atk * cfg.poolMult)), Status.spec('poison'), true, this);
   }
 
-  brood() {
-    const cfg = this.spec.brood;
-    this.summon((x, y, lv) => new Scorpion(x, y, lv), this.byPhase(cfg.count), cfg.levelBelow);
+  /* 산란 — 방 곳곳에 알 무더기. 나와 여왕에게서 조금 떨어진 빈자리에.
+     화면 밖에 떨어져 모르는 새 깨어나는 일이 없게, 내 둘레 화면 안쪽에만 낳는다 */
+  layEggs(player) {
+    const cfg = this.spec.eggs, F = this.floorRect();
+    const n = Math.min(this.byPhase(cfg.count), this.eggRoom());
+    for (let i = 0; i < n; i++) {
+      for (let tries = 0; tries < 40; tries++) {
+        const x = Util.rand(F.x0 + 24, F.x1 - 24), y = Util.rand(F.y0 + 22, F.y1 - 18);
+        const dq = Util.dist(x, y, this.x, this.y);
+        if (dq < 50 || dq > 190) continue;
+        if (!player.dead && (Util.dist(x, y, player.x, player.y) < 44
+          || Math.abs(x - player.x) > CONFIG.VIEW_W / 2 - 24 || Math.abs(y - player.y) > CONFIG.VIEW_H / 2 - 22)) continue;
+        if (this.eggs.some(e => Util.dist(e.x, e.y, x, y) < 40)) continue;
+        if (!World.isFreeSpot(x, y, 10)) continue;
+        const egg = new ScorpionEggs(this, x, y, Math.round(this.maxHp * cfg.hp));
+        this.eggs.push(egg);
+        Game.enemies.push(egg);
+        // 여왕에게서 알 자리까지 모래가 튄다 — 어디에 낳았는지 눈으로 따라갈 수 있게
+        for (let k = 0.25; k < 1; k += 0.25) {
+          FX.burst(Util.lerp(this.x, x, k), Util.lerp(this.y, y, k), 2, ['#e6d191', '#f2e6c8'], { speed: 20, life: 0.35, gravity: 40, size: 1 });
+        }
+        FX.burst(x, y, 10, ['#f2e6c8', '#e6d191', QueenScorpion.PALETTE.M], { speed: 50, life: 0.45 });
+        break;
+      }
+    }
     FX.addShake(3);
-    const pal = ENEMY_COLORS.scorpion;
-    FX.burst(this.x, this.y, 20, [pal.M, pal.n], { speed: 70, life: 0.5 });
     Sound.play('split');
   }
 
-  // 바닥 예고 — 웅덩이, 독 덩이가 떨어질 자리, 찌를 띠, 휩쓸 부채꼴
+  // 바닥 예고 — 허물, 웅덩이, 독 덩이가 떨어질 자리, 찌를 띠, 휩쓸 부채꼴, 숨어 가는 모래 둔덕
   drawGround(ctx, cam) {
     const cfg = this.spec;
+    if (this.husk) {
+      // 벗어 둔 허물 — 희뿌연 빈 껍질 (천천히 사라진다)
+      const h = this.husk;
+      let cv = Creatures.scorpion(Math.round(24 * 0.85 * this.scale), Math.round(17 * 0.85 * this.scale), 0, 'walk', true, true);
+      if (h.facing < 0) cv = Creatures.flip(cv);
+      ctx.globalAlpha = 0.32 * Math.min(1, h.life / 1.5);
+      Creatures.blit(ctx, cv, Math.round(h.x - cam.x), Math.round(h.y - cam.y));
+      ctx.globalAlpha = 1;
+    }
     for (const z of this.pools) this.drawPuddle(ctx, cam, z.x, z.y, cfg.venom.radius, z.life, '#4fbf3a', '#c8ff8a');
     this.drawBlasts(ctx, cam);
+    if (this.state === 'molt') {
+      const sx = Math.round(this.x - cam.x), sy = Math.round(this.y - cam.y);
+      const wob = Math.round(Math.sin(World.time * 14) * 2);
+      Creatures.blit(ctx, Creatures.wormMound(30), sx + wob, sy);
+      return;
+    }
     if (this.state === 'stingWind') {
       this.drawBand(ctx, cam, this.x, this.y, this.aim, cfg.sting.reach, cfg.sting.width, this.aimLocked);
     } else if (this.state === 'pincerWind') {
@@ -13447,6 +13736,7 @@ class QueenScorpion extends Boss {
   }
 
   drawBody(ctx, sx, sy) {
+    if (this.state === 'molt') return;   // 모래 속 — 둔덕은 drawGround 가 그린다
     const frame = this.state === 'idle' ? Math.floor(this.stepTime * 8) % 4 : 0;
     const winding = this.state === 'stingWind' || this.state === 'pincerWind' || this.state === 'venomWind';
     const pose = this.flashT > 0 ? 'sting' : (winding ? 'windup' : 'walk');
@@ -13457,11 +13747,107 @@ class QueenScorpion extends Boss {
     if (this.facing < 0) cv = Creatures.flip(cv);
     this.drawShadow(ctx, sx, sy, 8 * this.scale);
     const topY = Creatures.blit(ctx, cv, sx, sy);
+    // 갓 벗은 새 껍질 — 희게 번들거린다 (무르다는 표시)
+    if (this.phase2 && this.hurtFlash <= 0) {
+      let sheen = Creatures.scorpion(W, H, frame, pose, true, true);
+      if (this.facing < 0) sheen = Creatures.flip(sheen);
+      ctx.globalAlpha = 0.16 + Math.abs(Math.sin(World.time * 3)) * 0.12;
+      Creatures.blit(ctx, sheen, sx, sy);
+      ctx.globalAlpha = 1;
+    }
     if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
   }
 }
 
 QueenScorpion.PALETTE = { m: '#4a1220', M: '#b8283c', n: '#ff9a8a' };
+
+/* 전갈 알 무더기 — 여왕이 낳는다. hatch 초 뒤 깨어나 전갈이 나온다. 깨어나기 전에 부수면 아무것도 안 나온다.
+   깨어날 때가 다가올수록 떨림이 커지고 금이 간다 */
+class ScorpionEggs extends BossMinion {
+  constructor(owner, x, y, hp) {
+    super(owner, x, y, hp, { scale: 1.4 });
+    this.age = 0;
+    this.hatchAt = owner.spec.eggs.hatch;
+  }
+
+  think(dt) {
+    this.age += dt;
+    if (this.age < this.hatchAt) return;
+    // 깨어난다 — 전갈이 나오고 껍데기만 남는다
+    const cfg = this.owner.spec.eggs, lv = Math.max(1, this.owner.level - cfg.levelBelow);
+    for (let i = 0; i < cfg.brood; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const x = this.x + Math.cos(a) * 6, y = this.y + Math.sin(a) * 4;
+      const s = new Scorpion(World.isFreeSpot(x, y, 6) ? x : this.x, World.isFreeSpot(x, y, 6) ? y : this.y, lv);
+      Game.enemies.push(s);
+    }
+    FX.burst(this.x, this.y - 3, 16, ['#f2e6c8', '#c9b06e', QueenScorpion.PALETTE.M], { speed: 60, life: 0.5 });
+    Sound.play('split');
+    this.vanish();
+  }
+
+  // 0 매끈함 / 1 금 / 2 크게 갈라짐
+  stage() { const k = this.age / this.hatchAt; return k < 0.55 ? 0 : (k < 0.82 ? 1 : 2); }
+
+  drawBody(ctx, sx, sy) {
+    const st = this.stage(), k = this.age / this.hatchAt;
+    const wob = st === 0 ? 0 : Math.round(Math.sin(this.age * (st === 2 ? 46 : 22)) * (st === 2 ? 1.5 : 1));
+    const cv = ScorpionEggs.art(this.hurtFlash > 0, st);
+    this.drawShadow(ctx, sx, sy, 10);
+    const top = Creatures.blit(ctx, cv, sx + wob, sy);
+    // 깨어날 때까지 남은 시간 — 알 아래 가는 막대가 줄어든다
+    if (k > 0.3) {
+      const w = 14, x = sx - 7, y = sy + 9;
+      ctx.fillStyle = '#17110d'; ctx.fillRect(x - 1, y - 1, w + 2, 3);
+      ctx.fillStyle = st === 2 ? '#ff6b6b' : '#ffd27a';
+      ctx.fillRect(x, y, Math.max(1, Math.round(w * (1 - k))), 1);
+    }
+    this.drawLabel(ctx, sx, top);
+  }
+
+  /* 그림 — 모래에 반쯤 묻힌 알 셋. 껍질은 희고 윤기가 돌며, 속에 웅크린 새끼가 붉게 비친다.
+     겹친 알끼리는 어두운 테두리로 갈라 보이게 한다. 단계마다 금이 늘고 속이 더 짙어진다 */
+  static art(flash, st) {
+    return Creatures.get(['qegg2', flash ? 1 : 0, st].join(':'), () => {
+      const p = new Pix(24, 18);
+      for (let x = 1; x < 23; x++) for (let y = 13; y < 18; y++) {
+        const nx = (x + 0.5 - 12) / 10.5, ny = (y + 0.5 - 15.5) / 2.4;
+        if (nx * nx + ny * ny <= 1) p.set(x, y, (x * 3 + y) % 4 ? '#c9b06e' : '#e6d191');
+      }
+      const shell = ['#8a6a48', '#bfa078', '#dcc8a4', '#f2e8d0', '#fffaf0'];   // 어두운 쪽 → 밝은 쪽
+      const inner = st === 2 ? 0.62 : (st === 1 ? 0.48 : 0.36);
+      const egg = (cx, cy, rx, ry) => {
+        for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) {
+          for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
+            const nx = (x + 0.5 - cx) / (rx + 1), ny = (y + 0.5 - cy) / (ry + 1);
+            if (nx * nx + ny * ny <= 1) p.set(x, y, '#4a3020');
+          }
+        }
+        for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
+          for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+            const nx = (x + 0.5 - cx) / rx, ny = (y + 0.5 - cy) / ry, d = nx * nx + ny * ny;
+            if (d > 1) continue;
+            // 빛은 왼쪽 위에서
+            const lit = Util.clamp(0.6 - nx * 0.3 - ny * 0.4 - d * 0.3, 0, 0.999);
+            let c = shell[Math.floor(lit * shell.length)];
+            // 속이 비친다 — 아래쪽에 웅크린 새끼
+            const ex = (x + 0.5 - cx) / (rx * 0.6), ey = (y + 0.5 - (cy + ry * 0.22)) / (ry * 0.52);
+            if (ex * ex + ey * ey <= 1) c = Art.mix(c, '#8a2a30', inner);
+            p.set(x, y, c);
+          }
+        }
+        p.set(Math.round(cx - rx * 0.45), Math.round(cy - ry * 0.55), '#ffffff');   // 윤기
+      };
+      egg(12, 7.5, 3.4, 4.4);      // 뒤
+      egg(6.5, 10, 3.7, 4.7);      // 앞 왼쪽
+      egg(17.5, 10, 3.7, 4.7);     // 앞 오른쪽
+      const crack = '#2a1810';
+      if (st >= 1) [[17, 7], [18, 8], [17, 9], [18, 10]].forEach(([x, y]) => p.set(x, y, crack));
+      if (st >= 2) [[5, 7], [6, 8], [5, 9], [11, 4], [12, 5], [11, 6], [19, 11], [20, 12]].forEach(([x, y]) => p.set(x, y, crack));
+      return Creatures.finish(p, flash);
+    });
+  }
+}
 
 </script>
   <script>
@@ -13471,22 +13857,22 @@ QueenScorpion.PALETTE = { m: '#4a1220', M: '#b8283c', n: '#ff9a8a' };
 /* 가시 폭군 — 사막의 둘째 보스 (동굴 '가시 뜰').
 
    천 년 묵은 선인장이다. **한 발짝도 움직이지 않는다** — 대신 방 전체가 사거리다.
-   늙은 버섯도 붙박이였지만 그쪽은 "어디에 서 있느냐"의 싸움이었고,
-   이쪽은 **"어떻게 돌아 들어가느냐"**의 싸움이다. 가시가 가만히 퍼지지 않고 돌기 때문이다.
+   늙은 버섯도 붙박이였지만 그쪽은 덩이를 옮겨 다녔고, 이쪽은 **"언제 파고드느냐"**의 싸움이다.
+
+   이 보스만의 규칙 — **가시 갑옷.**
+     - 몸의 가시를 **세웠다 눕혔다** 한다 (3.5초 세우고 3초 눕힌다 — 체력바 아래 가는 막대가 그 주기).
+       세운 동안은 받는 피해가 60%로 줄고, 붙어서 때리면 가시가 되찌른다. 눕힌 틈에 파고들어 몰아친다
+     - 체력이 절반 아래로 내려가면 **가시밭** — 몸 둘레에 가시덤불 고리가 천천히 돈다.
+       덤불 안에 서 있으면 찔리고 튕겨 나간다. 고리의 틈으로만 드나들 수 있다
 
      SPIRAL  가시 소용돌이  몇 갈래의 가시 줄기가 돌면서 쏟아진다     → 도는 방향으로 같이 돌거나 줄기 사이로 파고든다
      ROOTS   뿌리 가시      땅속 뿌리가 여러 줄로 뻗으며 차례로 솟는다 → 줄과 줄 사이에 선다 (몸 가까이는 줄이 붙어 있다)
-     BURST   가시 폭발      몸 둘레가 통째로 터진다                   → 붙어 있다가 예고를 보면 빠진다
-     SPROUT  싹 틔우기      선인장 새끼(포탑)를 주위에 심는다
+     RAIN    가시비         내 둘레가 바둑판처럼 나뉘어 한 칸씩 건너 번갈아 터진다 → 붉은 칸에서 빈 칸으로 옮겨 디딘다
 
-   붙어서 때리기만 하면 되는 상대가 되지 않도록, 오래 붙어 있으면 다음 수는 반드시 폭발이다.
-   몸에 닿으면 가시에 찔린다. 2페이즈에서는 소용돌이가 도중에 도는 방향을 뒤집고,
-   뿌리는 다섯 줄, 폭발은 사방으로 가시까지 날린다.
-
-   방 한가운데에 서 있다 — 들어서면 바로 앞이 폭군이다 (폭발 둘레 바로 바깥에서 시작한다).
+   몸에 닿으면 가시에 찔린다. 방 한가운데에 서 있다 — 들어서면 바로 앞이 폭군이다.
 
    상태 흐름
-     intro → idle → (패턴)Wind → [spiral] → idle */
+     intro → idle → (패턴)Wind → [spiral] → idle    (가시 세우기와 가시밭은 패턴과 따로 돈다) */
 
 class ThornTyrant extends Boss {
   constructor(x, y) {
@@ -13500,23 +13886,39 @@ class ThornTyrant extends Boss {
     this.spinDir = 1;
     this.fireTimer = 0;
     this.spiralTotal = 1;
-    this.flipped = false;      // 2페이즈 — 도는 방향을 이미 뒤집었는가
-    this.burstFlash = 0;       // 방금 터진 둘레가 번쩍이는 시간
-    this.hugTime = 0;          // 내가 몸 둘레에 붙어 있던 시간 — 길어지면 폭발로 떼어 낸다
+    this.flipped = false;      // 가시밭 — 도는 방향을 이미 뒤집었는가
+    this.bristled = false;     // 가시를 세웠는가
+    this.bristleT = this.spec.bristle.off;   // 다음에 바뀌기까지
+    this.bristleK = 0;         // 세운 정도 (0 눕힘 ~ 1 세움) — 그림이 부드럽게 따라간다
+    this.thornTip = 0;         // '가시!' 글자를 너무 자주 띄우지 않게
+    this.cells = [];           // 가시비가 떨어질 칸 [{x, y, t, total, wave}]
+    this.thicket = 0;          // 가시밭 고리가 돈 각도 (둘째 단계에서만 쓴다)
+    this.thicketTick = 0;
     // 몸통 판정 — 선인장 도트(16x17)를 덩치만큼 키운 것. 팔까지 넣으면 너무 넓어 기둥 쪽만 잡는다
     this.bodyW = Math.round(16 * this.scale * 0.7);
     this.bodyH = Math.round(17 * this.scale * 0.9);
     this.bodyBottom = 7;
   }
 
+  // 가시를 세운 동안은 덜 아프다
+  damageTakenMult() { return this.bristled ? this.spec.bristle.guard : 1; }
+
+  // 체력바 아래 막대 — 세운 동안은 남은 시간이 줄어들고(주황), 눕힌 동안은 다시 세울 때까지 차오른다(초록)
+  subBar() {
+    const b = this.spec.bristle;
+    return this.bristled ? { ratio: this.bristleT / b.on, color: '#ff9a5c' } : { ratio: 1 - this.bristleT / b.off, color: '#8fbf3a' };
+  }
+
   think(dt, player) {
     const cfg = this.spec;
     this.checkPhase2();
     this.tick(dt);
-    this.burstFlash = Math.max(0, this.burstFlash - dt);
+    this.thornTip = Math.max(0, this.thornTip - dt);
     this.updateBlasts(dt, player);     // 뿌리 가시는 상태와 무관하게 차례로 솟는다
-    const near = !player.dead && Util.dist(player.x, player.y, this.x, this.y) < cfg.burst.radius;
-    this.hugTime = near ? this.hugTime + dt : Math.max(0, this.hugTime - dt * 2);
+    this.updateCells(dt, player);      // 가시비도
+    if (this.state !== 'intro') this.updateBristle(dt);
+    this.bristleK = Util.clamp(this.bristleK + (this.bristled ? dt : -dt) * 7, 0, 1);
+    if (this.phase2) this.updateThicket(dt, player);
 
     switch (this.state) {
       case 'intro':
@@ -13547,7 +13949,7 @@ class ThornTyrant extends Boss {
         const sp = cfg.spiral;
         this.grow = 0.12 + Math.sin(World.time * 30) * 0.04;      // 쏘는 동안 부르르 떤다
         this.spin += sp.turn * this.spinDir * dt;
-        // 2페이즈 — 절반쯤에서 도는 방향이 뒤집힌다 (따라 돌던 발을 되돌려야 한다)
+        // 가시밭 — 절반쯤에서 도는 방향이 뒤집힌다 (따라 돌던 발을 되돌려야 한다)
         if (this.phase2 && !this.flipped && this.timer < this.spiralTotal * 0.5) {
           this.flipped = true;
           this.spinDir *= -1;
@@ -13566,16 +13968,10 @@ class ThornTyrant extends Boss {
         if (this.timer <= 0) { this.roots(player); this.toIdle(); }
         break;
 
-      /* ── 가시 폭발 ── */
-      case 'burstWind':
-        this.grow = 0.5 * this.progress(this.windTotal);          // 한껏 부푼다
-        if (this.timer <= 0) { this.burst(player); this.toIdle(); }
-        break;
-
-      /* ── 싹 틔우기 ── */
-      case 'sproutWind':
-        this.grow = 0.25 * this.progress(this.windTotal);
-        if (this.timer <= 0) { this.sprout(); this.toIdle(); }
+      /* ── 가시비 ── */
+      case 'rainWind':
+        this.grow = 0.45 * this.progress(this.windTotal);         // 머리를 치켜들고 부푼다
+        if (this.timer <= 0) { this.rain(player); this.toIdle(); }
         break;
     }
 
@@ -13583,23 +13979,39 @@ class ThornTyrant extends Boss {
     this.touchPlayer(player, cfg.contactCooldown, Math.max(1, Math.round(this.stats.atk * cfg.thornMult)));
   }
 
-  /* 다음 수를 고른다. 멀리 있으면 폭발은 닿지 않으니 빼고, 새끼가 차 있으면 더 심지 않는다.
-     **오래 붙어 있었으면 고를 것 없이 폭발이다** — 붙박이 보스 옆에 서서 때리기만 하는 수를 막는다 */
   choose(player) {
-    const cfg = this.spec, d = this.distanceTo(player);
-    if (this.hugTime > 2.2 && d < cfg.burst.radius) {
-      this.state = 'burstWind';
-      this.timer = this.windTotal = cfg.burst.windup;
-      this.warn = 0.6;
-      this.hugTime = 0;
-      return;
+    const pick = this.pickPattern(['spiral', 'roots', 'rain']);
+    this.windTotal = this.spec[pick].windup;
+  }
+
+  /* 가시 세우기 — 패턴과 따로 도는 주기 */
+  updateBristle(dt) {
+    const b = this.spec.bristle;
+    this.bristleT -= dt;
+    if (this.bristleT > 0) return;
+    this.bristled = !this.bristled;
+    this.bristleT = this.bristled ? b.on : b.off;
+    if (this.bristled) {
+      // 가시가 한꺼번에 곤두선다
+      FX.burst(this.x, this.y - 22, 16, ['#efe6c4', '#ffffff', '#8fbf3a'], { speed: 70, life: 0.35, gravity: 0, size: 1 });
+      FX.ring(this.x, this.y - 18, 20, '#efe6c4');
+      Sound.play('stab');
+    } else {
+      FX.burst(this.x, this.y - 18, 8, ['#8fbf3a', '#6b4a2a'], { speed: 30, life: 0.4, gravity: 60, size: 1 });
     }
-    const names = ['spiral', 'roots'];
-    if (d < cfg.burst.radius + 30) names.push('burst');
-    if (this.minionCount() < 4) names.push('sprout');
-    const pick = this.pickPattern(names);
-    this.windTotal = cfg[pick].windup;
-    if (pick === 'burst') this.hugTime = 0;
+  }
+
+  // 가시를 세운 채 붙어서 때리면 가시가 되찌른다 (원거리로 던진 비수·검기는 닿지 않는다)
+  onHit(damage, player) {
+    const b = this.spec.bristle;
+    if (!this.bristled || !player || player.dead) return;
+    if (Util.dist(player.x, player.y, this.x, this.y) > b.reach + this.bodyW / 2) return;
+    const before = player.hp;
+    player.takeDamage(Math.max(1, Math.round(this.stats.atk * b.thornMult)), this.x, this.y);
+    if (player.hp < before && this.thornTip <= 0) {
+      this.thornTip = 3;
+      FX.number(this.x, this.y - 50, '가시!', '#efe6c4');
+    }
   }
 
   // 갈래마다 가시 한 발 — 겨눈 각도는 think 가 계속 돌린다
@@ -13636,42 +14048,145 @@ class ThornTyrant extends Boss {
     Sound.play('quake');
   }
 
-  // 가시 폭발 — 몸 둘레가 통째로. 2페이즈에서는 사방으로 가시까지 날린다
-  burst(player) {
-    const cfg = this.spec.burst;
-    this.grow = -0.3;
-    this.burstFlash = 0.2;
-    FX.addShake(7);
-    FX.ring(this.x, this.y + 2, cfg.radius, '#efe6c4');
-    FX.burst(this.x, this.y - 8, 36, ['#8fbf3a', '#efe6c4', '#ffffff'], { speed: 130, life: 0.5, gravity: 40 });
-    Sound.play('slam');
-    if (!player.dead && Util.dist(player.x, player.y, this.x, this.y) < cfg.radius) {
-      player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), this.x, this.y);
+  /* 가시비 — 방 바닥을 cell 칸 바둑판으로 나눠, 내 둘레 reach 안의 칸이 한 칸씩 건너 번갈아 터진다.
+     칸은 방 모서리에 맞춰 나누므로 늘 같은 자리다. 첫 차례는 내가 선 칸이 들어가는 쪽이다 */
+  rain(player) {
+    const cfg = this.spec.rain, F = this.floorRect(), C = cfg.cell;
+    const waves = this.byPhase(cfg.waves);
+    const pi = Math.floor((player.x - F.x0) / C), pj = Math.floor((player.y - F.y0) / C);
+    const first = (pi + pj) & 1;
+    const n = Math.ceil(cfg.reach / C) + 1;
+    for (let i = pi - n; i <= pi + n; i++) {
+      for (let j = pj - n; j <= pj + n; j++) {
+        const x = F.x0 + (i + 0.5) * C, y = F.y0 + (j + 0.5) * C;
+        if (x < F.x0 || x > F.x1 || y < F.y0 || y > F.y1) continue;
+        if (Util.dist(x, y, player.x, player.y) > cfg.reach) continue;
+        const parity = (i + j) & 1;
+        for (let w = 0; w < waves; w++) {
+          if (((first + w) & 1) !== parity) continue;
+          const t = cfg.delay + w * cfg.gap;
+          this.cells.push({ x: x, y: y, t: t, total: t, wave: w });
+        }
+      }
     }
-    const n = this.byPhase(cfg.needles);
-    const off = Math.random() * Math.PI * 2, dmg = Math.round(this.stats.atk * cfg.needleMult);
-    for (let i = 0; i < n; i++) {
-      Projectiles.spawn(this.x, this.y - 8, off + (i / n) * Math.PI * 2, {
-        speed: cfg.speed, damage: dmg, life: cfg.life, type: 'cactus', kind: 'needle',
-      });
-    }
+    this.grow = -0.2;
+    FX.burst(this.x, this.y - 30, 22, ['#efe6c4', '#8fbf3a', '#ffffff'], { speed: 120, life: 0.5, gravity: -80 });
+    Sound.play('spit');
   }
 
-  sprout() {
-    const cfg = this.spec.sprout;
-    this.summon((x, y, lv) => new Cactus(x, y, lv), this.byPhase(cfg.count), cfg.levelBelow);
-    FX.addShake(3);
-    const pal = this.palette;
-    FX.burst(this.x, this.y, 20, [pal.M, pal.m], { speed: 70, life: 0.5 });
-    Sound.play('split');
+  updateCells(dt, player) {
+    const C = this.spec.rain.cell, dmg = Math.round(this.stats.atk * this.spec.rain.damageMult);
+    let boomed = -1;
+    for (let i = this.cells.length - 1; i >= 0; i--) {
+      const c = this.cells[i];
+      c.t -= dt;
+      if (c.t > 0) continue;
+      this.cells.splice(i, 1);
+      FX.burst(c.x, c.y - 2, 4, ['#efe6c4', '#8fbf3a', '#ffffff'], { speed: 40, life: 0.3, gravity: 40, size: 1 });
+      boomed = c.wave;
+      if (player.dead || Math.abs(player.x - c.x) > C / 2 || Math.abs(player.y - c.y) > C / 2) continue;
+      const before = player.hp;
+      player.takeDamage(dmg, c.x, c.y);
+      // 위에서 꽂히는 가시라 옆으로 밀지 않는다 — 밀려서 다음 차례 칸으로 넘어가면 억울하다
+      if (player.hp < before) { player.kx = 0; player.ky = 0; }
+    }
+    if (boomed >= 0) { FX.addShake(2.5); Sound.play('stab'); }
   }
 
-  // 바닥 예고 — 뿌리가 솟을 자리, 터질 둘레
+  /* 가시밭 — 둘째 단계. 덤불 고리가 돌고, 틈이 아닌 곳에 서 있으면 찔려서 가까운 가장자리로 튕겨 나간다 */
+  inGap(a) {
+    const T = this.spec.thicket, step = Math.PI * 2 / T.gaps;
+    for (let k = 0; k < T.gaps; k++) if (Math.abs(Util.angleDiff(a, this.thicket + k * step)) < T.gapHalf) return true;
+    return false;
+  }
+
+  updateThicket(dt, player) {
+    const T = this.spec.thicket;
+    this.thicket += T.turn * dt;
+    this.thicketTick = Math.max(0, this.thicketTick - dt);
+    if (player.dead || this.thicketTick > 0) return;
+    const d = Util.dist(player.x, player.y, this.x, this.y + 2);
+    if (d < T.inner || d > T.outer) return;
+    const a = Math.atan2(player.y - this.y - 2, player.x - this.x);
+    if (this.inGap(a)) return;
+    this.thicketTick = T.tick;
+    // 가까운 쪽 가장자리로 — 바깥이 가까우면 몸 쪽에서, 안쪽이 가까우면 바깥에서 민다
+    const out = (T.outer - d) < (d - T.inner);
+    const fx = out ? this.x : this.x + Math.cos(a) * (T.outer + 40), fy = out ? this.y : this.y + Math.sin(a) * (T.outer + 40);
+    player.takeDamage(Math.max(1, Math.round(this.stats.atk * T.damageMult)), fx, fy);
+    FX.burst(player.x, player.y - 4, 6, ['#8fbf3a', '#efe6c4'], { speed: 40, life: 0.3, size: 1 });
+  }
+
+  onPhase2() {
+    this.thicket = this.angleTo(Game.player);   // 내 쪽이 틈으로 시작한다 — 덤불이 돌아와 덮기 전에 비킬 틈이 있다
+    FX.burst(this.x, this.y, 40, ['#4a6b2a', '#8fbf3a', '#6b4a2a'], { speed: 110, life: 0.7, gravity: 30 });
+  }
+
+  // 바닥 예고 — 가시밭 고리, 뿌리가 솟을 자리, 가시비가 떨어질 칸
   drawGround(ctx, cam) {
-    const cfg = this.spec;
+    if (this.phase2) this.drawThicket(ctx, cam);
     this.drawBlasts(ctx, cam);
-    if (this.state === 'burstWind') this.drawLandingCircle(ctx, cam, this.x, this.y, cfg.burst.radius, this.timer < 0.25);
-    if (this.burstFlash > 0) this.drawDonut(ctx, cam, this.x, this.y, 0, cfg.burst.radius, (this.burstFlash / 0.2) * 0.55, '#ffffff');
+    this.drawCells(ctx, cam);
+  }
+
+  drawCells(ctx, cam) {
+    if (!this.cells.length) return;
+    const C = this.spec.rain.cell, h = C / 2;
+    let next = Infinity;
+    for (const c of this.cells) next = Math.min(next, c.wave);
+    for (const c of this.cells) {
+      const x = Math.round(c.x - cam.x - h), y = Math.round(c.y - cam.y - h);
+      if (x < -C || x > CONFIG.VIEW_W || y < -C || y > CONFIG.VIEW_H) continue;
+      if (c.wave !== next) {
+        // 그다음 차례 — 테두리만 흐리게 (어디로 옮겨 디딜지 미리 보이게)
+        ctx.fillStyle = 'rgba(255,138,138,0.35)';
+        ctx.fillRect(x + 1, y + 1, C - 2, 1); ctx.fillRect(x + 1, y + C - 2, C - 2, 1);
+        ctx.fillRect(x + 1, y + 1, 1, C - 2); ctx.fillRect(x + C - 2, y + 1, 1, C - 2);
+        continue;
+      }
+      const urgent = c.t < 0.3;
+      if (urgent && Math.floor(c.t * 20) % 2 === 0) continue;
+      ctx.globalAlpha = 0.16 + (1 - c.t / c.total) * 0.24;
+      ctx.fillStyle = '#ff5c5c';
+      ctx.fillRect(x + 1, y + 1, C - 2, C - 2);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = urgent ? '#ffffff' : '#ff8a8a';
+      ctx.fillRect(x + 1, y + 1, C - 2, 1); ctx.fillRect(x + 1, y + C - 2, C - 2, 1);
+      ctx.fillRect(x + 1, y + 1, 1, C - 2); ctx.fillRect(x + C - 2, y + 1, 1, C - 2);
+    }
+  }
+
+  /* 가시덤불 고리 — 덤불 포기를 세 줄로 촘촘히 심는다. 포기 자리는 고리에 붙어 함께 돌므로
+     틈 가장자리에서 포기가 나타났다 사라지지 않는다. 화면 아래쪽 포기가 위쪽을 덮게 y 순서로 그린다 */
+  drawThicket(ctx, cam) {
+    const T = this.spec.thicket, cx = this.x - cam.x, cy = this.y + 2 - cam.y;
+    const spots = [];
+    [T.inner + 6, (T.inner + T.outer) / 2, T.outer - 6].forEach((r, row) => {
+      const n = Math.round(Math.PI * 2 * r / 8);
+      for (let i = 0; i < n; i++) {
+        const a = ((i + row * 0.5) / n) * Math.PI * 2 + this.thicket;
+        if (this.inGap(a)) continue;
+        const x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
+        if (x < -8 || x > CONFIG.VIEW_W + 8 || y < -8 || y > CONFIG.VIEW_H + 8) continue;
+        spots.push({ x: x, y: y, v: (i + row) % 3 });
+      }
+    });
+    spots.sort((p, q) => p.y - q.y);
+    for (const s of spots) {
+      const cv = ThornTyrant.bramble(s.v);
+      ctx.drawImage(cv, s.x - (cv.width >> 1), s.y - (cv.height >> 1));
+    }
+  }
+
+  // 가시덤불 한 포기 (세 가지 모양) — 짙은 초록 덤불에 갈색 줄기, 희게 삐져나온 가시
+  static bramble(v) {
+    return Creatures.get('bramble:' + v, () => {
+      const p = new Pix(12, 10);
+      p.blob(6, 5.5, v === 1 ? 4.6 : 5.2, v === 2 ? 3.4 : 3.9, Art.ramp(100, 38, 5, 14, 46), { ambient: 0.3 });
+      [[1, 3], [2, 2], [10, 3], [9, 2], [5, 1], [7, 0]].forEach(([x, y], i) => { if ((i + v) % 3 !== 0) p.set(x, y, '#6b4a2a'); });
+      [[0, 5], [3, 1], [8, 1], [11, 5], [2, 8], [9, 8], [6, 0], [4, 9]].forEach(([x, y], i) => { if ((i + v) % 2 === 0) p.set(x, y, '#efe6c4'); });
+      return Creatures.finish(p, false);
+    });
   }
 
   drawBody(ctx, sx, sy) {
@@ -13679,6 +14194,20 @@ class ThornTyrant extends Boss {
     // 폭군 — 팔이 넷, 머리 위에 핏빛 꽃 왕관. 부푼 크기 그대로 새로 그린다
     const cv = Creatures.cactusMob(Math.round(16 * this.scale), 1 + this.grow * 0.5, this.hurtFlash > 0, true);
     const topY = Creatures.blit(ctx, cv, sx, sy);
+    // 곤두선 가시 — 몸 둘레로 희게 뻗는다 (세운 정도만큼 길게)
+    if (this.bristleK > 0) {
+      const k = this.bristleK, cxp = sx, cyp = sy + 7 - cv.height * 0.5;
+      const rx = cv.width * 0.42, ry = cv.height * 0.48;
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2 + 0.17;
+        const len = Math.round((2 + (i % 3)) * k);
+        const x0 = cxp + Math.cos(a) * rx, y0 = cyp + Math.sin(a) * ry;
+        for (let s = 0; s <= len; s++) {
+          ctx.fillStyle = s === len ? '#ffffff' : '#efe6c4';
+          ctx.fillRect(Math.round(x0 + Math.cos(a) * s), Math.round(y0 + Math.sin(a) * s), 1, 1);
+        }
+      }
+    }
     if (this.warn > 0) this.drawWarning(ctx, sx, topY + 2, 1 - this.warn / 0.6);
   }
 }
@@ -20513,6 +21042,10 @@ const PATCH_NOTES = [
   {
     date: '2026-12-09',
     notes: [
+      '사막 보스 셋도 저마다 다르게 싸운다',
+      '여왕 전갈 — 새끼를 부르는 대신 방 곳곳에 알을 낳는다. 깨어나기 전에 부수면 아무것도 안 나온다. 체력이 절반이 되면 허물을 벗고 숨었다가, 빠르지만 무른 몸으로 나온다',
+      '가시 폭군 — 가시를 세웠다 눕혔다 한다. 세운 동안은 덜 아프고 붙어서 때리면 되찔리니, 눕힌 틈에 파고들자. 바둑판처럼 번갈아 쏟아지는 가시비가 새로 생겼고, 절반 아래로는 몸 둘레에 가시덤불 고리가 돈다',
+      '모래의 군주 — 전갈을 부르는 대신 방을 떠도는 모래 회오리를 일으킨다. 절반 아래로는 방 한가운데에 개미지옥을 파고 끌어당기며 문다. 내민 머리는 때릴 수 있다',
       '숲 보스 셋이 저마다 다르게 싸운다 — 모두 똑같던 "체력 절반에서 격노"를 없애고, 보스마다 저만의 규칙을 줬다',
       '거대 슬라임 — 맞을수록 몸이 줄고 빨라진다. 분열한 몸 조각은 다시 기어 와서 합쳐지는데, 돌아오기 전에 부수면 그만큼 체력이 영영 줄어든다',
       '우두머리 늑대 — 늑대 둘을 데리고 나온다. 무리가 살아 있으면 피해가 크게 줄고, 무리를 다 잡으면 "외톨이"가 되어 세 번 연달아 돌진한다. 울부짖어 무리를 부를 때 세게 때리면 끊긴다',
