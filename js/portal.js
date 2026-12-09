@@ -26,15 +26,36 @@ const Portal = {
     this.messageTimer = 0;
   },
 
-  // 이 맵에 들어가려면 무엇을 잡아야 하는가 (없으면 null)
+  // 이 맵에 들어가려면 잡아야 하는 보스 id 목록 (조건이 없으면 빈 배열)
   needOf(mapId) {
     const needs = (CONFIG.gate && CONFIG.gate.needs) || {};
-    return needs[mapId] || null;
+    const n = needs[mapId];
+    if (!n) return [];
+    return Array.isArray(n) ? n : [n];
   },
 
+  // 관문의 보스를 **모두** 잡았는가
   unlocked(mapId) {
-    const need = this.needOf(mapId);
-    return !need || !!(Game.bossSlain && Game.bossSlain[need]);
+    const slain = (Game && Game.bossSlain) || {};
+    return this.needOf(mapId).every(id => slain[id]);
+  },
+
+  /* 잠긴 곳의 안내 — "태초의 숲 보스 처치 1/3" 과 아직 못 잡은 보스 이름들.
+     관문 보스가 어느 맵의 동굴에 있는지는 CONFIG.maps 의 caves 에서 찾는다 */
+  needInfo(mapId) {
+    const list = this.needOf(mapId);
+    if (!list.length) return null;
+    const slain = (Game && Game.bossSlain) || {};
+    let src = null;
+    for (const id in CONFIG.maps) {
+      if ((CONFIG.maps[id].caves || []).some(c => c.boss === list[0])) { src = CONFIG.maps[id].name; break; }
+    }
+    const done = list.filter(id => slain[id]).length;
+    const left = list.filter(id => !slain[id]).map(id => (CONFIG.bosses[id] || {}).name || id);
+    return {
+      text: (src ? src + ' 보스' : '보스') + ' 처치 ' + done + '/' + list.length,
+      left: left,
+    };
   },
 
   // 갈 수 있는 곳 목록 — 지금 있는 곳도 넣는다 (지도처럼 읽히게)
@@ -42,13 +63,14 @@ const Portal = {
     const list = [];
     for (const id in CONFIG.maps) {
       const spec = CONFIG.maps[id];
-      const need = this.needOf(id);
+      const info = this.needInfo(id);
       list.push({
         id: id, name: spec.name, color: spec.color,
         range: spec.levelRange,
         here: World.mapId === id,
         ok: this.unlocked(id),
-        need: need ? (CONFIG.bosses[need] || {}).name || need : null,
+        need: info ? info.text : null,     // "태초의 숲 보스 처치 1/3"
+        left: info ? info.left : [],       // 아직 못 잡은 보스 이름들
       });
     }
     return list;
@@ -82,7 +104,7 @@ const Portal = {
       const pick = list[this.cursor];
       delete P.Space; delete P.Enter;
       if (pick.here) { this.say('지금 있는 곳이다'); Sound.play('error'); return; }
-      if (!pick.ok) { this.say(pick.need + ' 처치 필요'); Sound.play('error'); return; }
+      if (!pick.ok) { this.say('남은 보스 ' + pick.left.join(' · ')); Sound.play('error'); return; }
       this.close();
       Game.beginTransition(() => Game.travel(pick.id));
       return;
@@ -109,7 +131,7 @@ const Portal = {
 
   drawSealed(ctx, sx, sy, next) {
     UI.drawText(ctx, '봉인됨', sx, sy - 52, '#8f9aa8', true);
-    if (next && next.need) UI.drawText(ctx, next.need + ' 처치 필요', sx, sy - 44, '#ff6b6b', true);
+    if (next && next.need) UI.drawText(ctx, next.need, sx, sy - 44, '#ff6b6b', true);
   },
 
   /* ── 창 ──────────────────────────────────────────────── */
@@ -140,7 +162,7 @@ const Portal = {
         const lv = it.range[0] + '~' + it.range[1] + '레벨';
         UI.drawText(ctx, lv, x + w - 12 - UI.textWidth(lv), ry, '#8f9aa8');
       } else {
-        const need = it.need + ' 처치 필요';
+        const need = it.need;
         UI.drawText(ctx, need, x + w - 12 - UI.textWidth(need), ry, '#c05a5a');
       }
       // 둘째 줄 — 잠긴 곳만, 왜 못 가는지 한 번 더 또렷하게는 않는다 (줄이 빽빽해진다)

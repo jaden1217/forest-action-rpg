@@ -316,7 +316,7 @@ const Events = {
     ctx.fillStyle = col;
     ctx.fillRect(x + Util.clamp(Math.round(w * this.time), 0, w - 2), y - 1, 2, 5);
 
-    const phase = { dawn: '새벽', day: '낮', dusk: '저녁', night: '밤' }[this.phase];
+    const phase = { dawn: '새벽', day: '낮', dusk: '황혼', night: '밤' }[this.phase];
     UI.drawText(ctx, phase, x + w + 4, y - 1, col, false);
 
     if (this.storm > 0) {

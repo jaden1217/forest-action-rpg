@@ -5,7 +5,7 @@
    마을은 "돌아오는 곳"이다. 사냥을 나가 전리품을 모아 오면
    팔고(상인) · 박고(대장간) · 빚고(연금술사) · 맡기고(창고) 다시 나간다.
 
-     대장장이  강화·속성 부여·제작 — 보스 하나를 잡아야 이사 온다
+     대장장이  강화·속성 부여·제작 — 작열하는 사막에 들어가야 이사 온다
      연금술사  포션·해독제 제작 — 전리품 50개를 팔아야 이사 온다
      창고      가방 밖 보관 — 처음부터 있다 (맡기는 데 조건은 없다)
      귀환 주문 B 를 누르고 5초 동안 피해를 받지 않으면 마을로 순간이동한다 (보스 방 안에서는 안 된다)
@@ -50,6 +50,8 @@ const Village = {
   stash: [],
   // 지금까지 판 전리품 개수 (값이 아니라 개수 — 연금술사 이사 조건)
   lootSold: 0,
+  // 작열하는 사막에 한 번이라도 들어갔는가 (대장장이 이사 조건)
+  desertSeen: false,
   // 이사 알림을 이미 띄웠는가 (세션당 한 번 + 저장에 남긴다)
   announced: {},
 
@@ -79,6 +81,7 @@ const Village = {
     this.recall = null;
     this.stash = [];
     this.lootSold = 0;
+    this.desertSeen = false;
     this.announced = {};
     this.stashOpen = false;
     this.stashCursor = 0;
@@ -151,8 +154,29 @@ const Village = {
     return Object.keys(Game.bossSlain).length;
   },
 
+  // 대장장이는 작열하는 사막에 처음 들어간 뒤로 이사 온다 (그 뒤로는 숲 마을에도 있다)
   smithHome() {
-    return this.bossCount() >= (CONFIG.village ? CONFIG.village.smithNeedBoss : 1);
+    return !!this.desertSeen;
+  },
+
+  /* 사막에 들어갔다고 적는다 — Game.travel 이 맵을 세우기 **전에** 부른다.
+     그래야 사막 마을을 세울 때 Forge.place 가 대장장이를 바로 세운다. */
+  markMapEntered(mapId) {
+    const need = CONFIG.village ? CONFIG.village.smithNeedMap : 'desert';
+    if (mapId === need) this.desertSeen = true;
+  },
+
+  /* 예전 저장(이 값이 없던 때)에서 사막에 갔었는지 짐작한다 —
+     지금 사막·설원에 있거나, 사막·설원의 보스를 잡았으면 갔던 것이다 */
+  guessDesertSeen(saved) {
+    if (!saved) return false;
+    if (saved.map && saved.map !== 'forest') return true;
+    const slain = saved.bossSlain || {};
+    for (const id in CONFIG.maps) {
+      if (id === 'forest') continue;
+      if ((CONFIG.maps[id].caves || []).some(c => slain[c.boss])) return true;
+    }
+    return false;
   },
 
   alchemistHome() {
@@ -286,7 +310,16 @@ const Village = {
     const near = CONFIG.village.interactRange + 8;
     for (const p of World.props) {
       if (!p.sign) continue;
-      if (Util.dist(player.x, player.y, p.x, p.y) < near) continue;   // F 안내가 뜰 거리면 비켜준다
+      if (Util.dist(player.x, player.y, p.x, p.y) < near) {
+        // 아직 이사 전인 시설에 다가가면, F 안내 대신 무엇을 하면 열리는지 띄운다
+        const lock = this.lockText(p);
+        if (lock) {
+          const sx = Math.round(p.x - cam.x), sy = Math.round(p.y - cam.y);
+          const y = Math.max(CONFIG.village.signMinY, sy - (p.sign.dy || 26));
+          UI.drawText(ctx, lock, sx, y, p.sign.color, true);
+        }
+        continue;   // 열린 시설은 F 안내가 뜰 거리라 간판을 비켜준다
+      }
       // 대장간 간판은 모루 위인데 안내는 옆에 선 대장장이 위라, 거리만 재면 왼쪽에서 다가갈 때 둘이 겹친다
       if (p.anvil && Game.forgePrompt) continue;
       const sx = Math.round(p.x - cam.x), sy = Math.round(p.y - cam.y);
@@ -379,6 +412,17 @@ const Village = {
     UI.drawText(ctx, 'F  창고', sx, sy - 24, '#e8dcc0', true);
   },
 
+  /* 잠긴 시설 안내 — 모루·연금술 탁자는 처음부터 있는데 주인은 조건을 채워야 온다.
+     예전엔 가까이 가도 아무 말이 없어서 고장 난 줄 알았다. 다가가면 여는 법을 알려준다. */
+  lockText(p) {
+    if (p.anvil && !this.smithHome()) return '작열하는 사막에 들어가면 잠금해제';
+    if (p.alchemyBench && !this.alchemistHome()) {
+      const need = CONFIG.village ? CONFIG.village.alchemistNeedLootSold : 50;
+      return `전리품 ${need}개를 팔면 잠금해제 (${Math.min(this.lootSold, need)}/${need})`;
+    }
+    return null;
+  },
+
   // 빈 대장간·빈 탁자 안내 (아직 이사 전)
   drawEmptySigns(ctx, cam) {
     if (!this.smithHome() && World.time % 1 < 0.6) {
@@ -386,7 +430,7 @@ const Village = {
       if (n) {
         // smith 자리가 비어 있으면 모루 쪽에 표시 — Forge.place 가 NPC를 안 둔 경우
       } else if (typeof World !== 'undefined') {
-        // 모루 근처에 "보스를 잡으면 대장장이가 온다"는 느낌만 미니맵·배너로 대신한다
+        // 모루 근처에 "사막에 들어가면 대장장이가 온다"는 느낌만 미니맵·배너로 대신한다
       }
     }
   },
@@ -1073,12 +1117,15 @@ const Village = {
       // 빈칸은 null 로 — 자리까지 그대로 남는다
       stash: this.stash.slice(0, CONFIG.stash.maxItems).map(s => s ? Object.assign({}, s) : null),
       lootSold: this.lootSold | 0,
+      desertSeen: !!this.desertSeen,
       announced: Object.assign({}, this.announced),
     };
   },
 
   deserialize(data, player) {
     const stashOpen = this.stashOpen, alchemyOpen = this.alchemyOpen;
+    // 사막 입장 여부는 Game.startGame 이 맵을 세우기 전에 이미 얹었다 (옛 저장은 짐작까지 해서) — 지우지 않는다
+    const desertSeen = !!this.desertSeen;
     // 구역은 World.init → place() 가 이미 잡아뒀다. reset() 이 지우지 않게 들고 있는다
     // (안 그러면 불러오기 직후부터 안전구역 판정 전체가 죽는다)
     const keepZone = this.zone, keepZones = this.zones;
@@ -1089,6 +1136,7 @@ const Village = {
     this.zones = keepZones || {};
     if (!data) return;
     this.lootSold = Math.max(0, data.lootSold | 0);
+    this.desertSeen = desertSeen;
     this.announced = Object.assign({}, data.announced || {});
     if (Array.isArray(data.stash)) {
       // 칸 자리를 지킨다 — 빈칸(null)이나 이제 없는 물건은 빈칸으로 남긴다

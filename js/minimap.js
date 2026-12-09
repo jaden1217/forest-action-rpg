@@ -161,17 +161,93 @@ const Minimap = {
       put(s.x, s.y, difficultyColor(s.level, player.level), 1);
     }
 
-    // 플레이어는 흰 십자로 늘 그려서 점들 사이에서도 바로 찾을 수 있다 (깜빡이지 않는다)
-    {
-      const mx = Math.floor(player.x / T) - sx, my = Math.floor(player.y / T) - sy;
-      if (mx < 0 || my < 0 || mx >= bw || my >= bh) return;
-      const px = ox + mx * scale, py = oy + my * scale;
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px, py, scale, scale);
-      ctx.fillRect(px - scale, py, scale, scale);
-      ctx.fillRect(px + scale, py, scale, scale);
-      ctx.fillRect(px, py - scale, scale, scale);
-      ctx.fillRect(px, py + scale, scale, scale);
+    this.drawBossCaves(ctx, ox, oy, sx, sy, bw, bh, scale);
+
+    this.drawPlayerMark(ctx, ox, oy, sx, sy, bw, bh, scale, player);
+  },
+
+  /* 플레이어 — 예전엔 흰 십자였는데, 쉬운 몬스터 점(흰색)이 잔뜩 깔리면 그 사이에 묻혔다.
+     몬스터·드랍·엘리트 어디에도 안 쓰는 **분홍**으로, 팔을 두 칸씩 늘린 큰 십자에 어두운 테두리를 두르고,
+     둘레에 퍼져 나가는 고리를 1초마다 띄운다. 깜빡이지 않는다 (사라지는 순간이 없게). */
+  PLAYER_COLOR: '#ff4fd8',
+
+  drawPlayerMark(ctx, ox, oy, sx, sy, bw, bh, scale, player) {
+    const T = CONFIG.TILE;
+    const mx = Math.floor(player.x / T) - sx, my = Math.floor(player.y / T) - sy;
+    if (mx < 0 || my < 0 || mx >= bw || my >= bh) return;
+    const u = scale;
+    const px = ox + mx * u, py = oy + my * u;   // 가운데 칸의 왼쪽 위
+    const arm = 2;                               // 가운데에서 팔이 뻗는 칸 수
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(ox, oy, bw * scale, bh * scale);    // 지도 밖으로 넘치지 않게
+    ctx.clip();
+
+    // 퍼지는 고리 — 1.2초마다 가운데에서 바깥으로 번지며 옅어진다
+    const t = (World.time % 1.2) / 1.2;
+    const r = Math.round((3 + t * 5) * u);
+    ctx.globalAlpha = 1 - t;
+    ctx.strokeStyle = this.PLAYER_COLOR;
+    ctx.lineWidth = Math.max(1, u);
+    ctx.strokeRect(px + u / 2 - r, py + u / 2 - r, r * 2, r * 2);
+    ctx.globalAlpha = 1;
+
+    // 어두운 테두리 (십자보다 한 칸씩 두껍게)
+    ctx.fillStyle = '#0b0d12';
+    ctx.fillRect(px - (arm + 1) * u, py - u, (arm * 2 + 3) * u, u * 3);
+    ctx.fillRect(px - u, py - (arm + 1) * u, u * 3, (arm * 2 + 3) * u);
+    // 분홍 십자
+    ctx.fillStyle = this.PLAYER_COLOR;
+    ctx.fillRect(px - arm * u, py, (arm * 2 + 1) * u, u);
+    ctx.fillRect(px, py - arm * u, u, (arm * 2 + 1) * u);
+    // 한가운데는 흰 점 — 정확한 자리
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(px, py, u, u);
+    ctx.restore();
+  },
+
+  /* 보스 동굴 — 안개와 상관없이 **늘** 해골로 찍는다.
+     어디에 보스가 있는지는 처음부터 알려주고, 가는 길은 직접 밝히게 한다.
+     아직 못 잡은 보스는 붉게, 잡은 보스는 회색으로 가라앉힌다. */
+  SKULL: [
+    '.###.',
+    '#####',
+    '#.#.#',
+    '#####',
+    '.#.#.',
+  ],
+
+  drawBossCaves(ctx, ox, oy, sx, sy, bw, bh, scale) {
+    if (World.isArena || !World.caves) return;
+    const T = CONFIG.TILE;
+    // 구석 미니맵은 1픽셀 도트, 전체 지도는 배율만큼 키운다
+    const u = Math.max(1, scale);
+    const rows = this.SKULL, n = rows.length;
+    for (let i = 0; i < World.caves.length; i++) {
+      const cave = World.caves[i];
+      if (!cave) continue;
+      const mx = Math.floor(cave.x / T) - sx, my = Math.floor(cave.y / T) - sy;
+      if (mx < 0 || my < 0 || mx >= bw || my >= bh) continue;
+      const key = Game.bossKey(i);
+      const slain = !!(key && Game.bossSlain && Game.bossSlain[key]);
+      // 해골 한가운데가 동굴 자리에 오게
+      const cx = ox + mx * scale + Math.floor(scale / 2), cy = oy + my * scale + Math.floor(scale / 2);
+      const left = cx - Math.floor(n * u / 2), top = cy - Math.floor(n * u / 2);
+      // 어두운 테두리 — 밝은 모래·눈 위에서도 보이게. 지도 밖으로는 넘치지 않게 자른다
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ox, oy, bw * scale, bh * scale);
+      ctx.clip();
+      ctx.fillStyle = '#17110d';
+      ctx.fillRect(left - u, top - u, (n + 2) * u, (n + 2) * u);
+      ctx.fillStyle = slain ? '#8f9aa8' : '#ff5a4a';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < rows[r].length; c++) {
+          if (rows[r][c] === '#') ctx.fillRect(left + c * u, top + r * u, u, u);
+        }
+      }
+      ctx.restore();
     }
   },
 };

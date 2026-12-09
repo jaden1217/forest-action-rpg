@@ -39,7 +39,7 @@ const Forge = {
   },
 
   /* ── 대장간 세우기 — 상인 반대편, 게시판과 나란히 ──
-     거점 10주차: 보스 하나를 잡기 전에는 모루만 있고 대장장이가 없다. */
+     거점 10주차: 작열하는 사막에 들어가기 전에는 모루만 있고 대장장이가 없다. */
   place() {
     const s = Village.spot('forge'), x = s.x, y = s.y;
     const anvil = World.addProp(SPRITES.anvil, x, y, { solid: [9, 3, 5], footHeight: 3 });

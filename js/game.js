@@ -120,6 +120,11 @@ const Game = {
       Village.lootSold = Math.max(0, saved.village.lootSold | 0);
       Village.announced = Object.assign({}, saved.village.announced || {});
     }
+    // 대장장이 이사 여부 (사막에 들어갔는가) — 이 값이 없던 옛 저장은 지금 맵·잡은 보스로 짐작한다
+    if (typeof Village !== 'undefined' && saved) {
+      const v = saved.village;
+      Village.desertSeen = (v && typeof v.desertSeen === 'boolean') ? v.desertSeen : Village.guessDesertSeen(saved);
+    }
     World.init(this.seed, (saved && CONFIG.maps[saved.map]) ? saved.map : 'forest');
     Minimap.build();
     FX.reset();
@@ -390,6 +395,9 @@ const Game = {
     FX.reset();
     Items.reset();
 
+    // 작열하는 사막에 처음 들어서면 대장장이가 이사 온다 — 맵을 세우기 전에 적어야 사막 마을에도 선다
+    if (typeof Village !== 'undefined' && Village.markMapEntered) Village.markMapEntered(mapId);
+
     const saved = this.mapStates[mapId];
     if (saved) {
       World.restore(saved.world);
@@ -417,6 +425,9 @@ const Game = {
     this.updateCamera(true);
     FX.burst(p.x, p.y, 30, ['#5ff0ff', '#ffffff', '#2a8fa0'], { speed: 80, life: 0.7, gravity: -20 });
     Sound.play('caveOut');
+    /* 사막에 처음 들어선 순간 대장장이가 온다는 걸 바로 알린다.
+       접어뒀던 숲으로 돌아올 때도 여기서 빈 모루 옆에 대장장이를 세운다 */
+    if (typeof Village !== 'undefined') Village.checkMoveIns(false);
   },
 
   // 상인 앞에서 F — 무기 줍기와 동굴 입장이 먼저이고, 둘 다 아니면 상점이다
@@ -624,7 +635,7 @@ const Game = {
             FX.flash('#ffd93d', 0.3, 0.5);
             Sound.play('levelup');
           }
-          // 대장장이 이사 조건 — 보스 하나면 마을로 온다
+          // 이사 조건을 다시 본다 (대장장이는 이제 사막 입장이 조건이라 여기서 오지는 않는다)
           if (typeof Village !== 'undefined') Village.checkMoveIns(false);
         }
       } else if (!this.inArena) {
