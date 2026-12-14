@@ -112,7 +112,7 @@ const Gear = {
     return { stats: g, counts: counts };
   },
 
-  /* 켜지는 고유 효과 — 입은 전설 장비와 보스의 전설 무기에서 모은다.
+  /* 켜지는 고유 효과 — 입은 전설 장비와 보스의 신화 무기에서 모은다.
      수치가 아니라 규칙이라 합산하지 않고 "켜져 있는가"만 본다 */
   uniquesOf(gear, weaponLegend) {
     const uniq = {};

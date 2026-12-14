@@ -26,7 +26,7 @@ class Player {
     // 장비 — 한 번에 하나의 무기만 든다. 종류는 성능이 같고, 위력은 무기 레벨이 정한다
     this.weapon = CONFIG.equipment.startWeapon;
     this.weaponLevel = CONFIG.equipment.startWeaponLevel;
-    // 보스의 전설 무기라면 그 보스 키 (CONFIG.weapons.legends) — 이름·고유 효과·무지개 연출이 여기서 나온다
+    // 보스의 신화 무기라면 그 보스 키 (CONFIG.weapons.legends) — 이름·고유 효과·무지개 연출이 여기서 나온다
     this.weaponLegend = null;
     // 대장간에서 박은 속성 (flame / frost / shock / venom) — 무기 한 자루에 하나
     this.weaponElement = null;
@@ -232,7 +232,7 @@ class Player {
 
       if (spec.id === 'spin') this.spinAngle += dt * 20;
       if (this.weaponLegend) {
-        // 전설 무기는 칼끝에서 무지개 알갱이가 흩날린다
+        // 신화 무기는 칼끝에서 무지개 알갱이가 흩날린다
         const t = this.skillTipAngle(spec, elapsed), r = spec.id === 'spin' ? 23 : 22;
         FX.burst(this.x + Math.cos(t) * r, this.y - 1 + Math.sin(t) * r, 2, CONFIG.weapons.rainbow,
           { speed: 22, life: 0.35, gravity: -10, size: 1 });
@@ -498,7 +498,7 @@ class Player {
   }
 
   weaponLabel() {
-    // 전설 무기는 보스에게서 따 온 이름으로
+    // 신화 무기는 보스에게서 따 온 이름으로
     const L = this.weaponLegend && CONFIG.weapons.legends[this.weaponLegend];
     return (L ? L.name : this.weaponSpec().name) + ' ' + this.weaponLevel + '레벨';
   }
@@ -633,7 +633,7 @@ class Player {
         const tip = this.weaponTip();
         FX.burst(tip.x, tip.y, 6, ['#ffe066', '#ffffff', '#ffb35c'], { speed: 40, life: 0.26, gravity: 0, size: 1 });
       }
-      // 전설 무기는 칼끝에서 무지개 알갱이가 흩날린다
+      // 신화 무기는 칼끝에서 무지개 알갱이가 흩날린다
       if (this.weaponLegend) {
         const tip = this.weaponTip();
         FX.burst(tip.x, tip.y, 2, CONFIG.weapons.rainbow, { speed: 18, life: 0.32, gravity: -10, size: 1 });
@@ -977,10 +977,10 @@ class Player {
     this.weaponLevel = level;
     this.weaponLegend = legend;
     this.weaponElement = element;
-    this.recalcStats();   // 전설 무기는 고유 효과를 들고 온다
+    this.recalcStats();   // 신화 무기는 고유 효과를 들고 온다
     const color = this.weaponColor();
     FX.number(this.x, this.y - 22, this.weaponLabel() + '!', color);
-    // 전설 무기는 조용히 손에 들어온다 (바닥 오라가 이미 충분히 화려하다)
+    // 신화 무기는 조용히 손에 들어온다 (바닥 오라가 이미 충분히 화려하다)
     if (!legend) FX.burst(this.x, this.y, 12, [color, '#ffffff'], { speed: 50, life: 0.45, gravity: 60 });
     Sound.play('pickup');
     // 휘두르는 도중에 바뀌면 판정이 꼬이므로 자세를 리셋한다
@@ -1194,7 +1194,7 @@ class Player {
     ctx.restore();
   }
 
-  /* ── 전설 무기 전용 연출 ──
+  /* ── 신화 무기 전용 연출 ──
      궤적 도트를 무지개색 실루엣으로 조금 크게 한 번 더 깔아 빛나는 테두리를 만들고,
      무기가 지나온 각도에 반투명 잔상을 두 장 남긴다. 색은 이름표처럼 시간 따라 흐른다. */
   rainbowNow(offset) {
@@ -1308,7 +1308,7 @@ class Player {
       const k = this.sweepFrame(s.dir * Util.angleDiff(a, base), 1.5, p > 0.85);
       arc = k >= 0 ? SPRITES.finisher[s.dir > 0 ? 0 : 1][slashIndex(base)][k] : null;
     }
-    // 전설 무기는 궤적 둘레가 무지개로 빛나고 잔상이 따라온다
+    // 신화 무기는 궤적 둘레가 무지개로 빛나고 잔상이 따라온다
     if (arc && grow) this.drawRainbowGlow(ctx, arc, sx, sy, 1.25);
     if (arc) ctx.drawImage(arc, sx - arc.width / 2, sy - arc.height / 2);
     if (grow) this.drawAfterimages(ctx, sx, sy, this.weaponSprite(), a, -20, 0.42 * s.dir);

@@ -113,12 +113,12 @@ const Save = {
 
     if (CONFIG.weapons[s.weapon]) {
       player.weapon = s.weapon;
-      // 예전 저장의 '성장 무기'는 그 종류의 숲 보스 전설로 (레벨은 갖고 있던 것과 전설 레벨 중 높은 쪽)
+      // 예전 저장의 '성장 무기'는 그 종류의 숲 보스 신화 무기로 (레벨은 갖고 있던 것과 신화 무기 레벨 중 높은 쪽)
       const held = { weapon: s.weapon, legend: s.weaponLegend, growing: s.weaponGrowing, level: s.weaponLevel };
       player.weaponLegend = legendKeyOf(held);
       player.weaponLevel = Util.clamp(player.weaponLegend ? legendLevelOf(held, player.weaponLegend) : (s.weaponLevel || 1), 1, CONFIG.weapons.levelMult.length);
       player.weaponElement = CONFIG.forge.elements[s.weaponElement] ? s.weaponElement : null;
-      player.recalcStats();       // 전설 무기의 고유 효과까지 반영한다
+      player.recalcStats();       // 신화 무기의 고유 효과까지 반영한다
     }
 
     // 저장된 자리가 막혀 있으면(설정을 바꿔 지형이 달라진 경우) 시작 지점으로 되돌린다

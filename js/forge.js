@@ -145,7 +145,7 @@ const Forge = {
       });
     }
     list.push({ id: null, name: '속성 지우기', color: '#8f9aa8', remove: true, ok: !!player.weaponElement });
-    // 강화 — 든 무기와 입은 장비마다 한 줄. 골드만 든다 (전설 무기도 레벨이 고정이라 똑같이 올릴 수 있다)
+    // 강화 — 든 무기와 입은 장비마다 한 줄. 골드만 든다 (신화 무기도 레벨이 고정이라 똑같이 올릴 수 있다)
     for (const t of this.upgradeTargets(player)) {
       const gold = this.upgradeCost(t.level);
       list.push({

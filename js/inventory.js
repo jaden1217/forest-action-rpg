@@ -171,7 +171,7 @@ const Inventory = {
     return this.spec(s.id).name;
   },
 
-  // 가방 속 무기의 레벨 (전설 무기도 이제 고정 레벨이다)
+  // 가방 속 무기의 레벨 (신화 무기도 이제 고정 레벨이다)
   weaponLevel(player, s) {
     return s.level;
   },
@@ -521,7 +521,7 @@ const Inventory = {
   },
 
   /* 칸 하나 — 바탕, 그림, 판정 세모, 테두리. 창고 창도 같은 칸을 쓴다 (Village.drawStashWindow).
-     테두리는 커서가 먼저고, 그다음 전설 무기는 무지개, 희귀·전설 장비는 등급 색 —
+     테두리는 커서가 먼저고, 그다음 신화 무기는 무지개, 희귀·전설 장비는 등급 색 —
      칸 테두리만 봐도 귀한 것을 가려낼 수 있다.
      세모는 지금 입은 것보다 나은지(초록) 못한지(빨강) — 칸을 하나씩 열어 보지 않아도 된다 */
   drawSlot(ctx, player, s, sx, sy, size, selected) {
@@ -690,7 +690,7 @@ const Inventory = {
 
   /* ── 비교 표 ─────────────────────────────────────────────
      drawCompare 는 그리기만 하고, 무엇을 적을지는 장비와 무기가 각자 만든다.
-       name, nameColor, legend   고른 것의 이름 (전설 무기는 무지개)
+       name, nameColor, legend   고른 것의 이름 (신화 무기는 무지개)
        sub                       등급·칸·레벨 또는 평타 모양
        versus                    [지금 입은 것의 이름, 색]
        verdict, head             판정, 표의 첫 열 머리

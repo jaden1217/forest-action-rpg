@@ -1,7 +1,7 @@
 'use strict';
 
 /* 모래벌레 — 땅속으로 다가와 발밑에서 솟구친다.
-   땅속에 있을 때는 모래 언덕만 보이고 때릴 수 없다. 언덕이 멈추고 들썩이면(예고) 곧 솟구치므로
+   땅속에 있을 때는 바닥의 X 자 자국만 보이고 때릴 수 없다. 자국이 멈추고 떨리면(예고) 곧 솟구치므로
    그 자리에서 비켜야 한다. 솟구친 뒤 잠깐 밖에 나와 느릿느릿 기어오는데, 그때가 때릴 틈이다.
 
    상태 흐름
@@ -122,10 +122,10 @@ class Sandworm extends Enemy {
   drawBody(ctx, sx, sy) {
     const cfg = CONFIG.sandworm;
     if (this.underground) {
-      // 모래 언덕 — 예고 때는 좌우로 들썩이고 조금 부푼다
+      // 바닥의 X 자 자국만 미끄러진다 (볼록한 모래 언덕은 없앴다 — 12-14). 예고 때는 좌우로 떨리고 조금 커진다
       const jitter = this.state === 'rise' ? Math.round(Math.sin(World.time * 40) * this.shake) : 0;
       const grow = this.state === 'rise' ? 1 + (1 - this.timer / cfg.windup) * 0.3 : (this.state === 'burrow' ? 0.8 : 1);
-      const cv = Creatures.wormMound(Math.round(16 * this.scale * grow));
+      const cv = Creatures.wormMark(Math.round(16 * this.scale * grow));
       const top = Creatures.blit(ctx, cv, sx + jitter, sy);
       if (this.state === 'rise') this.drawWarning(ctx, sx, top, 1 - this.timer / cfg.windup);
       UI.drawText(ctx, this.level + '레벨', sx, top - 5, this.labelColor, true);

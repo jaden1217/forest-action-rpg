@@ -4,7 +4,7 @@
 
 // 몬스터의 최대 레벨 (바닥에 떨어지는 무기도 잡은 몬스터 레벨을 따르므로 여기까지)
 const LEVEL_MAX = 23;
-/* 무기 레벨 표의 끝. 보스의 전설 무기(보스 레벨 + 10)와 대장간 강화가
+/* 무기 레벨 표의 끝. 보스의 신화 무기(보스 레벨 + 10)와 대장간 강화가
    23을 넘어 계속 세져야 한다. 사막 몬스터(24~40)가 떨구는 무기도 자기 레벨을 그대로 따른다. */
 const WEAPON_LEVEL_MAX = 60;
 
@@ -12,7 +12,7 @@ const WEAPON_LEVEL_MAX = 60;
    몬스터 색은 종류가 정하고(ENEMY_COLORS), 위험도는 이름표 색이 알려준다.
    (1~4 / 5~8 / 9~13 / 14~18 / 19~23 — 숲, 24~29 / 30~35 / 36~ — 사막) */
 const LEVEL_TIER_BREAKS = [4, 8, 13, 18, 23, 29, 35, 41, 48, 54];
-/* 보스의 전설 무기 한 자루 — { key, weapon, level, name, unique }.
+/* 보스의 신화 무기 한 자루 — { key, weapon, level, name, unique }.
    종류는 그 맵에서 몇 번째 보스인가로 (첫째 단검, 둘째 검, 셋째 도끼), 레벨은 보스 레벨 + 10 */
 function legendSpec(bossKey) {
   const L = CONFIG.weapons.legends[bossKey], boss = CONFIG.bosses[bossKey];
@@ -29,8 +29,8 @@ function legendSpec(bossKey) {
   };
 }
 
-/* 저장된 무기 칸·바닥 무기의 전설 표식을 읽는다.
-   예전의 '성장 무기'(growing)는 그 종류의 숲 보스 전설로 바꿔 읽는다 (SLIMELORD → SLIME MONARCH 등) */
+/* 저장된 무기 칸·바닥 무기의 신화 표식을 읽는다.
+   예전의 '성장 무기'(growing)는 그 종류의 숲 보스 신화 무기로 바꿔 읽는다 (SLIMELORD → SLIME MONARCH 등) */
 function legendKeyOf(s) {
   if (!s) return null;
   if (CONFIG.weapons.legends[s.legend]) return s.legend;
@@ -38,7 +38,7 @@ function legendKeyOf(s) {
   return null;
 }
 
-// 전설 무기의 레벨 — 예전 성장 무기를 읽을 때는 저장된 레벨과 전설 레벨 중 높은 쪽 (갖고 있던 힘을 잃지 않게)
+// 신화 무기의 레벨 — 예전 성장 무기를 읽을 때는 저장된 레벨과 신화 무기 레벨 중 높은 쪽 (갖고 있던 힘을 잃지 않게)
 function legendLevelOf(s, key) {
   const L = legendSpec(key);
   const saved = Math.max(1, Math.round((s && (s.level || s.weaponLevel)) || 1));
@@ -470,7 +470,7 @@ const CONFIG = {
     comboWindow: 0.45,   // 공격이 끝나고 이 안에 다시 휘두르면 이어 치기가 이어진다 (넘기면 첫 타부터)
 
     /* 무기 레벨 — 레벨당 +2.5% 로 아주 완만하다 (L1 x1.00 -> L23 x1.55 -> L36 x1.875 -> L60 x2.475).
-       바닥 드랍은 몬스터 레벨을 따르고, 보스의 전설 무기는 보스 레벨 + 10 이다.
+       바닥 드랍은 몬스터 레벨을 따르고, 보스의 신화 무기는 보스 레벨 + 10 이다.
        이 게임은 무기가 아니라 플레이어 레벨이 중심이므로, 무기는 거들 뿐이다.
        좋은 무기를 주우면 조금 수월해지지만, 진짜로 강해지는 건 레벨업이다. */
     levelMult: (function () {
@@ -480,7 +480,7 @@ const CONFIG = {
     })(),
     // 칼날 색 — 레벨이 아니라 색 등급(levelTier)으로 고른다
     levelColor: ['#c8d0d8', '#8fe0a8', '#7ec8ff', '#c79ce8', '#ffb35c', '#ffb08a', '#f0f4f8', '#b48fd8', '#9fe8ff', '#7dffe0', '#fff2a0'],
-    /* 보스의 전설 무기 — 보스가 확률로 떨구는 이름 있는 무기.
+    /* 보스의 신화 무기 — 보스가 확률로 떨구는 이름 있는 무기.
        **종류는 그 맵에서 몇 번째 보스인가**가 정한다 (legendOrder: 첫째 단검, 둘째 검, 셋째 도끼),
        **레벨은 보스 레벨 + legendLevelBonus** 로 고정이다 (예전 '성장 무기'는 내 레벨을 따라 올랐다).
        이름표가 무지개로 흐르고, 바닥에선 오라가 돌고, 휘두르면 무지개 잔상이 남는 것은 그대로다.
@@ -509,7 +509,7 @@ const CONFIG = {
       chief:    { name: '설붕', unique: 'secondWind' },
       colossus: { name: '혹한', unique: 'aegis' },
     },
-    /* 전설 무기의 이름표와 바닥 오라에 쓰는 무지개.
+    /* 신화 무기의 이름표와 바닥 오라에 쓰는 무지개.
        hsl 로 매끈하게 돌리지 않고 일곱 색을 딱딱 끊어 쓴다 — 도트 그림에는 이쪽이 어울린다 */
     rainbow: ['#ff5c5c', '#ffb35c', '#ffe066', '#7dff8a', '#5cd8ff', '#8f8fff', '#e08fff'],
   },
@@ -679,7 +679,7 @@ const CONFIG = {
       shadeLevel: 2,               // 그늘 없음 (사막은 늘 볕이 든다)
 
       /* 보스 동굴 셋 — 가까운 것부터 여왕 전갈 -> 가시 폭군 -> 모래의 군주.
-         **이 순서가 곧 '몇 번째 보스인가'다** (전설 무기: 첫째 단검, 둘째 검, 셋째 도끼).
+         **이 순서가 곧 '몇 번째 보스인가'다** (신화 무기: 첫째 단검, 둘째 검, 셋째 도끼).
            slot  방향 칸 — 120도씩 벌린 셋 중 어느 쪽인가 (안 적으면 순서 그대로)
            late  나중에 생긴 동굴 — 먼저 있던 동굴과 랜드마크를 다 놓은 뒤에 따로 자리를 잡는다.
                  그래야 예전 저장의 사막(군주의 동굴·보물 상자 자리)이 한 칸도 바뀌지 않는다 */
@@ -1110,7 +1110,7 @@ const CONFIG = {
        설원  서리 망령왕 52 · 설인 족장 58     · 만년빙 거상 64
      수치는 아홉 다 같은 자에 맞췄다 — **몸통 한 대에 같은 레벨 플레이어 체력의 20% 안팎,
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
-     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 전설 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%). */
+     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 신화 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%). */
   bosses: {
     /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
        맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
@@ -1125,7 +1125,7 @@ const CONFIG = {
       speed: 26,              // 평소엔 느릿느릿 다가온다 (작아질수록 빨라진다)
       detect: 260,
       contactCooldown: 1.0,
-      reward: { chance: 0.20, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
+      reward: { chance: 0.20, potions: 6, trophy: 'slimeCore' },   // 신화 무기 — 숲 첫째: 단검 부식 L22
 
       idleTime: [0.9, 1.7],   // 패턴과 패턴 사이 쉬는 시간
       shrink: { min: 0.62, quick: 1.6 },   // 체력이 바닥나면 몸집 62%, 걸음·패턴 1.6배 빠르게
@@ -1648,10 +1648,10 @@ const CONFIG = {
     interactRange: 26,      // 상인에게서 이 거리 안이면 말을 걸 수 있다
     potionPrice: 20,
     /* 판매창에서 장비·무기를 팔 때의 값 — 전리품은 자기 value 그대로.
-       장비는 (기본 + 레벨당) x 등급 배수, 무기는 기본 + 레벨당 (전설 무기는 legendMult 배).
+       장비는 (기본 + 레벨당) x 등급 배수, 무기는 기본 + 레벨당 (신화 무기는 legendMult 배).
        사는 값(강화)보다 한참 싸게 잡아서, 줍는 대로 팔아 강화를 다 사 버리지는 못하게 했다 */
     sell: { gearBase: 4, gearPerLevel: 1.2, rarityMult: [1, 1.6, 2.6, 4], weaponBase: 3, weaponPerLevel: 1, legendMult: 5,
-            confirmRarity: 2 },   // 이 등급 이상의 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다
+            confirmRarity: 2 },   // 이 등급 이상의 장비와 신화 무기는 스페이스를 한 번 더 눌러야 팔린다
     upgrades: [
       // 체력·공격력은 20단계까지 오르므로(고원) 오름폭을 낮췄다 (12-14, 1.4 → 아래 값): 0→20단계 합이 각각 약 7만 골드
       { id: 'hp',    name: '최대 체력 +10',    stat: 'maxHp',      gain: 10, basePrice: 40, priceMult: 1.385, maxRank: 10 },
@@ -1765,8 +1765,8 @@ const CONFIG = {
 
      수치가 아니라 **규칙을 바꾸는 한 줄**이어야 한다 — +10% 는 옵션이 할 일이고,
      여기서는 '포션을 마시면 무적', '치명타가 쿨다운을 깎는다' 같은 것만 둔다.
-     보스의 전설 무기 아홉 자루도 같은 목록에서 하나씩 가져간다 (weapons.legends).
-     독니는 전설 무기 '극독'에만 있다 — 장비에는 안 붙는다. */
+     보스의 신화 무기 아홉 자루도 같은 목록에서 하나씩 가져간다 (weapons.legends).
+     독니는 신화 무기 '극독'에만 있다 — 장비에는 안 붙는다. */
   uniques: {
     executioner: { name: '처형자', text: '빈사의 적에게 피해 +50%',      ratio: 0.25, mult: 1.5 },
     thorns:      { name: '가시',      text: '맞으면 주위에 되돌려준다',      ratio: 0.6, radius: 34 },

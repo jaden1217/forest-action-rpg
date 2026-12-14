@@ -592,6 +592,22 @@ const Creatures = {
     });
   },
 
+  /* 땅속 모래벌레의 자국 — 볼록한 언덕 없이 **바닥에 납작한 X 자만** (12-14).
+     솟은 흙더미가 징그럽다는 말이 있어서, 숨어 다닐 때는 모래 위 갈라진 금만 미끄러지게 했다.
+     납작하게 보이도록 세로를 가로의 절반쯤으로 눌렀다. 틈은 어둡고, 그 아래 한 줄은 밝은 모래 */
+  wormMark(W) {
+    return this.get('wmark:' + W, () => {
+      const S = Terrain.R.dsand;
+      const w = Math.max(6, W), h = Math.max(4, Math.round(W * 0.5));
+      const p = new Pix(w + 3, h + 3), x0 = 1, y0 = 1, x1 = w, y1 = h;
+      const dark = '#2a1a12', lit = S[S.length - 1];
+      // 밝은 테두리 먼저 (한 칸 아래), 그 위에 두 칸 굵기의 어두운 틈
+      this.line(p, x0, y0 + 1, x1, y1 + 1, lit); this.line(p, x1, y0 + 1, x0, y1 + 1, lit);
+      for (const dx of [0, 1]) { this.line(p, x0 + dx, y0, x1 + dx, y1, dark); this.line(p, x1 + dx, y0, x0 + dx, y1, dark); }
+      return p.canvas();
+    });
+  },
+
   worm(W, H, flash, lord) {
     return this.get(['worm', W, H, flash ? 1 : 0, lord ? 1 : 0].join(':'), () => {
       const R = lord ? Art.ramp(28, 44, 6, 10, 62) : this.ramp('sandworm', 9, 62);

@@ -8,7 +8,7 @@
            사막·고원 상인은 포션과 체력·공격 강화만 판다 — 사막은 15단계, 고원은 20단계까지 (CONFIG.shop.byMap).
            강화는 살 때마다 랭크가 오르고 값이 뛴다.
      판매  가방 칸이 그대로 보인다. WASD·마우스로 골라 스페이스로 판다. R 은 전리품만 한꺼번에.
-           희귀 이상 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다 (실수로 팔면 되돌릴 수 없다).
+           희귀 이상 장비와 신화 무기는 스페이스를 한 번 더 눌러야 팔린다 (실수로 팔면 되돌릴 수 없다).
      F / Esc 닫기
    골드는 몬스터가 떨구므로, 상점은 "싸운 만큼 조금 더 튼튼해지는" 보조 성장축이다. */
 
@@ -155,7 +155,7 @@ const Shop = {
     return Math.round((c.weaponBase + c.weaponPerLevel * s.level) * (s.legend ? c.legendMult : 1));
   },
 
-  // 실수로 팔면 아까운 것 — 희귀 이상 장비, 전설 무기
+  // 실수로 팔면 아까운 것 — 희귀 이상 장비, 신화 무기
   precious(s) {
     return !!s && ((s.kind === 'gear' && s.rarity >= CONFIG.shop.sell.confirmRarity) || (s.kind === 'weapon' && !!s.legend));
   },

@@ -27,7 +27,7 @@ const Items = {
     const tier = levelTier(enemy.level);
 
     /* 보스 보상
-       포션은 확정으로 여섯 개, 전리품 하나, 그리고 20% 확률로 그 보스의 **전설 무기** (CONFIG.bosses[*].reward.chance).
+       포션은 확정으로 여섯 개, 전리품 하나, 그리고 20% 확률로 그 보스의 **신화 무기** (CONFIG.bosses[*].reward.chance).
        종류는 그 맵에서 몇 번째 보스인가(첫째 단검·둘째 검·셋째 도끼), 레벨은 보스 레벨 + 10 (legendSpec) */
     if (enemy.isBoss) {
       const r = enemy.reward;   // 보스마다 다르다 (CONFIG.bosses[*].reward)
@@ -170,13 +170,13 @@ const Items = {
     d.weapon = weaponId;
     d.element = (opts && opts.element) || null;   // 박아 넣은 속성은 바닥에 둬도 남는다
     d.legend = (opts && CONFIG.weapons.legends[opts.legend]) ? opts.legend : null;
-    if (d.legend) d.life = 1e9;   // 전설 무기는 사라지지 않는다 (보스 보상이 증발하면 안 된다)
+    if (d.legend) d.life = 1e9;   // 신화 무기는 사라지지 않는다 (보스 보상이 증발하면 안 된다)
     // 떨군 몬스터의 레벨을 그대로 따른다 (사막 몬스터는 23을 넘는다). 표 끝(60)이 상한
     d.level = Util.clamp(Math.round(level || 1), 1, CONFIG.weapons.levelMult.length);
     d.amount = 1;
     d.auraTimer = 0;
     this.drops.push(d);
-    // 전설 무기는 떨어지는 순간 무지개가 크게 터져 멀리서도 눈에 띈다
+    // 신화 무기는 떨어지는 순간 무지개가 크게 터져 멀리서도 눈에 띈다
     if (d.legend) {
       FX.burst(d.x, d.y - 4, 36, CONFIG.weapons.rainbow, { speed: 85, life: 0.9, gravity: 40 });
     }
@@ -214,7 +214,7 @@ const Items = {
         d.vy *= Math.pow(0.005, dt);
       }
 
-      // 전설 무기 — 무지개 알갱이가 계속 피어오른다. 바닥에 놓여 있어도 오라가 살아 있다
+      // 신화 무기 — 무지개 알갱이가 계속 피어오른다. 바닥에 놓여 있어도 오라가 살아 있다
       if (d.legend) {
         d.auraTimer -= dt;
         if (d.auraTimer <= 0) {
@@ -371,7 +371,7 @@ const Items = {
     this.spawnWeapon(d.x, d.y, oldId, oldLevel, { pickupDelay: 0.35, legend: oldLegend, element: oldEl });
   },
 
-  /* 전설 무기의 무지개 오라 — 바닥에 옅은 색 원판이 숨쉬듯 커졌다 작아지고,
+  /* 신화 무기의 무지개 오라 — 바닥에 옅은 색 원판이 숨쉬듯 커졌다 작아지고,
      그 둘레를 일곱 색 알갱이가 천천히 돈다. */
   drawAura(ctx, sx, sy, age) {
     const pal = CONFIG.weapons.rainbow;
