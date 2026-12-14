@@ -166,7 +166,8 @@
   const caveOf = key => { for (const id in CONFIG.maps) { const c = CONFIG.maps[id].caves.find(c => c.boss === key); if (c) return { map: CONFIG.maps[id].name, t: c.t }; } };
   for (const key in CONFIG.bosses) {
     const B = CONFIG.bosses[key], bs = enemyStatsAt(CONFIG[B.type].levels, B.level), cave = caveOf(key);
-    const bHp = Math.round(bs.hp * B.hpMult), bAtk = Math.round(bs.atk * B.atkMult);
+    const P = CONFIG.bossPower || { hp: 1, atk: 1 };   // 게임과 같은 배수 (boss_base.js)
+    const bHp = Math.round(bs.hp * B.hpMult * P.hp), bAtk = Math.round(bs.atk * B.atkMult * P.atk);
     const big = BIG[key];
     const patterns = Object.keys(B).filter(k => B[k] && B[k].damageMult).map(k => k + ' ' + Math.round(bAtk * B[k].damageMult)).join(', ');
     section('보스 — ' + B.name + ' (Lv' + B.level + ', ' + cave.map + ' ' + B.lairName + ' t≈' + cave.t + ')',

@@ -252,7 +252,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-14 08:50 by tools/build.js -->
+<!-- built 2026-12-14 08:56 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -1394,7 +1394,11 @@ const CONFIG = {
        설원  서리 망령왕 52 · 설인 족장 58     · 만년빙 거상 64
      수치는 아홉 다 같은 자에 맞췄다 — **몸통 한 대에 같은 레벨 플레이어 체력의 20% 안팎,
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
-     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 신화 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%). */
+     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 신화 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%).
+
+     12-14: 보스가 너무 약하다는 말에 **아홉 모두 체력·공격력 1.3배** (bossPower). 위의 "20% 안팎 / 45~80대" 는
+     1.3배 하기 전의 자다 — 지금은 한 대에 26% 안팎, 평타 60~100대쯤. 패턴 위력·알·덩이·갑옷도 이 두 수를 따라 같이 오른다 */
+  bossPower: { hp: 1.3, atk: 1.3 },
   bosses: {
     /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
        맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
@@ -11552,9 +11556,10 @@ class Boss extends Enemy {
   constructor(x, y, spec, baseLevels) {
     const level = spec.level;
     const base = enemyStatsAt(baseLevels, level);   // 표 밖 레벨(30 등)도 같은 곡선으로
+    const power = CONFIG.bossPower || { hp: 1, atk: 1 };   // 아홉 보스 모두에 곱하는 세기 (12-14 에 1.3배)
     super(x, y, level, {
-      hp: Math.round(base.hp * spec.hpMult),
-      atk: Math.round(base.atk * spec.atkMult),
+      hp: Math.round(base.hp * spec.hpMult * power.hp),
+      atk: Math.round(base.atk * spec.atkMult * power.atk),
       speed: spec.speed,
       detect: spec.detect,
       scale: spec.scale,
@@ -21896,6 +21901,7 @@ const PATCH_NOTES = [
       '다른 땅으로 넘어가면 의뢰가 그 땅의 것으로 바뀐다 (다 한 의뢰는 남는다)',
       '사막·고원 상인은 포션과 최대 체력·공격력 강화만 판다 — 숲 10단계에 이어 사막은 15단계, 고원은 20단계까지',
       '최대 체력·공격력 강화 값이 덜 뛴다 — 20단계까지 다 사면 각각 약 7만 골드',
+      '보스 아홉 모두 체력·공격력 1.3배 — 너무 약했다',
       '모래벌레가 땅속에 숨어 다닐 때 볼록한 모래 언덕 대신 바닥의 X 자 자국만 보인다',
       '보스가 떨구는 무기의 이름을 전설 무기에서 신화 무기로 — 장비의 전설 등급과 헷갈리지 않게',
       '보스가 신화 무기를 떨굴 확률을 20%로 — 숲 10%, 사막·고원 12%였다',

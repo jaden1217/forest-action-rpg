@@ -16,9 +16,10 @@ class Boss extends Enemy {
   constructor(x, y, spec, baseLevels) {
     const level = spec.level;
     const base = enemyStatsAt(baseLevels, level);   // 표 밖 레벨(30 등)도 같은 곡선으로
+    const power = CONFIG.bossPower || { hp: 1, atk: 1 };   // 아홉 보스 모두에 곱하는 세기 (12-14 에 1.3배)
     super(x, y, level, {
-      hp: Math.round(base.hp * spec.hpMult),
-      atk: Math.round(base.atk * spec.atkMult),
+      hp: Math.round(base.hp * spec.hpMult * power.hp),
+      atk: Math.round(base.atk * spec.atkMult * power.atk),
       speed: spec.speed,
       detect: spec.detect,
       scale: spec.scale,
