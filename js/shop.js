@@ -4,7 +4,8 @@
 
    F 로 말을 걸면 시간이 멈추고 상점 창이 열린다 (인벤토리와 같은 방식).
    창은 둘이다 — Tab / 1 / 2 나 위쪽 이름을 눌러 오간다.
-     구매  W / S 고르기, 스페이스 사기. 파는 것은 포션과 '강화' 넷(체력 / 공격 / 포션 상한 / 가방 칸).
+     구매  W / S 고르기, 스페이스 사기. 숲 상인은 포션과 '강화' 넷(체력 / 공격 / 포션 상한 / 가방 칸),
+           사막·고원 상인은 포션과 체력·공격 강화만 판다 — 사막은 15단계, 고원은 20단계까지 (CONFIG.shop.byMap).
            강화는 살 때마다 랭크가 오르고 값이 뛴다.
      판매  가방 칸이 그대로 보인다. WASD·마우스로 골라 스페이스로 판다. R 은 전리품만 한꺼번에.
            희귀 이상 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다 (실수로 팔면 되돌릴 수 없다).
@@ -66,20 +67,27 @@ const Shop = {
   },
 
   /* ── 목록 ──────────────────────────────────────────────
-     첫 줄은 포션, 나머지는 강화. 매번 새로 만들어 값과 랭크가 항상 최신이다. */
+     첫 줄은 포션, 나머지는 강화. 매번 새로 만들어 값과 랭크가 항상 최신이다.
+     **맵마다 다르다** (CONFIG.shop.byMap) — 사막·고원은 포션과 최대 체력·공격력 강화만, 상한은 더 높게 */
   entries(player) {
-    const list = [{
-      id: 'potion', name: '포션', price: CONFIG.shop.potionPrice,
-      detail: player.potions + '/' + player.maxPotions + '개',
-      soldOut: player.potions >= player.maxPotions,
-    }];
+    const m = (CONFIG.shop.byMap || {})[World.mapId];
+    const list = [];
+    if (!m || m.potion !== false) {
+      list.push({
+        id: 'potion', name: '포션', price: CONFIG.shop.potionPrice,
+        detail: player.potions + '/' + player.maxPotions + '개',
+        soldOut: player.potions >= player.maxPotions,
+      });
+    }
     for (const u of CONFIG.shop.upgrades) {
+      if (m && !(u.id in m.upgrades)) continue;   // 이 맵 상인은 안 파는 것
       const rank = player.upgrades[u.id] || 0;
+      const max = m ? m.upgrades[u.id] : u.maxRank;
       list.push({
         id: u.id, name: u.name, spec: u, rank: rank,
         price: this.priceOf(u, rank),
-        detail: rank + '/' + u.maxRank + '단계',
-        soldOut: rank >= u.maxRank,
+        detail: rank + '/' + max + '단계',
+        soldOut: rank >= max,
       });
     }
     return list;
@@ -117,6 +125,7 @@ const Shop = {
     delete P.Mouse;   // 상점에서 쓴 클릭이 닫힌 뒤 공격으로 새어나가지 않게
 
     const list = this.entries(player);
+    this.cursor = Util.clamp(this.cursor, 0, list.length - 1);   // 맵마다 줄 수가 다르다
     if (Input.pressed.KeyW || Input.pressed.ArrowUp) this.cursor = (this.cursor + list.length - 1) % list.length;
     if (Input.pressed.KeyS || Input.pressed.ArrowDown) this.cursor = (this.cursor + 1) % list.length;
 

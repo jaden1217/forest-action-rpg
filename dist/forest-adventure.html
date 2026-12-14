@@ -132,8 +132,15 @@ html, body {
 #patchnotes ul { margin: 0; padding-left: 14px; }
 #patchnotes li { margin: 1px 0; }
 
-/* 튜토리얼 — 버튼은 패치노트 바로 아래(같은 칸), 창은 게임 화면 한가운데 (js/tutorial.js) */
-#patchnotes .tut-btn { color: #ffe066; font-weight: 500; font-size: 10px; padding: 3px 7px; }
+/* 튜토리얼 — 버튼은 패치노트 바로 위(같은 칸)에 그보다 크게, 창은 게임 화면 한가운데 (js/tutorial.js) */
+#patchnotes .tut-btn {
+  color: #ffe066;
+  border-color: #8a7a35;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 12px;
+  letter-spacing: .5px;
+}
 #patchnotes .tut-btn:hover { border-color: #ffe066; color: #fff6c8; }
 .tut-panel {
   position: absolute;
@@ -202,6 +209,7 @@ html, body {
 .tut-body th, .tut-body td { border: 1px solid #2c3627; padding: 3px 6px; text-align: left; vertical-align: top; }
 .tut-body th { background: #1a2317; color: #9be564; font-weight: 600; white-space: nowrap; }
 .tut-body td:first-child { white-space: nowrap; color: #e9f5df; }
+.tut-body td { line-height: 1.55; }
 .tut-foot {
   padding: 4px 10px 6px;
   border-top: 1px solid #2c3627;
@@ -244,7 +252,7 @@ html, body {
 }
 
 </style>
-<!-- built 2026-12-14 08:32 by tools/build.js -->
+<!-- built 2026-12-14 08:46 by tools/build.js -->
 </head>
 <body>
   <div id="stage">
@@ -1386,7 +1394,7 @@ const CONFIG = {
        설원  서리 망령왕 52 · 설인 족장 58     · 만년빙 거상 64
      수치는 아홉 다 같은 자에 맞췄다 — **몸통 한 대에 같은 레벨 플레이어 체력의 20% 안팎,
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
-     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 10~12% 확률로 그 보스의 전설 무기 (weapons.legends 참고). */
+     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 전설 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%). */
   bosses: {
     /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
        맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
@@ -1401,7 +1409,7 @@ const CONFIG = {
       speed: 26,              // 평소엔 느릿느릿 다가온다 (작아질수록 빨라진다)
       detect: 260,
       contactCooldown: 1.0,
-      reward: { chance: 0.10, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
+      reward: { chance: 0.20, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
 
       idleTime: [0.9, 1.7],   // 패턴과 패턴 사이 쉬는 시간
       shrink: { min: 0.62, quick: 1.6 },   // 체력이 바닥나면 몸집 62%, 걸음·패턴 1.6배 빠르게
@@ -1430,7 +1438,7 @@ const CONFIG = {
       speed: 58,              // 평소에도 플레이어만큼 빠르다
       detect: 300,
       contactCooldown: 0.8,
-      reward: { chance: 0.10, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
+      reward: { chance: 0.20, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
 
       idleTime: [0.5, 1.1],
       keepDistance: 70,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다 (무리가 먼저 붙는다)
@@ -1490,7 +1498,7 @@ const CONFIG = {
       speed: 0,               // 뿌리내렸다 — 걷지 않고 땅속으로 옮겨 다닌다
       detect: 300,
       contactCooldown: 1.0,
-      reward: { chance: 0.10, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
+      reward: { chance: 0.20, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
 
       idleTime: [0.8, 1.4],
       // 균사 덩이 — 처음에 start 개, 많아야 max 개. 하나 = 최대 체력의 hp 만큼 (부숴도 보상은 없다)
@@ -1532,7 +1540,7 @@ const CONFIG = {
       speed: 52,
       detect: 400,
       contactCooldown: 0.9,
-      reward: { chance: 0.12, potions: 7, trophy: 'queenStinger' },   // 사막 첫째: 단검 극독 L46
+      reward: { chance: 0.20, potions: 7, trophy: 'queenStinger' },   // 사막 첫째: 단검 극독 L46
 
       phase2At: 0.5,
       phase2Name: '탈피',
@@ -1591,7 +1599,7 @@ const CONFIG = {
       detect: 400,
       contactCooldown: 0.8,
       thornMult: 0.8,         // 몸에 닿으면 가시에 찔린다
-      reward: { chance: 0.12, potions: 7, trophy: 'tyrantBloom' },   // 사막 둘째: 검 형극 L51
+      reward: { chance: 0.20, potions: 7, trophy: 'tyrantBloom' },   // 사막 둘째: 검 형극 L51
 
       phase2At: 0.5,
       phase2Name: '가시밭',
@@ -1656,7 +1664,7 @@ const CONFIG = {
       speed: 96,              // 땅속에서는 빠르다 (밖에 나오면 거의 안 움직인다)
       detect: 400,
       contactCooldown: 1.0,
-      reward: { chance: 0.12, potions: 8, trophy: 'lordScale' },   // 사막 셋째: 도끼 유사 L56
+      reward: { chance: 0.20, potions: 8, trophy: 'lordScale' },   // 사막 셋째: 도끼 유사 L56
 
       phase2At: 0.5,
       phase2Name: '개미지옥',
@@ -1713,7 +1721,7 @@ const CONFIG = {
       detect: 400,
       contactCooldown: 1.0,
       freezeChance: 0.5,      // 몸에 닿으면 이 확률로 빙결
-      reward: { chance: 0.12, potions: 8, trophy: 'wraithFlame' },   // 설원 첫째: 단검 청염 L60
+      reward: { chance: 0.20, potions: 8, trophy: 'wraithFlame' },   // 설원 첫째: 단검 청염 L60
 
       phase2At: 0.5,
       phase2Name: '군세',
@@ -1775,7 +1783,7 @@ const CONFIG = {
       speed: 40,
       detect: 400,
       contactCooldown: 1.0,
-      reward: { chance: 0.12, potions: 8, trophy: 'chiefHorn' },   // 설원 둘째: 검 설붕 L60
+      reward: { chance: 0.20, potions: 8, trophy: 'chiefHorn' },   // 설원 둘째: 검 설붕 L60
 
       phase2At: 0.5,
       phase2Name: '분노',
@@ -1836,7 +1844,7 @@ const CONFIG = {
       speed: 20,
       detect: 400,
       contactCooldown: 1.1,
-      reward: { chance: 0.12, potions: 10, trophy: 'glacierHeart' },   // 설원 셋째: 도끼 혹한 L60
+      reward: { chance: 0.20, potions: 10, trophy: 'glacierHeart' },   // 설원 셋째: 도끼 혹한 L60
 
       phase2At: 0.6,
       phase2Name: '빙하',
@@ -1929,11 +1937,21 @@ const CONFIG = {
     sell: { gearBase: 4, gearPerLevel: 1.2, rarityMult: [1, 1.6, 2.6, 4], weaponBase: 3, weaponPerLevel: 1, legendMult: 5,
             confirmRarity: 2 },   // 이 등급 이상의 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다
     upgrades: [
-      { id: 'hp',    name: '최대 체력 +10',    stat: 'maxHp',      gain: 10, basePrice: 40, priceMult: 1.4, maxRank: 10 },
-      { id: 'atk',   name: '공격력 +1',     stat: 'damage',     gain: 1,  basePrice: 60, priceMult: 1.4, maxRank: 10 },
+      // 체력·공격력은 20단계까지 오르므로(고원) 오름폭을 낮췄다 (12-14, 1.4 → 아래 값): 0→20단계 합이 각각 약 7만 골드
+      { id: 'hp',    name: '최대 체력 +10',    stat: 'maxHp',      gain: 10, basePrice: 40, priceMult: 1.385, maxRank: 10 },
+      { id: 'atk',   name: '공격력 +1',     stat: 'damage',     gain: 1,  basePrice: 60, priceMult: 1.351, maxRank: 10 },
       { id: 'bag',   name: '포션 소지 +1',    stat: 'maxPotions', gain: 1,  basePrice: 50, priceMult: 1.5, maxRank: 5 },
       { id: 'slots', name: '가방 +5칸',  stat: 'bagSlots',   gain: 5,  basePrice: 80, priceMult: 1.6, maxRank: 3 },
     ],
+    /* 맵마다 상점이 다르다 (12-14). 여기 없는 맵(숲)은 위 목록을 그대로 판다.
+       사막·고원 상인은 포션과 **최대 체력·공격력 강화만** 판다 — 포션 소지·가방 칸 강화는 없다.
+       대신 단계 상한이 더 높다: 숲 10단계에 이어서 **사막은 둘 다 15단계, 고원은 둘 다 20단계** 까지.
+       (단계는 맵마다 따로가 아니라 하나다 — 숲에서 산 10단계가 사막에서도 10단계다.)
+       값은 같은 공식(basePrice × priceMult^단계)으로 계속 오른다 — 0→20단계를 다 사면 체력·공격력 각각 약 7만 골드 */
+    byMap: {
+      desert: { upgrades: { hp: 15, atk: 15 } },   // potion: false 를 넣으면 포션도 안 판다
+      tundra: { upgrades: { hp: 20, atk: 20 } },
+    },
   },
 
   /* ── 장비 — 무기 말고 몸에 걸치는 것 (다음 로드맵 1주차) ──────
@@ -17101,7 +17119,7 @@ const Items = {
     const tier = levelTier(enemy.level);
 
     /* 보스 보상
-       포션은 확정으로 여섯 개, 전리품 하나, 그리고 10% 확률로 그 보스의 **전설 무기**.
+       포션은 확정으로 여섯 개, 전리품 하나, 그리고 20% 확률로 그 보스의 **전설 무기** (CONFIG.bosses[*].reward.chance).
        종류는 그 맵에서 몇 번째 보스인가(첫째 단검·둘째 검·셋째 도끼), 레벨은 보스 레벨 + 10 (legendSpec) */
     if (enemy.isBoss) {
       const r = enemy.reward;   // 보스마다 다르다 (CONFIG.bosses[*].reward)
@@ -17540,7 +17558,8 @@ const Items = {
 
    F 로 말을 걸면 시간이 멈추고 상점 창이 열린다 (인벤토리와 같은 방식).
    창은 둘이다 — Tab / 1 / 2 나 위쪽 이름을 눌러 오간다.
-     구매  W / S 고르기, 스페이스 사기. 파는 것은 포션과 '강화' 넷(체력 / 공격 / 포션 상한 / 가방 칸).
+     구매  W / S 고르기, 스페이스 사기. 숲 상인은 포션과 '강화' 넷(체력 / 공격 / 포션 상한 / 가방 칸),
+           사막·고원 상인은 포션과 체력·공격 강화만 판다 — 사막은 15단계, 고원은 20단계까지 (CONFIG.shop.byMap).
            강화는 살 때마다 랭크가 오르고 값이 뛴다.
      판매  가방 칸이 그대로 보인다. WASD·마우스로 골라 스페이스로 판다. R 은 전리품만 한꺼번에.
            희귀 이상 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다 (실수로 팔면 되돌릴 수 없다).
@@ -17602,20 +17621,27 @@ const Shop = {
   },
 
   /* ── 목록 ──────────────────────────────────────────────
-     첫 줄은 포션, 나머지는 강화. 매번 새로 만들어 값과 랭크가 항상 최신이다. */
+     첫 줄은 포션, 나머지는 강화. 매번 새로 만들어 값과 랭크가 항상 최신이다.
+     **맵마다 다르다** (CONFIG.shop.byMap) — 사막·고원은 포션과 최대 체력·공격력 강화만, 상한은 더 높게 */
   entries(player) {
-    const list = [{
-      id: 'potion', name: '포션', price: CONFIG.shop.potionPrice,
-      detail: player.potions + '/' + player.maxPotions + '개',
-      soldOut: player.potions >= player.maxPotions,
-    }];
+    const m = (CONFIG.shop.byMap || {})[World.mapId];
+    const list = [];
+    if (!m || m.potion !== false) {
+      list.push({
+        id: 'potion', name: '포션', price: CONFIG.shop.potionPrice,
+        detail: player.potions + '/' + player.maxPotions + '개',
+        soldOut: player.potions >= player.maxPotions,
+      });
+    }
     for (const u of CONFIG.shop.upgrades) {
+      if (m && !(u.id in m.upgrades)) continue;   // 이 맵 상인은 안 파는 것
       const rank = player.upgrades[u.id] || 0;
+      const max = m ? m.upgrades[u.id] : u.maxRank;
       list.push({
         id: u.id, name: u.name, spec: u, rank: rank,
         price: this.priceOf(u, rank),
-        detail: rank + '/' + u.maxRank + '단계',
-        soldOut: rank >= u.maxRank,
+        detail: rank + '/' + max + '단계',
+        soldOut: rank >= max,
       });
     }
     return list;
@@ -17653,6 +17679,7 @@ const Shop = {
     delete P.Mouse;   // 상점에서 쓴 클릭이 닫힌 뒤 공격으로 새어나가지 않게
 
     const list = this.entries(player);
+    this.cursor = Util.clamp(this.cursor, 0, list.length - 1);   // 맵마다 줄 수가 다르다
     if (Input.pressed.KeyW || Input.pressed.ArrowUp) this.cursor = (this.cursor + list.length - 1) % list.length;
     if (Input.pressed.KeyS || Input.pressed.ArrowDown) this.cursor = (this.cursor + 1) % list.length;
 
@@ -17912,6 +17939,7 @@ const Shop = {
      수집  BRING 8 SPORE CAPS  — 가방에 그만큼 들고 오면 된다 (받을 때 가져간다)
      탐험  REACH WOLF DEN      — 그 앞까지 가 보면 된다
 
+   다른 맵으로 넘어가면 그 맵에서 못 하는 의뢰는 그 맵 것으로 바뀐다 (다 한 것은 남는다 — onMapChange).
    하나를 비우면 그 자리에 새 의뢰가 바로 걸린다. 보상은 골드와 **등급 장비 한 점**이라
    "의뢰를 하다 보면 장비가 갖춰진다"가 된다.
 
@@ -18008,6 +18036,32 @@ const Quests = {
     if (a.type !== b.type) return false;
     if (a.type === 'explore') return JSON.stringify(a.target) === JSON.stringify(b.target);
     return a.target === b.target;
+  },
+
+  /* 이 의뢰를 그 맵에서 할 수 있는가 — make() 가 내는 것과 같은 기준
+     (처치·수집은 그 맵 몬스터, 동굴은 그 맵 동굴, 비석 건너편은 방금 도착한 그 맵이면 곧바로 완료된다) */
+  fitsMap(q, mapId) {
+    const spec = CONFIG.maps[mapId];
+    if (!spec || !spec.typeWeights) return true;
+    const types = Object.keys(spec.typeWeights[1]);
+    if (q.type === 'kill') return types.includes(q.target);
+    if (q.type === 'collect') return types.some(t => CONFIG.loot.byType[t] === q.target);
+    const t = q.target;
+    if (!t) return false;
+    if (t.kind === 'map') return t.id === mapId;
+    return this.caveMap(t) === mapId;
+  },
+
+  /* 다른 맵으로 넘어갔다 — 그 맵에서 못 하는 의뢰를 그 맵 것으로 바꾼다 (12-14).
+     예전엔 사막에 와서도 '슬라임 처치'가 그대로 걸려 있어서, 숲으로 돌아가기 전엔 할 수가 없었다.
+     **이미 다 한 의뢰는 남긴다** — 받기만 하면 되는 보상을 맵을 옮겼다고 날리면 안 된다 */
+  onMapChange(player, mapId) {
+    const before = this.list.length;
+    this.list = this.list.filter(q => this.isDone(q, player) || this.fitsMap(q, mapId));
+    const changed = before - this.list.length;
+    this.refill(player);
+    this.cursor = 0;
+    return changed;
   },
 
   // 빈자리를 채운다 (게임을 시작할 때, 그리고 하나를 받을 때마다)
@@ -18166,7 +18220,9 @@ const Quests = {
   drawTracker(ctx, player) {
     if (!this.list.length) return;
     const right = CONFIG.VIEW_W - 8;
+    // 오른쪽 위 튜토리얼·패치노트 버튼 아래부터 — 작은 창에서는 버튼이 상대적으로 커서 40 보다 내려온다
     let y = 40;
+    if (typeof PatchNotes !== 'undefined' && PatchNotes.buttonsBottom) y = Math.max(y, Math.ceil(PatchNotes.buttonsBottom()) + 3);
     for (const q of this.list) {
       const done = this.isDone(q, player);
       const count = q.type === 'explore' ? '' : this.progressOf(q, player) + '/' + q.need;
@@ -21821,9 +21877,13 @@ const PATCH_NOTES = [
     date: '2026-12-14',
     notes: [
       '비석에 다가가면 옆에 안내판이 뜬다 — 지역 목록과 지역마다 여는 조건("조건 없음", "태초의 숲 보스 3마리 처치 1/3")이 늘 보이고, 이름 옆에 현재 위치 / 열림 / 봉인됨이 붙는다',
+      '다른 땅으로 넘어가면 의뢰가 그 땅의 것으로 바뀐다 (다 한 의뢰는 남는다)',
+      '사막·고원 상인은 포션과 최대 체력·공격력 강화만 판다 — 숲 10단계에 이어 사막은 15단계, 고원은 20단계까지',
+      '최대 체력·공격력 강화 값이 덜 뛴다 — 20단계까지 다 사면 각각 약 7만 골드',
+      '보스가 전설 무기를 떨굴 확률을 20%로 — 숲 10%, 사막·고원 12%였다',
       '대시가 1.5배 빨리 찬다 — 한 칸에 3.4초 → 약 2.3초',
       '보스를 잡으면 대장장이·연금술사가 보스 동굴 안에 서 있던 문제를 고쳤다',
-      '패치노트 아래에 튜토리얼 버튼 — 조작·전투·성장·마을·보스·지도까지 플레이에 필요한 것을 탭별로 모았다. 펼쳐 둔 동안 게임이 멈춘다',
+      '패치노트 위에 큼직한 튜토리얼 버튼 —조작·전투·성장·마을·보스·지도까지 플레이에 필요한 것을 탭별로 모았다. 펼쳐 둔 동안 게임이 멈춘다',
       '우두머리 늑대(외톨이)의 세 번 연속 돌진을 없앴다 — 끝까지 따라 겨눠서 셋째는 피할 길이 없었다. 대신 앞쪽 부채꼴을 두 번 할퀸다. 방향은 붉은 부채꼴이 뜰 때 정해지니 옆이나 뒤로 비키면 된다',
       '데스 페널티 — 쓰러지면 들고 있던 골드의 절반을 잃는다. 쓰러진 화면에 잃은 만큼이 뜬다',
       '지도와 미니맵의 내 자리 표시를 분홍에서 노랑으로',
@@ -22320,6 +22380,19 @@ const PatchNotes = {
     if (this.open) this.close(); else this.openPanel();
   },
 
+  /* 오른쪽 위 버튼들(튜토리얼·패치노트)의 아래 끝 — 게임 단위(0~216).
+     버튼은 화면 픽셀로 크기가 정해져서 창이 작을수록 게임 화면에서 차지하는 몫이 커진다.
+     그 아래에 그리는 의뢰 목록(Quests.drawTracker)이 이 값을 보고 내려앉는다 — 버튼과 겹치지 않게 (12-14) */
+  buttonsBottom() {
+    const cv = document.getElementById('game');
+    if (!cv || !this.box || this.box.hidden) return 0;
+    const r = cv.getBoundingClientRect();
+    if (!r.height) return 0;
+    let bottom = 0;
+    for (const b of this.box.querySelectorAll('.pn-btn')) bottom = Math.max(bottom, b.getBoundingClientRect().bottom);
+    return bottom ? (bottom - r.top) * CONFIG.VIEW_H / r.height : 0;
+  },
+
   openPanel() {
     if (typeof Tutorial !== 'undefined' && Tutorial.open) Tutorial.close();   // 튜토리얼 창과 겹치지 않게
     this.open = true;
@@ -22344,7 +22417,7 @@ const PatchNotes = {
 // ── js/tutorial.js
 'use strict';
 
-/* 튜토리얼 — 패치노트 버튼 바로 아래의 작은 버튼. 누르면 게임 화면 가운데에 안내 창이 뜬다 (12-14).
+/* 튜토리얼 — 패치노트 버튼 바로 위의 버튼. 누르면 게임 화면 가운데에 안내 창이 뜬다 (12-14).
 
    화면 아래 키 목록만으로는 "무엇을 해야 하는지"도, 마을·보스·성장의 규칙도 알 길이 없었다.
    그래서 플레이에 필요한 정보를 주제별 탭으로 한곳에 모았다. 펼쳐 둔 동안은 게임이 멈춘다 (Game.paused).
@@ -22418,7 +22491,7 @@ const TUTORIAL = [
       { h: '체력 관리' },
       { ul: [
         '**자연 회복** — 맞지도 때리지도 않고 **6초**가 지나면 초당 최대 체력의 2%씩 찬다 (체력바 옆에 초록 +)',
-        '포션은 시작할 때 2개, 최대 5개(상점 강화로 10개)까지 든다. 상점(20골드)이나 연금술사에게서 채운다',
+        '포션은 시작할 때 2개, 최대 5개(숲 상점 강화로 10개)까지 든다. 상점(20골드)이나 연금술사에게서 채운다',
       ] },
       { h: '쓰러지면' },
       { ul: [
@@ -22448,15 +22521,16 @@ const TUTORIAL = [
     blocks: [
       { h: '무기 — 누구를 잡느냐가 정한다' },
       { table: [
-        ['무기', '평타', '숲에서 떨구는 몬스터'],
-        ['단검', '빠르게 곧게 찌른다. 셋째는 반드시 치명타', '슬라임'],
-        ['검', '좌우로 번갈아 벤다. 셋째는 마무리 베기', '늑대'],
-        ['도끼', '느리지만 넓게 휩쓸어 여럿을 친다', '버섯'],
+        ['무기', '평타', '드랍하는 보스 (전설 무기)'],
+        ['단검', '빠르게 곧게 찌른다. 셋째는 반드시 치명타', '숲 · 거대 슬라임 — **부식**\n사막 · 여왕 전갈 — **극독**\n고원 · 서리 망령왕 — **청염**'],
+        ['검', '좌우로 번갈아 벤다. 셋째는 마무리 베기', '숲 · 우두머리 늑대 — **혈랑**\n사막 · 가시 폭군 — **형극**\n고원 · 설인 족장 — **설붕**'],
+        ['도끼', '느리지만 넓게 휩쓸어 여럿을 친다', '숲 · 늙은 버섯 — **고사**\n사막 · 모래의 군주 — **유사**\n고원 · 만년빙 거상 — **혹한**'],
       ] },
       { ul: [
+        '보스는 **20%** 확률로 **전설 무기**를 떨군다 — 무지개빛 이름에 **고유 효과**가 붙어 있고, 레벨은 보스 레벨 + 10',
+        '땅마다 **첫째 보스는 단검, 둘째는 검, 셋째는 도끼**를 떨군다',
+        '일반 무기는 몬스터가 **10%** 확률로 떨군다 (무기 레벨 = 잡은 몬스터의 레벨) — 단검: 슬라임·전갈 / 검: 늑대·모래벌레·고원 몬스터 / 도끼: 버섯·선인장',
         '세 무기의 세기는 거의 같다 — **손맛과 스킬**이 다르다. 무기 레벨은 조금 거들 뿐이고 **내 레벨이 훨씬 중요하다**',
-        '몬스터는 **10%** 확률로 무기를 떨군다. 무기 레벨 = 잡은 몬스터의 레벨',
-        '보스는 10~12% 확률로 **전설 무기**를 떨군다 (고유 효과가 붙어 있다)',
       ] },
       { h: '장비 — 머리 / 몸 / 장신구' },
       { ul: [
@@ -22484,8 +22558,8 @@ const TUTORIAL = [
       { p: '모든 시설은 앞에 서서 **F** 를 누른다. 마을은 처음엔 작고, **조건을 채우면 새 이웃이 이사 온다.**' },
       { table: [
         ['시설', '하는 일', '열리는 조건'],
-        ['상인', '포션(20골드) · 강화(최대 체력 / 공격력 / 포션 소지 수 / 가방 칸) · 팔기. 판매창에서 **R** = 전리품 한꺼번에 팔기', '처음부터'],
-        ['의뢰 게시판', '의뢰 셋 — 처치·수집·탐험. 다 하면 여기서 골드를 받는다', '처음부터'],
+        ['상인', '**숲**: 포션(20골드) · 강화(최대 체력 / 공격력 10단계, 포션 소지 수, 가방 칸)\n**사막**: 포션 · 강화 **최대 체력 · 공격력 15단계까지** 만\n**고원**: 포션 · 강화 **최대 체력 · 공격력 20단계까지** 만\n어디서든 팔기 — 판매창에서 **R** = 전리품 한꺼번에 팔기', '처음부터'],
+        ['의뢰 게시판', '의뢰 셋 — 처치·수집·탐험. 다 하면 여기서 골드를 받는다. **다른 땅으로 가면 그 땅의 의뢰로 바뀐다** (다 한 의뢰는 남는다)', '처음부터'],
         ['창고', '무기·장비·전리품을 맡긴다 (칸 제한 없음, 골드·포션은 못 맡긴다)', '처음부터'],
         ['비석', '다른 땅으로 이동. 다가가면 땅마다 **열리는 조건**이 보인다', '처음부터'],
         ['연금술사', '전리품으로 **포션**(상점보다 싸다) · **해독제**(상태이상 치료) · **강장제**(독 중에도 회복)', '**몬스터 전리품 50개 팔기**'],
@@ -22556,13 +22630,13 @@ const Tutorial = {
     if (!box || !stage) return;
     box.hidden = false;
 
-    // 버튼 — 패치노트 버튼 바로 아래 (같은 칸 안이라 오른쪽에 붙는다)
+    /* 버튼 — 패치노트 버튼 **위**, 그보다 크게 (같은 칸 안이라 오른쪽에 붙는다).
+       처음엔 패치노트 아래에 작게 뒀는데, 새로 온 사람이 먼저 눌러야 할 것은 이쪽이라 자리를 바꿨다 (12-14) */
     this.button = document.createElement('button');
     this.button.type = 'button';
     this.button.className = 'pn-btn tut-btn';
     this.button.innerHTML = '튜토리얼<span class="pn-badge" hidden>!</span>';
-    const pn = box.querySelector('.pn-btn');
-    if (pn) pn.insertAdjacentElement('afterend', this.button); else box.prepend(this.button);
+    box.prepend(this.button);
     this.badge = this.button.querySelector('.pn-badge');
 
     // 창 — 게임 화면 한가운데 (패치노트처럼 오른쪽 구석에 두기엔 내용이 많다)
@@ -22613,11 +22687,12 @@ const Tutorial = {
     return '';
   },
 
-  // **굵게** 와 `키` 만 바꾼다 (나머지는 글자 그대로)
+  // **굵게**, `키`, 줄바꿈(\n) 만 바꾼다 (나머지는 글자 그대로)
   fmt(s) {
     return this.escape(s)
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-      .replace(/`(.+?)`/g, '<code>$1</code>');
+      .replace(/`(.+?)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
   },
 
   escape(s) {
@@ -22718,7 +22793,7 @@ const Game = {
     Input.init(this.screen);
     Sound.init();
     PatchNotes.init();
-    Tutorial.init();   // 패치노트 버튼 아래에 붙으므로 그 뒤에
+    Tutorial.init();   // 패치노트가 만든 칸(#patchnotes) 맨 위에 버튼을 붙이므로 그 뒤에
 
     // 저장된 게임이 있으면 이어서 시작한다
     this.hasSave = Save.has();
@@ -23087,6 +23162,9 @@ const Game = {
     p.spawnX = p.x; p.spawnY = p.y;
     p.kx = p.ky = 0; p.invuln = 0.9; p.attackTimer = 0; p.activeSkill = null;
     if (!saved) for (let i = 0; i < CONFIG.spawn.maxAlive; i++) this.spawnEnemy();
+
+    // 의뢰도 이 맵 것으로 — 여기서 못 하는 것(숲의 슬라임 처치 등)은 바꾼다. 다 한 것은 남는다
+    if (Quests.onMapChange(p, mapId) > 0) FX.number(p.x, p.y - 34, '의뢰가 이 땅의 것으로 바뀌었다', '#e8dcc0');
 
     this.forestBanner = 2.8;
     this.updateCamera(true);

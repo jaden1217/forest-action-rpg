@@ -27,7 +27,7 @@ const Items = {
     const tier = levelTier(enemy.level);
 
     /* 보스 보상
-       포션은 확정으로 여섯 개, 전리품 하나, 그리고 10% 확률로 그 보스의 **전설 무기**.
+       포션은 확정으로 여섯 개, 전리품 하나, 그리고 20% 확률로 그 보스의 **전설 무기** (CONFIG.bosses[*].reward.chance).
        종류는 그 맵에서 몇 번째 보스인가(첫째 단검·둘째 검·셋째 도끼), 레벨은 보스 레벨 + 10 (legendSpec) */
     if (enemy.isBoss) {
       const r = enemy.reward;   // 보스마다 다르다 (CONFIG.bosses[*].reward)

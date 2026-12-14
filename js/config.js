@@ -1110,7 +1110,7 @@ const CONFIG = {
        설원  서리 망령왕 52 · 설인 족장 58     · 만년빙 거상 64
      수치는 아홉 다 같은 자에 맞췄다 — **몸통 한 대에 같은 레벨 플레이어 체력의 20% 안팎,
      같은 레벨 검 평타로 45~80대** (뒤로 갈수록 조금씩 길어진다). tools/balance.html 에서 확인한다.
-     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 10~12% 확률로 그 보스의 전설 무기 (weapons.legends 참고). */
+     처치 보상은 포션 확정 + 전리품(trophy) 하나 + 20% 확률로 그 보스의 전설 무기 (weapons.legends 참고. 12-14 에 10~12% → 20%). */
   bosses: {
     /* ── 숲 첫째 — 거대 슬라임: 몸이 곧 체력이다 ─────────────────
        맞을수록 몸이 줄고, 작아질수록 빨라진다 (격노 같은 단계 대신 몸집이 말해 준다).
@@ -1125,7 +1125,7 @@ const CONFIG = {
       speed: 26,              // 평소엔 느릿느릿 다가온다 (작아질수록 빨라진다)
       detect: 260,
       contactCooldown: 1.0,
-      reward: { chance: 0.10, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
+      reward: { chance: 0.20, potions: 6, trophy: 'slimeCore' },   // 전설 무기 — 숲 첫째: 단검 부식 L22
 
       idleTime: [0.9, 1.7],   // 패턴과 패턴 사이 쉬는 시간
       shrink: { min: 0.62, quick: 1.6 },   // 체력이 바닥나면 몸집 62%, 걸음·패턴 1.6배 빠르게
@@ -1154,7 +1154,7 @@ const CONFIG = {
       speed: 58,              // 평소에도 플레이어만큼 빠르다
       detect: 300,
       contactCooldown: 0.8,
-      reward: { chance: 0.10, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
+      reward: { chance: 0.20, potions: 6, trophy: 'alphaFang' },   // 숲 둘째: 검 혈랑 L30
 
       idleTime: [0.5, 1.1],
       keepDistance: 70,       // 평소엔 이 거리쯤에서 서성이며 틈을 본다 (무리가 먼저 붙는다)
@@ -1214,7 +1214,7 @@ const CONFIG = {
       speed: 0,               // 뿌리내렸다 — 걷지 않고 땅속으로 옮겨 다닌다
       detect: 300,
       contactCooldown: 1.0,
-      reward: { chance: 0.10, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
+      reward: { chance: 0.20, potions: 6, trophy: 'elderSpore' },  // 숲 셋째: 도끼 고사 L40
 
       idleTime: [0.8, 1.4],
       // 균사 덩이 — 처음에 start 개, 많아야 max 개. 하나 = 최대 체력의 hp 만큼 (부숴도 보상은 없다)
@@ -1256,7 +1256,7 @@ const CONFIG = {
       speed: 52,
       detect: 400,
       contactCooldown: 0.9,
-      reward: { chance: 0.12, potions: 7, trophy: 'queenStinger' },   // 사막 첫째: 단검 극독 L46
+      reward: { chance: 0.20, potions: 7, trophy: 'queenStinger' },   // 사막 첫째: 단검 극독 L46
 
       phase2At: 0.5,
       phase2Name: '탈피',
@@ -1315,7 +1315,7 @@ const CONFIG = {
       detect: 400,
       contactCooldown: 0.8,
       thornMult: 0.8,         // 몸에 닿으면 가시에 찔린다
-      reward: { chance: 0.12, potions: 7, trophy: 'tyrantBloom' },   // 사막 둘째: 검 형극 L51
+      reward: { chance: 0.20, potions: 7, trophy: 'tyrantBloom' },   // 사막 둘째: 검 형극 L51
 
       phase2At: 0.5,
       phase2Name: '가시밭',
@@ -1380,7 +1380,7 @@ const CONFIG = {
       speed: 96,              // 땅속에서는 빠르다 (밖에 나오면 거의 안 움직인다)
       detect: 400,
       contactCooldown: 1.0,
-      reward: { chance: 0.12, potions: 8, trophy: 'lordScale' },   // 사막 셋째: 도끼 유사 L56
+      reward: { chance: 0.20, potions: 8, trophy: 'lordScale' },   // 사막 셋째: 도끼 유사 L56
 
       phase2At: 0.5,
       phase2Name: '개미지옥',
@@ -1437,7 +1437,7 @@ const CONFIG = {
       detect: 400,
       contactCooldown: 1.0,
       freezeChance: 0.5,      // 몸에 닿으면 이 확률로 빙결
-      reward: { chance: 0.12, potions: 8, trophy: 'wraithFlame' },   // 설원 첫째: 단검 청염 L60
+      reward: { chance: 0.20, potions: 8, trophy: 'wraithFlame' },   // 설원 첫째: 단검 청염 L60
 
       phase2At: 0.5,
       phase2Name: '군세',
@@ -1499,7 +1499,7 @@ const CONFIG = {
       speed: 40,
       detect: 400,
       contactCooldown: 1.0,
-      reward: { chance: 0.12, potions: 8, trophy: 'chiefHorn' },   // 설원 둘째: 검 설붕 L60
+      reward: { chance: 0.20, potions: 8, trophy: 'chiefHorn' },   // 설원 둘째: 검 설붕 L60
 
       phase2At: 0.5,
       phase2Name: '분노',
@@ -1560,7 +1560,7 @@ const CONFIG = {
       speed: 20,
       detect: 400,
       contactCooldown: 1.1,
-      reward: { chance: 0.12, potions: 10, trophy: 'glacierHeart' },   // 설원 셋째: 도끼 혹한 L60
+      reward: { chance: 0.20, potions: 10, trophy: 'glacierHeart' },   // 설원 셋째: 도끼 혹한 L60
 
       phase2At: 0.6,
       phase2Name: '빙하',
@@ -1653,11 +1653,21 @@ const CONFIG = {
     sell: { gearBase: 4, gearPerLevel: 1.2, rarityMult: [1, 1.6, 2.6, 4], weaponBase: 3, weaponPerLevel: 1, legendMult: 5,
             confirmRarity: 2 },   // 이 등급 이상의 장비와 전설 무기는 스페이스를 한 번 더 눌러야 팔린다
     upgrades: [
-      { id: 'hp',    name: '최대 체력 +10',    stat: 'maxHp',      gain: 10, basePrice: 40, priceMult: 1.4, maxRank: 10 },
-      { id: 'atk',   name: '공격력 +1',     stat: 'damage',     gain: 1,  basePrice: 60, priceMult: 1.4, maxRank: 10 },
+      // 체력·공격력은 20단계까지 오르므로(고원) 오름폭을 낮췄다 (12-14, 1.4 → 아래 값): 0→20단계 합이 각각 약 7만 골드
+      { id: 'hp',    name: '최대 체력 +10',    stat: 'maxHp',      gain: 10, basePrice: 40, priceMult: 1.385, maxRank: 10 },
+      { id: 'atk',   name: '공격력 +1',     stat: 'damage',     gain: 1,  basePrice: 60, priceMult: 1.351, maxRank: 10 },
       { id: 'bag',   name: '포션 소지 +1',    stat: 'maxPotions', gain: 1,  basePrice: 50, priceMult: 1.5, maxRank: 5 },
       { id: 'slots', name: '가방 +5칸',  stat: 'bagSlots',   gain: 5,  basePrice: 80, priceMult: 1.6, maxRank: 3 },
     ],
+    /* 맵마다 상점이 다르다 (12-14). 여기 없는 맵(숲)은 위 목록을 그대로 판다.
+       사막·고원 상인은 포션과 **최대 체력·공격력 강화만** 판다 — 포션 소지·가방 칸 강화는 없다.
+       대신 단계 상한이 더 높다: 숲 10단계에 이어서 **사막은 둘 다 15단계, 고원은 둘 다 20단계** 까지.
+       (단계는 맵마다 따로가 아니라 하나다 — 숲에서 산 10단계가 사막에서도 10단계다.)
+       값은 같은 공식(basePrice × priceMult^단계)으로 계속 오른다 — 0→20단계를 다 사면 체력·공격력 각각 약 7만 골드 */
+    byMap: {
+      desert: { upgrades: { hp: 15, atk: 15 } },   // potion: false 를 넣으면 포션도 안 판다
+      tundra: { upgrades: { hp: 20, atk: 20 } },
+    },
   },
 
   /* ── 장비 — 무기 말고 몸에 걸치는 것 (다음 로드맵 1주차) ──────

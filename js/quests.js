@@ -11,6 +11,7 @@
      수집  BRING 8 SPORE CAPS  — 가방에 그만큼 들고 오면 된다 (받을 때 가져간다)
      탐험  REACH WOLF DEN      — 그 앞까지 가 보면 된다
 
+   다른 맵으로 넘어가면 그 맵에서 못 하는 의뢰는 그 맵 것으로 바뀐다 (다 한 것은 남는다 — onMapChange).
    하나를 비우면 그 자리에 새 의뢰가 바로 걸린다. 보상은 골드와 **등급 장비 한 점**이라
    "의뢰를 하다 보면 장비가 갖춰진다"가 된다.
 
@@ -107,6 +108,32 @@ const Quests = {
     if (a.type !== b.type) return false;
     if (a.type === 'explore') return JSON.stringify(a.target) === JSON.stringify(b.target);
     return a.target === b.target;
+  },
+
+  /* 이 의뢰를 그 맵에서 할 수 있는가 — make() 가 내는 것과 같은 기준
+     (처치·수집은 그 맵 몬스터, 동굴은 그 맵 동굴, 비석 건너편은 방금 도착한 그 맵이면 곧바로 완료된다) */
+  fitsMap(q, mapId) {
+    const spec = CONFIG.maps[mapId];
+    if (!spec || !spec.typeWeights) return true;
+    const types = Object.keys(spec.typeWeights[1]);
+    if (q.type === 'kill') return types.includes(q.target);
+    if (q.type === 'collect') return types.some(t => CONFIG.loot.byType[t] === q.target);
+    const t = q.target;
+    if (!t) return false;
+    if (t.kind === 'map') return t.id === mapId;
+    return this.caveMap(t) === mapId;
+  },
+
+  /* 다른 맵으로 넘어갔다 — 그 맵에서 못 하는 의뢰를 그 맵 것으로 바꾼다 (12-14).
+     예전엔 사막에 와서도 '슬라임 처치'가 그대로 걸려 있어서, 숲으로 돌아가기 전엔 할 수가 없었다.
+     **이미 다 한 의뢰는 남긴다** — 받기만 하면 되는 보상을 맵을 옮겼다고 날리면 안 된다 */
+  onMapChange(player, mapId) {
+    const before = this.list.length;
+    this.list = this.list.filter(q => this.isDone(q, player) || this.fitsMap(q, mapId));
+    const changed = before - this.list.length;
+    this.refill(player);
+    this.cursor = 0;
+    return changed;
   },
 
   // 빈자리를 채운다 (게임을 시작할 때, 그리고 하나를 받을 때마다)
@@ -265,7 +292,9 @@ const Quests = {
   drawTracker(ctx, player) {
     if (!this.list.length) return;
     const right = CONFIG.VIEW_W - 8;
+    // 오른쪽 위 튜토리얼·패치노트 버튼 아래부터 — 작은 창에서는 버튼이 상대적으로 커서 40 보다 내려온다
     let y = 40;
+    if (typeof PatchNotes !== 'undefined' && PatchNotes.buttonsBottom) y = Math.max(y, Math.ceil(PatchNotes.buttonsBottom()) + 3);
     for (const q of this.list) {
       const done = this.isDone(q, player);
       const count = q.type === 'explore' ? '' : this.progressOf(q, player) + '/' + q.need;

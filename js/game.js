@@ -52,7 +52,7 @@ const Game = {
     Input.init(this.screen);
     Sound.init();
     PatchNotes.init();
-    Tutorial.init();   // 패치노트 버튼 아래에 붙으므로 그 뒤에
+    Tutorial.init();   // 패치노트가 만든 칸(#patchnotes) 맨 위에 버튼을 붙이므로 그 뒤에
 
     // 저장된 게임이 있으면 이어서 시작한다
     this.hasSave = Save.has();
@@ -421,6 +421,9 @@ const Game = {
     p.spawnX = p.x; p.spawnY = p.y;
     p.kx = p.ky = 0; p.invuln = 0.9; p.attackTimer = 0; p.activeSkill = null;
     if (!saved) for (let i = 0; i < CONFIG.spawn.maxAlive; i++) this.spawnEnemy();
+
+    // 의뢰도 이 맵 것으로 — 여기서 못 하는 것(숲의 슬라임 처치 등)은 바꾼다. 다 한 것은 남는다
+    if (Quests.onMapChange(p, mapId) > 0) FX.number(p.x, p.y - 34, '의뢰가 이 땅의 것으로 바뀌었다', '#e8dcc0');
 
     this.forestBanner = 2.8;
     this.updateCamera(true);
