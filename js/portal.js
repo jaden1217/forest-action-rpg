@@ -55,6 +55,7 @@ const Portal = {
     return {
       text: (src ? src + ' 보스' : '보스') + ' 처치 ' + done + '/' + list.length,
       left: left,
+      src: src, done: done, total: list.length,
     };
   },
 
@@ -71,6 +72,7 @@ const Portal = {
         ok: this.unlocked(id),
         need: info ? info.text : null,     // "태초의 숲 보스 처치 1/3"
         left: info ? info.left : [],       // 아직 못 잡은 보스 이름들
+        info: info,                        // 조건 자체 (어느 맵의 보스 몇 마리, 몇 마리 잡았나) — 없으면 null
       });
     }
     return list;
@@ -112,22 +114,29 @@ const Portal = {
     if (P.KeyF || P.Escape) { this.close(); delete P.KeyF; }
   },
 
-  /* 비석에 다가가면 옆에 뜨는 안내판 — F 를 누르기 전에도 세 무대와 조건이 한눈에 보인다.
-     지역 이름 한 줄, 그 아래 조건 한 줄 (보스 동굴 이름판과 같은 모양).
+  /* 비석에 다가가면 옆에 뜨는 안내판 — 이 세계의 지역 목록과, 지역마다 **여는 조건**을 늘 보여준다.
+     조건은 열렸든 안 열렸든 그대로 적고(채웠으면 초록, 아직이면 빨강), 지금 상태는 이름 옆에 작게 붙인다.
 
-        ┌──────────── 비석 ────────────┐
-        │ 태초의 숲                     │
-        │   현재 위치                   │
-        │ 작열하는 사막                 │
-        │   태초의 숲 보스 처치 1/3      │
-        │ 얼어붙은 고원                 │
-        │   작열하는 사막 보스 처치 0/3  │
-        └──────────────────────────────┘
+        ┌─────────────── 비석 ───────────────┐
+        │ 태초의 숲                 현재 위치 │
+        │   조건 없음                         │
+        │ 작열하는 사막                봉인됨 │
+        │   태초의 숲 보스 3마리 처치 1/3     │
+        │ 얼어붙은 고원                봉인됨 │
+        │   작열하는 사막 보스 3마리 처치 0/3 │
+        └─────────────────────────────────────┘
      'F  비석'(갈 곳이 없으면 '봉인됨')은 비석 머리 위에 따로 뜬다. */
   conditionOf(it) {
+    const c = it.info;
+    if (!c) return { text: '조건 없음', color: '#8fe0a8' };
+    const text = (c.src ? c.src + ' 보스 ' : '보스 ') + c.total + '마리 처치 ' + c.done + '/' + c.total;
+    return { text: text, color: c.done >= c.total ? '#8fe0a8' : '#ff6b6b' };
+  },
+
+  statusOf(it) {
     if (it.here) return { text: '현재 위치', color: '#8f9aa8' };
-    if (it.ok) return { text: it.range[0] + '~' + it.range[1] + '레벨 · 갈 수 있다', color: '#8fe0a8' };
-    return { text: it.need || '봉인됨', color: '#ff6b6b' };
+    if (it.ok) return { text: '열림', color: '#8fe0a8' };
+    return { text: '봉인됨', color: '#ff6b6b' };
   },
 
   drawPrompt(ctx, cam) {
@@ -135,11 +144,13 @@ const Portal = {
     if (!p || this.open) return;   // 창을 열었으면 창이 대신한다
     const sx = Math.round(p.x - cam.x), sy = Math.round(p.y - cam.y);
     const list = this.entries();
-    const rows = list.map(it => ({ it, cond: this.conditionOf(it) }));
+    const rows = list.map(it => ({ it, cond: this.conditionOf(it), stat: this.statusOf(it) }));
 
-    const PAD = 6, INDENT = 6, LINE = 9, ROW = 20, HEAD = 17;
+    const PAD = 6, INDENT = 6, LINE = 9, ROW = 20, HEAD = 17, SEP = 10;
     let textW = UI.textWidth('비석');
-    for (const r of rows) textW = Math.max(textW, UI.textWidth(r.it.name), INDENT + UI.textWidth(r.cond.text));
+    for (const r of rows) {
+      textW = Math.max(textW, UI.textWidth(r.it.name) + SEP + UI.textWidth(r.stat.text), INDENT + UI.textWidth(r.cond.text));
+    }
     const w = Math.ceil(textW + PAD * 2), h = HEAD + rows.length * ROW + 1;
 
     /* 비석 **옆** — 판이 세 줄×2 라 키가 크다(약 80px). 위에 얹으면 화면(216px) 가운데 선 비석과
@@ -159,9 +170,11 @@ const Portal = {
     UI.drawText(ctx, '비석', x + w / 2, y + 5, '#5ff0ff', true);
     UI.divider(ctx, x + 4, y + 13, w - 8);
     for (let i = 0; i < rows.length; i++) {
-      const { it, cond } = rows[i], ry = y + HEAD + i * ROW + 2;
-      // 이름 — 갈 수 있는 곳은 그 땅의 색, 지금 있는 곳과 잠긴 곳은 가라앉힌다
+      const { it, cond, stat } = rows[i], ry = y + HEAD + i * ROW + 2;
+      // 이름 — 갈 수 있는 곳은 그 땅의 색, 지금 있는 곳과 잠긴 곳은 가라앉힌다. 상태는 오른쪽 끝에
       UI.drawText(ctx, it.name, x + PAD, ry, (it.ok && !it.here) ? it.color : '#8f9a88');
+      UI.drawText(ctx, stat.text, x + w - PAD - UI.textWidth(stat.text), ry, stat.color);
+      // 조건 — 늘 적는다
       UI.drawText(ctx, cond.text, x + PAD + INDENT, ry + LINE, cond.color);
     }
 
