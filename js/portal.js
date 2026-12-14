@@ -112,26 +112,65 @@ const Portal = {
     if (P.KeyF || P.Escape) { this.close(); delete P.KeyF; }
   },
 
-  /* 비석 머리 위 안내 — 창을 열기 전에도 '갈 수 있는 곳이 몇 군데인가'가 보인다 */
-  drawPrompt(ctx, cam) {
-    const p = World.portal;
-    if (!p) return;
-    const sx = Math.round(p.x - cam.x), sy = Math.round(p.y - cam.y);
-    const open = this.entries().filter(e => !e.here && e.ok).length;
-    if (open <= 0) {
-      // 아직 아무 데도 못 간다 — 무엇을 잡아야 하는지 알려준다
-      const next = this.entries().find(e => !e.here && !e.ok);
-      this.drawSealed(ctx, sx, sy, next);
-      return;
-    }
-    UI.drawText(ctx, open + '곳으로 갈 수 있다', sx, sy - 44, '#8f9aa8', true);
-    if (Math.floor(World.time * 3) % 2 === 0) return;
-    UI.drawText(ctx, 'F  비석', sx, sy - 52, '#5ff0ff', true);
+  /* 비석에 다가가면 옆에 뜨는 안내판 — F 를 누르기 전에도 세 무대와 조건이 한눈에 보인다.
+     지역 이름 한 줄, 그 아래 조건 한 줄 (보스 동굴 이름판과 같은 모양).
+
+        ┌──────────── 비석 ────────────┐
+        │ 태초의 숲                     │
+        │   현재 위치                   │
+        │ 작열하는 사막                 │
+        │   태초의 숲 보스 처치 1/3      │
+        │ 얼어붙은 고원                 │
+        │   작열하는 사막 보스 처치 0/3  │
+        └──────────────────────────────┘
+     'F  비석'(갈 곳이 없으면 '봉인됨')은 비석 머리 위에 따로 뜬다. */
+  conditionOf(it) {
+    if (it.here) return { text: '현재 위치', color: '#8f9aa8' };
+    if (it.ok) return { text: it.range[0] + '~' + it.range[1] + '레벨 · 갈 수 있다', color: '#8fe0a8' };
+    return { text: it.need || '봉인됨', color: '#ff6b6b' };
   },
 
-  drawSealed(ctx, sx, sy, next) {
-    UI.drawText(ctx, '봉인됨', sx, sy - 52, '#8f9aa8', true);
-    if (next && next.need) UI.drawText(ctx, next.need, sx, sy - 44, '#ff6b6b', true);
+  drawPrompt(ctx, cam) {
+    const p = World.portal;
+    if (!p || this.open) return;   // 창을 열었으면 창이 대신한다
+    const sx = Math.round(p.x - cam.x), sy = Math.round(p.y - cam.y);
+    const list = this.entries();
+    const rows = list.map(it => ({ it, cond: this.conditionOf(it) }));
+
+    const PAD = 6, INDENT = 6, LINE = 9, ROW = 20, HEAD = 17;
+    let textW = UI.textWidth('비석');
+    for (const r of rows) textW = Math.max(textW, UI.textWidth(r.it.name), INDENT + UI.textWidth(r.cond.text));
+    const w = Math.ceil(textW + PAD * 2), h = HEAD + rows.length * ROW + 1;
+
+    /* 비석 **옆** — 판이 세 줄×2 라 키가 크다(약 80px). 위에 얹으면 화면(216px) 가운데 선 비석과
+       그 앞의 나를 덮어버린다. 오른쪽에 붙이고, 자리가 모자라면 왼쪽으로 넘긴다.
+       위쪽 가운데에 이름표(맵 이름 등)가 떠 있으면 그 아래로 (동굴 이름판과 같은 규칙) */
+    const g = Game;
+    const bannerUp = g.lairBanner > 0 || g.forestBanner > 0 || g.gateBanner > 0 || g.finaleBanner > 0
+      || (typeof Events !== 'undefined' && Events.notice > 0);
+    const minY = bannerUp ? 42 : CONFIG.village.signMinY;
+    const GAP = 16;   // 비석 가운데에서 판까지 (비석 폭의 절반 + 여유)
+    let x = sx + GAP;
+    if (x + w > CONFIG.VIEW_W - 2) x = sx - GAP - w;
+    x = Util.clamp(x, 2, CONFIG.VIEW_W - w - 2);
+    const y = Util.clamp(sy - 24 - Math.round(h / 2), minY, Math.max(minY, CONFIG.VIEW_H - h - 34));
+
+    UI.panel(ctx, x, y, w, h, '#5ff0ff');
+    UI.drawText(ctx, '비석', x + w / 2, y + 5, '#5ff0ff', true);
+    UI.divider(ctx, x + 4, y + 13, w - 8);
+    for (let i = 0; i < rows.length; i++) {
+      const { it, cond } = rows[i], ry = y + HEAD + i * ROW + 2;
+      // 이름 — 갈 수 있는 곳은 그 땅의 색, 지금 있는 곳과 잠긴 곳은 가라앉힌다
+      UI.drawText(ctx, it.name, x + PAD, ry, (it.ok && !it.here) ? it.color : '#8f9a88');
+      UI.drawText(ctx, cond.text, x + PAD + INDENT, ry + LINE, cond.color);
+    }
+
+    // 비석 머리 위 안내 — 갈 곳이 있으면 F 가 깜빡이고, 없으면 봉인됨
+    const ly = Math.max(minY, sy - 52);
+    const open = list.some(e => !e.here && e.ok);
+    if (!open) { UI.drawText(ctx, '봉인됨', sx, ly, '#8f9aa8', true); return; }
+    if (Math.floor(World.time * 3) % 2 === 0) return;
+    UI.drawText(ctx, 'F  비석', sx, ly, '#5ff0ff', true);
   },
 
   /* ── 창 ──────────────────────────────────────────────── */
