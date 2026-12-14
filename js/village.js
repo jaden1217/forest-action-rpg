@@ -439,6 +439,10 @@ const Village = {
      조건을 채운 순간이 아니라, 다음에 마을에 닿았을 때 띄운다.
      그래야 "마을에 돌아갈 이유"가 된다. silent=true면 알림 없이 집만 채운다. */
   checkMoveIns(silent) {
+    /* 보스 방 안에서는 아무도 이사 오지 않는다. 보스 방은 마을이 없는 맵이라 World.smith·alchemist 가 비어 있어서,
+       보스를 잡을 때 이걸 부르면(Game) 대장장이·연금술사가 **동굴 안**(마을 자리표 = 방 입구 근처)에 세워졌다 (12-14).
+       마을은 겉맵에 그대로 접혀 있으니, 나가서 마을에 닿을 때 다시 본다 */
+    if (World.isArena) return;
     // 대장장이 — Forge.place 때 없었으면 여기서 세운다
     if (this.smithHome() && !World.smith) {
       try {

@@ -52,6 +52,7 @@ const Game = {
     Input.init(this.screen);
     Sound.init();
     PatchNotes.init();
+    Tutorial.init();   // 패치노트 버튼 아래에 붙으므로 그 뒤에
 
     // 저장된 게임이 있으면 이어서 시작한다
     this.hasSave = Save.has();
@@ -655,7 +656,8 @@ const Game = {
 
   paused() {
     if (typeof Village !== 'undefined' && (Village.stashOpen || Village.alchemyOpen)) return true;
-    return this.showInventory || this.showMap || this.confirmNewGame || Shop.open || Quests.open || Forge.open || Portal.open || PatchNotes.open;
+    return this.showInventory || this.showMap || this.confirmNewGame || Shop.open || Quests.open || Forge.open || Portal.open || PatchNotes.open
+      || (typeof Tutorial !== 'undefined' && Tutorial.open);
   },
 
   // 이름표 시간과 배경음 — 시작점에서 멀어질수록 곡이 무거워진다 (맵마다 spec.bgm 에 곡과 경계가 있다)
