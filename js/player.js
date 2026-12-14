@@ -814,6 +814,10 @@ class Player {
     this.hp = 0;
     this.dead = true;
     this.deadTimer = 1.6;
+    // 데스 페널티 — 들고 있던 골드의 절반 (내림). 쓰러진 화면에 얼마를 잃었는지 띄운다
+    const lost = Math.floor((this.gold || 0) * (CONFIG.player.deathGoldLoss || 0));
+    this.gold -= lost;
+    this.goldLost = lost;
     FX.burst(this.x, this.y, 22, ['#ff6b6b', '#ffffff', '#f3c99b'], { speed: 80, life: 0.7 });
     FX.addShake(6);
     FX.flash('#ff3b3b', 0.4, 0.5);

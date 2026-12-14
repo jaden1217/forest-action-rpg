@@ -167,9 +167,10 @@ const Minimap = {
   },
 
   /* 플레이어 — 예전엔 흰 십자였는데, 쉬운 몬스터 점(흰색)이 잔뜩 깔리면 그 사이에 묻혔다.
-     몬스터·드랍·엘리트 어디에도 안 쓰는 **분홍**으로, 팔을 두 칸씩 늘린 큰 십자에 어두운 테두리를 두르고,
-     둘레에 퍼져 나가는 고리를 1초마다 띄운다. 깜빡이지 않는다 (사라지는 순간이 없게). */
-  PLAYER_COLOR: '#ff4fd8',
+     밝은 **노랑**으로, 팔을 두 칸씩 늘린 큰 십자에 어두운 테두리를 두르고,
+     둘레에 퍼져 나가는 고리를 1초마다 띄운다. 깜빡이지 않는다 (사라지는 순간이 없게).
+     (처음엔 분홍이었다가 12-14 에 노랑으로. 포션·상자 점도 노란 기운이지만 1칸짜리라 크기와 테두리로 갈린다) */
+  PLAYER_COLOR: '#fff200',
 
   drawPlayerMark(ctx, ox, oy, sx, sy, bw, bh, scale, player) {
     const T = CONFIG.TILE;
@@ -197,7 +198,7 @@ const Minimap = {
     ctx.fillStyle = '#0b0d12';
     ctx.fillRect(px - (arm + 1) * u, py - u, (arm * 2 + 3) * u, u * 3);
     ctx.fillRect(px - u, py - (arm + 1) * u, u * 3, (arm * 2 + 3) * u);
-    // 분홍 십자
+    // 노란 십자
     ctx.fillStyle = this.PLAYER_COLOR;
     ctx.fillRect(px - arm * u, py, (arm * 2 + 1) * u, u);
     ctx.fillRect(px, py - arm * u, u, (arm * 2 + 1) * u);

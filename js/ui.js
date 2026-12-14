@@ -405,7 +405,8 @@ const UI = {
     if (player.skillCooldowns && !showInventory) this.drawSkillBar(ctx, player);
 
     /* ── 쓰러졌을 때 — 어디서 다시 시작하는지까지 알려 준다.
-       들판에서는 마을(시작점·비석 앞)에서, 보스 방에서는 동굴 입구 앞에서 다시 시작한다. 잃는 것은 없다.
+       들판에서는 마을(시작점·비석 앞)에서, 보스 방에서는 동굴 입구 앞에서 다시 시작한다.
+       데스 페널티로 들고 있던 골드의 절반을 잃는다 — 얼마를 잃었는지 함께 띄운다.
        (예전의 "곧 다시 일어선다"는 번역투인 데다 어디서 일어나는지도 말해 주지 않았다) */
     if (player.dead) {
       ctx.fillStyle = 'rgba(20,8,8,0.55)';
@@ -413,6 +414,9 @@ const UI = {
       this.drawText(ctx, '쓰러졌습니다', CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 - 16, '#ff6b6b', true, true, UI.TEXT_SCALE * 2);
       const where = Game.inArena ? '잠시 후 동굴 밖에서 다시 시작합니다' : '잠시 후 마을에서 다시 시작합니다';
       this.drawText(ctx, where, CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 4, '#e0b8b8', true, true);
+      if (player.goldLost > 0) {
+        this.drawText(ctx, '골드를 절반 잃었습니다  -' + player.goldLost, CONFIG.VIEW_W / 2, CONFIG.VIEW_H / 2 + 14, '#ffd93d', true, true);
+      }
     }
   },
 

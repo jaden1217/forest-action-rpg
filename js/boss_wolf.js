@@ -6,13 +6,15 @@
      - 늑대 둘을 거느리고 나온다. 무리가 하나라도 살아 있으면 우두머리는 받는 피해가 60% 준다
        (발밑에 은빛 고리, 무리와 점선으로 이어져 있다). 그래서 무리부터 잡는 것이 정석이다
      - 우두머리가 돌진하면 가까운 무리도 함께 덮친다
-     - 무리를 다 잡으면 '외톨이' — 패턴이 빨라지고 세 번 연달아 돌진한다.
+     - 무리를 다 잡으면 '외톨이' — 패턴이 빨라지고 앞을 두 번 할퀸다.
        외톨이는 가끔 길게 울부짖어 무리를 다시 부르는데, **우는 동안 세게 때리면 끊긴다**
      단계를 정하는 것은 체력이 아니라 무리다 (무리를 다시 부르면 다시 무리를 거느린 우두머리가 된다)
 
      LUNGE   돌진     — 직선으로 쏜살같이 달려든다. 벽에 부딪히면 휘청 (빈틈)
      POUNCE  덮치기   — 뛰어올라 예고가 끝난 순간의 내 자리에 떨어진다
      CIRCLE  돌기     — 주위를 빙 돌다가 짧은 예고로 곧바로 돌진
+     REND    할퀴기   — 외톨이일 때만. 앞쪽 부채꼴을 두 번. 방향은 예고 시작에 정해진다 (비키면 피한다)
+                        (예전의 '세 번 연속 돌진'은 셋째를 피할 길이 없어서 12-14 에 이것으로 바꿨다)
      HOWL    울부짖음 — 외톨이일 때만. 무리를 다시 부른다 (끊을 수 있다) */
 
 class AlphaWolf extends Boss {
@@ -21,7 +23,10 @@ class AlphaWolf extends Boss {
     this.facing = 1;         // 1 오른쪽 / -1 왼쪽
     this.stepTime = 0;       // 다리 움직임
     this.lungeDir = 0;
-    this.lungesLeft = 0;     // 연속 돌진 남은 횟수
+    this.lungesLeft = 0;     // 돌진 남은 횟수
+    this.aim = 0;            // 할퀴기가 겨눈 방향 (예고 시작에 정해진다)
+    this.rendsLeft = 0;      // 할퀴기 남은 횟수
+    this.flashT = 0;         // 방금 할퀸 자리가 번쩍이는 시간
     this.airHeight = 0;
     this.target = { x: x, y: y };
     this.circleDir = 1;      // 도는 방향
@@ -92,6 +97,8 @@ class AlphaWolf extends Boss {
     if (this.state === 'lungeWind') this.drawPathBand(ctx, cam, this.lungeDir, this.bodyH * 0.8);
     else if (this.state === 'pounceWind' && !player.dead) this.drawLandingCircle(ctx, cam, player.x, player.y, cfg.pounce.radius, false);
     else if (this.state === 'pounceAir') this.drawLandingCircle(ctx, cam, this.target.x, this.target.y, cfg.pounce.radius, true);
+    else if (this.state === 'rendWind') this.drawFan(ctx, cam, this.x, this.y, this.aim, cfg.rend.half, cfg.rend.radius, this.timer < 0.2);
+    if (this.flashT > 0) this.drawFan(ctx, cam, this.x, this.y, this.aim, cfg.rend.half, cfg.rend.radius, false, this.flashT / 0.18);
   }
 
   face(dx) { if (Math.abs(dx) > 0.5) this.facing = dx > 0 ? 1 : -1; }
@@ -111,6 +118,7 @@ class AlphaWolf extends Boss {
     this.tick(dt);
     this.howlCool = Math.max(0, this.howlCool - dt);
     this.guardTip = Math.max(0, this.guardTip - dt);
+    this.flashT = Math.max(0, this.flashT - dt);
     const speedUp = this.speedUp();
 
     switch (this.state) {
@@ -217,6 +225,20 @@ class AlphaWolf extends Boss {
         }
         break;
 
+      /* ── 할퀴기 — 웅크렸다가 앞쪽 부채꼴을 할퀸다. 예고 동안 방향은 그대로 (따라오지 않는다) ── */
+      case 'rendWind':
+        this.squash = -0.3;
+        if (this.timer <= 0) this.strikeRend(player);
+        break;
+
+      case 'rendRecover':
+        this.squash *= Math.pow(0.05, dt);
+        if (this.timer <= 0) {
+          if (this.rendsLeft > 0) this.startRend(player, cfg.rend.gapWindup);
+          else this.toIdle();
+        }
+        break;
+
       case 'stagger':   // 울부짖음이 끊겨 휘청인다
         this.squash = -0.3;
         if (this.timer <= 0) this.toIdle();
@@ -249,12 +271,14 @@ class AlphaWolf extends Boss {
     }
   }
 
-  // 다음 수 — 울부짖음은 외톨이이고 쿨이 찼을 때만
+  // 다음 수 — 할퀴기는 외톨이일 때만, 울부짖음은 외톨이이고 쿨이 찼을 때만
   choose() {
     const cfg = this.spec, names = ['lunge', 'pounce', 'circle'];
+    if (this.phase2) names.push('rend');
     if (this.phase2 && this.howlCool <= 0) names.push('howl');
     const pick = this.pickPattern(names);
     if (pick === 'lunge') this.lungesLeft = this.byPhase(cfg.lunge.count);
+    if (pick === 'rend') { this.rendsLeft = cfg.rend.count; this.startRend(Game.player, cfg.rend.windup); }
     if (pick === 'circle') { this.circleDir = Math.random() < 0.5 ? 1 : -1; this.state = 'circle'; this.timer = cfg.circle.time; this.warn = 0; }
     if (pick === 'howl') { this.howlHit = 0; Sound.play('growl'); }
   }
@@ -295,6 +319,30 @@ class AlphaWolf extends Boss {
       w.lungeDir = Math.atan2(player.y - w.y, player.x - w.x);
       w.facing = Math.cos(w.lungeDir) >= 0 ? 1 : -1;
     }
+  }
+
+  // 할퀴기 예고 — 지금 내 쪽을 겨누고, 예고가 끝날 때까지 그 방향을 지킨다
+  startRend(player, windup) {
+    if (player && !player.dead) { this.aim = this.angleTo(player); this.face(Math.cos(this.aim)); }
+    this.state = 'rendWind';
+    this.timer = windup;
+    this.warn = 0.6;
+    Sound.play('growl');
+  }
+
+  // 할퀸다 — 그 순간 부채꼴 안에 있으면 맞는다
+  strikeRend(player) {
+    const cfg = this.spec.rend;
+    this.rendsLeft--;
+    this.flashT = 0.18;
+    this.squash = 0.2;
+    FX.addShake(3);
+    Sound.play('hit');
+    if (!player.dead && this.inFan(player, this.x, this.y, this.aim, cfg.half, cfg.radius)) {
+      player.takeDamage(Math.round(this.stats.atk * cfg.damageMult), this.x, this.y);
+    }
+    this.state = 'rendRecover';
+    this.timer = this.rendsLeft > 0 ? cfg.gap : cfg.recover;
   }
 
   landPounce(player) {
@@ -339,7 +387,7 @@ class AlphaWolf extends Boss {
     const y = sy - Math.round(this.airHeight);
     const moving = this.state === 'lunge' || this.state === 'circle' || this.state === 'idle';
     const frame = moving ? Math.floor(this.stepTime * 8) % 4 : 0;
-    const pose = this.state === 'lunge' ? 'lunge' : (this.squash < -0.15 ? 'crouch' : 'walk');
+    const pose = (this.state === 'lunge' || this.flashT > 0) ? 'lunge' : (this.squash < -0.15 ? 'crouch' : 'walk');
 
     const lift = this.airHeight / 34;
     this.drawShadow(ctx, sx, sy, 7 * this.scale * (1 - lift * 0.4));
