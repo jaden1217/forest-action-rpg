@@ -418,7 +418,7 @@ const Village = {
     if (p.anvil && !this.smithHome()) return '작열하는 사막에 들어가면 잠금해제';
     if (p.alchemyBench && !this.alchemistHome()) {
       const need = CONFIG.village ? CONFIG.village.alchemistNeedLootSold : 50;
-      return `전리품 ${need}개를 팔면 잠금해제 (${Math.min(this.lootSold, need)}/${need})`;
+      return `몬스터 전리품 ${need}개를 팔면 잠금해제 (${Math.min(this.lootSold, need)}/${need})`;
     }
     return null;
   },

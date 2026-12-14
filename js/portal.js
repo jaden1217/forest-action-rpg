@@ -146,15 +146,20 @@ const Portal = {
     const list = this.entries();
     const rows = list.map(it => ({ it, cond: this.conditionOf(it), stat: this.statusOf(it) }));
 
-    const PAD = 6, INDENT = 6, LINE = 9, ROW = 20, HEAD = 17, SEP = 10;
-    let textW = UI.textWidth('비석');
+    /* 작게 — 처음 판은 화면 가로 29%·세로 36% 를 덮어 너무 컸다(12-14).
+       글자를 3/4 크기로 쓰고, 머리 줄('비석')은 뺀다 (비석 위에 간판이 이미 있다). 간격도 좁힌다.
+       → 가로 약 22%·세로 약 22% */
+    const S = UI.TEXT_SCALE * 0.75;
+    const tw = (t) => UI.textWidth(t, S);
+    const PAD = 4, INDENT = 4, LINE = 6, ROW = 14, SEP = 8;
+    let textW = 0;
     for (const r of rows) {
-      textW = Math.max(textW, UI.textWidth(r.it.name) + SEP + UI.textWidth(r.stat.text), INDENT + UI.textWidth(r.cond.text));
+      textW = Math.max(textW, tw(r.it.name) + SEP + tw(r.stat.text), INDENT + tw(r.cond.text));
     }
-    const w = Math.ceil(textW + PAD * 2), h = HEAD + rows.length * ROW + 1;
+    const w = Math.ceil(textW + PAD * 2), h = rows.length * ROW + PAD;
 
-    /* 비석 **옆** — 판이 세 줄×2 라 키가 크다(약 80px). 위에 얹으면 화면(216px) 가운데 선 비석과
-       그 앞의 나를 덮어버린다. 오른쪽에 붙이고, 자리가 모자라면 왼쪽으로 넘긴다.
+    /* 비석 **옆** — 위에 얹으면 화면(216px) 가운데 선 비석과 그 앞의 나를 덮어버린다.
+       오른쪽에 붙이고, 자리가 모자라면 왼쪽으로 넘긴다.
        위쪽 가운데에 이름표(맵 이름 등)가 떠 있으면 그 아래로 (동굴 이름판과 같은 규칙) */
     const g = Game;
     const bannerUp = g.lairBanner > 0 || g.forestBanner > 0 || g.gateBanner > 0 || g.finaleBanner > 0
@@ -167,15 +172,15 @@ const Portal = {
     const y = Util.clamp(sy - 24 - Math.round(h / 2), minY, Math.max(minY, CONFIG.VIEW_H - h - 34));
 
     UI.panel(ctx, x, y, w, h, '#5ff0ff');
-    UI.drawText(ctx, '비석', x + w / 2, y + 5, '#5ff0ff', true);
-    UI.divider(ctx, x + 4, y + 13, w - 8);
     for (let i = 0; i < rows.length; i++) {
-      const { it, cond, stat } = rows[i], ry = y + HEAD + i * ROW + 2;
+      const { it, cond, stat } = rows[i], ry = y + PAD + i * ROW;
+      // 지역 사이 가는 줄
+      if (i > 0) UI.divider(ctx, x + 3, ry - 2, w - 6);
       // 이름 — 갈 수 있는 곳은 그 땅의 색, 지금 있는 곳과 잠긴 곳은 가라앉힌다. 상태는 오른쪽 끝에
-      UI.drawText(ctx, it.name, x + PAD, ry, (it.ok && !it.here) ? it.color : '#8f9a88');
-      UI.drawText(ctx, stat.text, x + w - PAD - UI.textWidth(stat.text), ry, stat.color);
+      UI.drawText(ctx, it.name, x + PAD, ry, (it.ok && !it.here) ? it.color : '#8f9a88', false, undefined, S);
+      UI.drawText(ctx, stat.text, x + w - PAD - tw(stat.text), ry, stat.color, false, undefined, S);
       // 조건 — 늘 적는다
-      UI.drawText(ctx, cond.text, x + PAD + INDENT, ry + LINE, cond.color);
+      UI.drawText(ctx, cond.text, x + PAD + INDENT, ry + LINE, cond.color, false, undefined, S);
     }
 
     // 비석 머리 위 안내 — 갈 곳이 있으면 F 가 깜빡이고, 없으면 봉인됨
